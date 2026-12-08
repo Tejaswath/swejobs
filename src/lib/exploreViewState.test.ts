@@ -65,14 +65,20 @@ describe("view prefs", () => {
 
   it("drops values that no longer exist", () => {
     local.setItem(
-      "swejobs.explore.view-prefs",
+      "swejobs.explore.view-prefs.v2",
       JSON.stringify({ sortBy: "removed_sort", lens: "gone", postedWithin: "1y", lang: "fr", remoteOnly: "yes", hideSeen: true }),
     );
     expect(loadViewPrefs(local, allowed)).toEqual({ hideSeen: true });
   });
 
+  it("starts fresh: newest first, last two weeks, ignoring prefs saved before that default", () => {
+    expect(DEFAULT_VIEW_PREFS).toMatchObject({ sortBy: "newest", postedWithin: "14d" });
+    local.setItem("swejobs.explore.view-prefs", JSON.stringify({ sortBy: "relevance", postedWithin: "any" }));
+    expect(loadViewPrefs(local, allowed)).toEqual({});
+  });
+
   it("returns nothing for corrupt storage", () => {
-    local.setItem("swejobs.explore.view-prefs", "{oops");
+    local.setItem("swejobs.explore.view-prefs.v2", "{oops");
     expect(loadViewPrefs(local, allowed)).toEqual({});
   });
 });
@@ -81,6 +87,10 @@ describe("activeFilterChips", () => {
   it("lists only filters that differ from the defaults", () => {
     const chips = activeFilterChips({ ...DEFAULT_VIEW_PREFS, remoteOnly: true }, "rust");
     expect(chips.map((chip) => chip.label)).toEqual(["“rust”", "Remote only"]);
+  });
+
+  it("shows a chip when you widen the window past two weeks", () => {
+    expect(activeFilterChips({ ...DEFAULT_VIEW_PREFS, postedWithin: "any" }, "").map((chip) => chip.label)).toEqual(["Any time"]);
   });
 
   it("is empty for the default view", () => {

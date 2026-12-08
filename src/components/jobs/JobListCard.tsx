@@ -1,4 +1,4 @@
-import { Bookmark, CheckCircle2, EyeOff, Star } from "lucide-react";
+import { ArrowUpRight, Bookmark, CheckCircle2, EyeOff, Star } from "lucide-react";
 import type { KeyboardEvent } from "react";
 
 import { FitIndicator } from "@/components/jobs/FitIndicator";
@@ -37,9 +37,14 @@ export type JobListCardProps = {
   trackedStatus?: string;
   watched: boolean;
   fit: Fit | null;
+  /** The posting on the company's site; shows a quick Apply on hover. */
+  applyUrl?: string | null;
+  onApply?(): void;
   onOpen(): void;
   onHide(): void;
 };
+
+const FRESH_HOURS = 72;
 
 export function JobListCard({
   job,
@@ -51,6 +56,8 @@ export function JobListCard({
   trackedStatus,
   watched,
   fit,
+  applyUrl,
+  onApply,
   onOpen,
   onHide,
 }: JobListCardProps) {
@@ -59,6 +66,8 @@ export function JobListCard({
   const deadlineClass = deadlineUrgencyClass(job.application_deadline);
   const ageLabel = postedAgeShort(job.published_at);
   const isNew = isNewPosting(job.published_at);
+  const publishedMs = job.published_at ? Date.parse(job.published_at) : NaN;
+  const isFresh = Number.isFinite(publishedMs) && Date.now() - publishedMs < FRESH_HOURS * 3_600_000;
 
   const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
   if (isApplied) {
@@ -145,7 +154,10 @@ export function JobListCard({
                   NEW
                 </span>
               ) : ageLabel ? (
-                <span className="text-xs tabular-nums text-muted-foreground" title="Time since posted">
+                <span
+                  className={cn("text-xs tabular-nums", isFresh ? "font-medium text-success" : "text-muted-foreground")}
+                  title="Time since posted"
+                >
                   {ageLabel}
                 </span>
               ) : null}
@@ -153,15 +165,32 @@ export function JobListCard({
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        title="Hide this role"
-        className="absolute bottom-2.5 right-3 inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
-        aria-label={`Hide ${title}`}
-        onClick={onHide}
-      >
-        <EyeOff className="h-3.5 w-3.5" />
-      </button>
+      <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <button
+          type="button"
+          title="Hide this role"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-sm hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={`Hide ${title}`}
+          onClick={onHide}
+        >
+          <EyeOff className="h-3.5 w-3.5" />
+        </button>
+        {applyUrl && !isApplied ? (
+          <a
+            href={applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Apply to ${title}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onApply?.();
+            }}
+            className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Apply <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        ) : null}
+      </div>
     </div>
   );
 }
