@@ -691,9 +691,6 @@ export default function Outreach() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
-          <p className="text-sm text-muted-foreground">
-            Organize recruiter contacts, keep reusable templates, and generate personalized drafts with optional in-app sending.
-          </p>
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
@@ -717,7 +714,6 @@ export default function Outreach() {
               <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <CardTitle className="text-base">Recruiter contacts</CardTitle>
-                  <p className="text-sm text-muted-foreground">Search, edit, and import the people you want to reach out to.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <input

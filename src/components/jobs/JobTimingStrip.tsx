@@ -74,7 +74,7 @@ export function JobTimingStrip({
         {facts.map((fact) => (
           <div
             key={fact.key}
-            className={cn("rounded-lg border px-3 py-2.5", fact.key === "deadline" && "col-span-2 lg:col-span-1", fact.className ?? "border-border bg-muted/40")}
+            className={cn("relative rounded-lg border px-3 py-2.5", fact.key === "deadline" && "col-span-2 lg:col-span-1", fact.className ?? "border-border bg-muted/40")}
           >
             <dt className="flex items-center gap-1.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
               <fact.icon className="h-3 w-3" />
@@ -98,8 +98,12 @@ export function JobTimingStrip({
 function AddToCalendar({ event }: { event: DeadlineEvent }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground focus:outline-none focus-visible:underline">
-        <CalendarPlus className="h-3.5 w-3.5" /> Add to calendar
+      <DropdownMenuTrigger
+        aria-label="Add deadline to calendar (optional)"
+        title="Add to calendar"
+        className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground opacity-60 hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <CalendarPlus className="h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-52">
         <DropdownMenuItem asChild>

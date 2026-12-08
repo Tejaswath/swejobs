@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 type Filter = "hiring" | "direct" | "consultancy" | "all";
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
-  { id: "hiring", label: "Hiring now" },
-  { id: "direct", label: "Direct from careers sites" },
+  { id: "hiring", label: "Hiring" },
+  { id: "direct", label: "Direct" },
   { id: "consultancy", label: "Consultancies" },
   { id: "all", label: "All" },
 ];
@@ -86,11 +86,6 @@ export default function Companies() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Companies</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {countsQuery.isLoading
-              ? "Counting open roles…"
-              : `${counts.hiring} companies are hiring for roles like yours right now.`}
-          </p>
         </div>
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -140,7 +135,6 @@ export default function Companies() {
           <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-14 text-center">
             <Building2 className="mb-3 h-7 w-7 text-muted-foreground" />
             <p className="font-medium">No companies match</p>
-            <p className="mt-1 text-sm text-muted-foreground">Try another name or switch to All.</p>
           </div>
         ) : (
           <>
@@ -169,9 +163,7 @@ export default function Companies() {
                       >
                         {company.openRoles} open {company.openRoles === 1 ? "role" : "roles"}
                       </Link>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">No matching roles right now</p>
-                    )}
+                    ) : null}
                   </div>
                   {company.careersUrl ? (
                     <Button

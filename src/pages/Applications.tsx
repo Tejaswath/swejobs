@@ -1267,9 +1267,6 @@ export default function Applications() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Everything you&apos;ve saved or applied to.<span className="hidden sm:inline"> Press <kbd className="rounded border border-border bg-muted px-1 font-sans text-[11px]">n</kbd> to add one.</span>
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="View">
