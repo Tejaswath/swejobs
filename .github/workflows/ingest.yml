@@ -4,9 +4,9 @@ name: Ingest jobs
 # Free on a public repo. Needs repo secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
 # (JOBTECH_API_KEY and HEALTHCHECK_URL are optional).
 
+# Started every 3 hours by Supabase pg_cron (migration 20261212120000_ingest_dispatch_schedule.sql),
+# because GitHub's own schedule skipped most runs. You can still start it by hand.
 on:
-  schedule:
-    - cron: "17 */3 * * *" # minute 17 avoids the top-of-hour queue; times are UTC
   workflow_dispatch:
 
 concurrency:
