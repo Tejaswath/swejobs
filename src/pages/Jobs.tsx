@@ -1728,10 +1728,10 @@ export default function Jobs() {
                 ? `${pluralizeJobs(total)} closing this week`
                 : deadlineFocus === "upcoming"
                   ? `${pluralizeJobs(total)} with upcoming deadlines`
-                  : `${pluralizeJobs(total)} match your filters`}
+                  : pluralizeJobs(total)}
             <span aria-hidden> · </span>
             <Link to="/companies" className="text-primary hover:underline">
-              Browse by company
+              Companies
             </Link>
           </p>
         </div>

@@ -303,9 +303,6 @@ export default function Profile() {
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-          <p className="text-sm text-muted-foreground">
-            Save personal details for cover letters and extension apply-assist. Manage résumé PDFs below.
-          </p>
         </div>
 
         {user ? <PersonalDetailsForm userId={user.id} defaultResume={defaultResume} /> : null}

@@ -215,10 +215,7 @@ export default function SavedSearches() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Saved searches</h1>
-            <p className="text-sm text-muted-foreground">
-              Get notified about new matches
-              {unreadAlerts > 0 ? ` · ${unreadAlerts} unread alerts` : ""}
-            </p>
+            {unreadAlerts > 0 ? <p className="text-sm text-muted-foreground">{unreadAlerts} unread alerts</p> : null}
           </div>
           <div className="flex items-center gap-2">
             <Dialog

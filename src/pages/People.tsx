@@ -102,11 +102,11 @@ export default function People() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">People</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {counts.due > 0
-              ? `${counts.due} ${counts.due === 1 ? "person is" : "people are"} waiting on a follow-up from you.`
-              : "Recruiters and engineers you've reached out to."}
-          </p>
+          {counts.due > 0 ? (
+            <p className="mt-1 text-sm text-warning">
+              {counts.due} follow-up{counts.due === 1 ? "" : "s"} due
+            </p>
+          ) : null}
         </div>
 
         {rows.length > 0 ? (
@@ -157,7 +157,7 @@ export default function People() {
             </span>
             <p className="font-medium">No contacts yet</p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              A short note to a recruiter after you apply helps you stand out. Open an application in your Pipeline to add someone.
+              Add people from an application in your Pipeline.
             </p>
             <Button asChild className="mt-5">
               <Link to="/applications">Go to Pipeline</Link>
