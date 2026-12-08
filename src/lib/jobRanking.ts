@@ -43,6 +43,17 @@ function freshnessScore(value: unknown, now: Date): number {
   return 0;
 }
 
+/** Long-open postings with no deadline (typical of ATS boards) sink instead of topping Recommended forever. */
+export function agePenalty(publishedAt: unknown, deadline: unknown, now: Date): number {
+  if (deadline) return 0;
+  const timestamp = Date.parse(String(publishedAt || ""));
+  if (!Number.isFinite(timestamp)) return 0;
+  const days = (now.getTime() - timestamp) / 86_400_000;
+  if (days > 60) return -12;
+  if (days > 30) return -6;
+  return 0;
+}
+
 function deadlineScore(value: unknown, now: Date): number {
   const timestamp = Date.parse(String(value || ""));
   if (!Number.isFinite(timestamp)) return 0;
@@ -64,7 +75,7 @@ export function suitabilityScore(job: RankingJob, context: RankingContext = {}):
   }
   const roleConfidence = Math.max(0, Math.min(1, numberValue(job.role_family_confidence, 0)));
   score += Math.round(roleConfidence * 8);
-  if (roleConfidence >= 0.9) reasons.push("Strong title signal");
+  if (roleConfidence >= 0.9) reasons.push("Title matches your target roles");
 
   const stage = effectiveCareerStage(job.career_stage, job.career_stage_confidence);
   if (stage === "graduate" || stage === "trainee" || stage === "junior") {
@@ -100,6 +111,7 @@ export function suitabilityScore(job: RankingJob, context: RankingContext = {}):
   const deadline = deadlineScore(job.application_deadline, context.now ?? new Date());
   score += deadline;
   if (deadline >= 4) reasons.push("Deadline approaching");
+  score += agePenalty(job.published_at, job.application_deadline, context.now ?? new Date());
 
   if (context.watched) {
     score += 8;
