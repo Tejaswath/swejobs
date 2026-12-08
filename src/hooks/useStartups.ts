@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { domainFromWebsite, guessEmail, hasMx } from "@/lib/emailGuess";
+import { domainFromWebsite, guessFounderEmails, hasMx } from "@/lib/emailGuess";
 import { isMissingTableError } from "@/lib/outreach";
 import type { Founder, Startup } from "@/lib/startups";
 
@@ -100,9 +100,13 @@ export function useOutreachActions(userId: string | undefined) {
         score,
         status: "queued",
       };
+      const guesses = guessFounderEmails(
+        founders.map((founder) => founder.name),
+        { domain, teamSize: startup.team_size, hasMx: mx },
+      );
       const rows = founders.length
-        ? founders.map((founder) => {
-            const guess = guessEmail({ fullName: founder.name, domain, teamSize: startup.team_size, hasMx: mx });
+        ? founders.map((founder, index) => {
+            const guess = guesses[index];
             return {
               ...base,
               founder_name: founder.name,
