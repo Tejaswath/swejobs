@@ -18,7 +18,12 @@ export function createAppsScriptClient(url: string, secret: string, fetchImpl: t
     });
     if (!response.ok) throw new Error(`Gmail script returned ${response.status}`);
     const body = (await response.json()) as { ok?: boolean; error?: string } & T;
-    if (!body.ok) throw new Error(body.error || "Gmail script refused the request");
+    if (!body.ok) {
+      if (body.error === "Bad secret") {
+        throw new Error("Bad secret: SWEJOBS_SECRET in the script doesn't match the one shown here. Copy it again into Script properties.");
+      }
+      throw new Error(body.error || "Gmail script refused the request");
+    }
     return body;
   }
 
