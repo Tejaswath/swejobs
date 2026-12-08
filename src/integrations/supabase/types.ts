@@ -668,6 +668,39 @@ export type Database = {
         }
         Relationships: []
       }
+      outreach_settings: {
+        Row: {
+          apps_script_secret: string | null
+          apps_script_url: string | null
+          created_at: string
+          daily_draft_cap: number
+          default_template_id: string | null
+          track_opens: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          apps_script_secret?: string | null
+          apps_script_url?: string | null
+          created_at?: string
+          daily_draft_cap?: number
+          default_template_id?: string | null
+          track_opens?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          apps_script_secret?: string | null
+          apps_script_url?: string | null
+          created_at?: string
+          daily_draft_cap?: number
+          default_template_id?: string | null
+          track_opens?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profile_facts: {
         Row: {
           created_at: string
@@ -1082,6 +1115,150 @@ export type Database = {
         }
         Relationships: []
       }
+      startup_outreach: {
+        Row: {
+          company_name: string
+          company_website: string
+          created_at: string
+          drafted_at: string | null
+          email: string
+          email_confidence: string
+          follow_up_on: string | null
+          founder_name: string
+          founder_title: string
+          gmail_draft_id: string | null
+          gmail_message_id: string | null
+          gmail_thread_id: string | null
+          id: string
+          linkedin_url: string | null
+          open_events: string[]
+          recruiter_id: string | null
+          replied_at: string | null
+          score: number
+          sent_at: string | null
+          startup_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company_name?: string
+          company_website?: string
+          created_at?: string
+          drafted_at?: string | null
+          email?: string
+          email_confidence?: string
+          follow_up_on?: string | null
+          founder_name?: string
+          founder_title?: string
+          gmail_draft_id?: string | null
+          gmail_message_id?: string | null
+          gmail_thread_id?: string | null
+          id?: string
+          linkedin_url?: string | null
+          open_events?: string[]
+          recruiter_id?: string | null
+          replied_at?: string | null
+          score?: number
+          sent_at?: string | null
+          startup_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company_name?: string
+          company_website?: string
+          created_at?: string
+          drafted_at?: string | null
+          email?: string
+          email_confidence?: string
+          follow_up_on?: string | null
+          founder_name?: string
+          founder_title?: string
+          gmail_draft_id?: string | null
+          gmail_message_id?: string | null
+          gmail_thread_id?: string | null
+          id?: string
+          linkedin_url?: string | null
+          open_events?: string[]
+          recruiter_id?: string | null
+          replied_at?: string | null
+          score?: number
+          sent_at?: string | null
+          startup_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      startups: {
+        Row: {
+          batch: string
+          batch_date: string | null
+          domain: string
+          founders: Json | null
+          founders_fetched_at: string | null
+          id: string
+          industry: string
+          is_hiring: boolean
+          jobs: Json | null
+          locations: string
+          logo_url: string | null
+          name: string
+          one_liner: string
+          regions: string[]
+          slug: string
+          tags: string[]
+          team_size: number | null
+          updated_at: string
+          website: string
+        }
+        Insert: {
+          batch?: string
+          batch_date?: string | null
+          domain?: string
+          founders?: Json | null
+          founders_fetched_at?: string | null
+          id: string
+          industry?: string
+          is_hiring?: boolean
+          jobs?: Json | null
+          locations?: string
+          logo_url?: string | null
+          name: string
+          one_liner?: string
+          regions?: string[]
+          slug: string
+          tags?: string[]
+          team_size?: number | null
+          updated_at?: string
+          website?: string
+        }
+        Update: {
+          batch?: string
+          batch_date?: string | null
+          domain?: string
+          founders?: Json | null
+          founders_fetched_at?: string | null
+          id?: string
+          industry?: string
+          is_hiring?: boolean
+          jobs?: Json | null
+          locations?: string
+          logo_url?: string | null
+          name?: string
+          one_liner?: string
+          regions?: string[]
+          slug?: string
+          tags?: string[]
+          team_size?: number | null
+          updated_at?: string
+          website?: string
+        }
+        Relationships: []
+      }
       user_profile: {
         Row: {
           about_me: string
@@ -1089,6 +1266,7 @@ export type Database = {
           created_at: string
           email: string
           first_name: string
+          github_url?: string | null
           full_name: string | null
           headline: string | null
           last_name: string
@@ -1105,6 +1283,7 @@ export type Database = {
           created_at?: string
           email?: string
           first_name?: string
+          github_url?: string | null
           full_name?: string | null
           headline?: string | null
           last_name?: string
@@ -1121,6 +1300,7 @@ export type Database = {
           created_at?: string
           email?: string
           first_name?: string
+          github_url?: string | null
           full_name?: string | null
           headline?: string | null
           last_name?: string
@@ -1210,6 +1390,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      record_startup_open: {
+        Args: { row_id: string }
+        Returns: undefined
+      }
       generate_saved_search_alerts: {
         Args: {
           p_frequency: string
