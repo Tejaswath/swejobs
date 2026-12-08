@@ -1036,9 +1036,9 @@
       "display_name": "Knowit",
       "priority_tier": "C",
       "category": "services",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "knowitgroup",
       "provider_order": [
         "teamtailor",
         "workday",
@@ -1052,16 +1052,16 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Consultancy/integrator batch"
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     },
     {
       "company_canonical": "hiq",
       "display_name": "HiQ",
       "priority_tier": "C",
       "category": "services",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "hiq",
       "provider_order": [
         "teamtailor",
         "workday",
@@ -1075,7 +1075,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Consultancy/integrator batch"
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     },
     {
       "company_canonical": "sopra steria",
@@ -1174,9 +1174,9 @@
       "display_name": "Redpill Linpro",
       "priority_tier": "C",
       "category": "services",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "redpilllinpro",
       "provider_order": [
         "teamtailor",
         "workday",
@@ -1190,7 +1190,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Consultancy/integrator batch"
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     },
     {
       "company_canonical": "paradox interactive",
@@ -1358,9 +1358,9 @@
       "display_name": "Instabee / Budbee",
       "priority_tier": "B",
       "category": "product",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "instabee",
       "provider_order": [
         "workday",
         "smartrecruiters",
@@ -1374,16 +1374,16 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Curated target; provider verification pending"
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     },
     {
       "company_canonical": "anyfin",
       "display_name": "Anyfin",
       "priority_tier": "B",
       "category": "finance",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "anyfin",
       "provider_order": [
         "workday",
         "smartrecruiters",
@@ -1397,7 +1397,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Curated target; provider verification pending"
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     },
     {
       "company_canonical": "juni",
@@ -2196,6 +2196,198 @@
       "provider": "smartrecruiters",
       "provider_identifier": "devoteam",
       "notes": "Connected via smartrecruiters (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "omegapoint",
+      "display_name": "Omegapoint",
+      "priority_tier": "C",
+      "category": "services",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "omegapoint",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "castra",
+      "display_name": "Castra",
+      "priority_tier": "C",
+      "category": "services",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "castra",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "sylog",
+      "display_name": "Sylog",
+      "priority_tier": "C",
+      "category": "services",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "sylog",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "skandia",
+      "display_name": "Skandia",
+      "priority_tier": "B",
+      "category": "finance",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "skandia",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "dustin",
+      "display_name": "Dustin",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "dustin",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "qred",
+      "display_name": "Qred",
+      "priority_tier": "B",
+      "category": "finance",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "qred",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "bokio",
+      "display_name": "Bokio",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "bokio",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "billogram",
+      "display_name": "Billogram",
+      "priority_tier": "B",
+      "category": "finance",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "teamtailor",
+        "ashby",
+        "greenhouse",
+        "lever",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "billogram",
+      "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
     }
   ]
 }
