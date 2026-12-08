@@ -24,12 +24,14 @@ This writes compiled scripts to:
 2. Enable Developer mode.
 3. Click **Load unpacked** and select the `extension/` folder inside your clone of this repo.
 
-## Configure once
-Inside extension popup:
-1. Enter `Supabase URL` (project URL).
-2. Enter `Anon key` (publishable key).
-3. Click **Save config**.
-4. Sign in with your SweJobs account.
+## Sign in
+The Supabase URL and publishable key are built in from `.env`, so the popup opens straight on sign-in.
+Use **Sign in with Google** or email and password.
+
+The manifest carries a fixed public `key`, so the extension ID is the same on every computer:
+`fljpcgbcgfiibdhnmfaackdjhlmhjica`. Google sign-in returns to
+`https://fljpcgbcgfiibdhnmfaackdjhlmhjica.chromiumapp.org/supabase-auth`, which is on the Supabase Auth
+redirect list. Don't change or remove the key, or Google sign-in breaks until the new address is added.
 
 ## Security notes
 - Uses Supabase SDK auth methods (no custom raw password endpoint calls in extension code).
