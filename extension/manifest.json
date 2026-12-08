@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SweJobs Capture",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6Pv0oWaEeP6g25qsbgD+UXwhCJp8xWe/mdrLNpQU1kysUUZwYDecxIhZehBa0qUSeYf9S/Q1k6AtRvhvp3Emw07mnD9YDFZWo8/i9giiZz4wnAKwV392CQciQg1ipnW1torJGO0XHG8v9vE3XXBRe6eNbDBswKtGOH4Zl9ojOis/Hq8NBlgCdN7ygfXtTjFwYMrXHycVIXdWI2nmhGPabqyGOqzsgqizQqS1AWyq9QpnhqqgvLMc7Y22f/9/3cS8UrPIm7/7g0CwCi8dNgfLUp1+kzDHHZ9fJ8Bnw+faMhwfv3LEE0cv/KaqtgRNKvfVnS0w1hpPjI6P4VEnyuRedQIDAQAB",
   "icons": {
     "16": "icons/icon128.png",
     "48": "icons/icon128.png",
