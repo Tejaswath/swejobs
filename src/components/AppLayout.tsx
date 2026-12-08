@@ -41,6 +41,7 @@ import {
   User,
   Mail,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 
@@ -48,6 +49,7 @@ const NAV_ITEMS = [
   { path: "/", label: "Overview", icon: Activity },
   { path: "/jobs", label: "Explore", icon: Compass },
   { path: "/applications", label: "Pipeline", icon: ClipboardList },
+  { path: "/people", label: "People", icon: Users },
 ];
 
 const BASE_MORE_ITEMS = [

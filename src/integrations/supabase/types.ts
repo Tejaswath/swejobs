@@ -629,6 +629,45 @@ export type Database = {
         }
         Relationships: []
       }
+      outreach_touches: {
+        Row: {
+          application_id: string | null
+          channel: string
+          created_at: string
+          follow_up_on: string | null
+          id: string
+          message: string
+          recruiter_id: string
+          replied_at: string | null
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          application_id?: string | null
+          channel?: string
+          created_at?: string
+          follow_up_on?: string | null
+          id?: string
+          message?: string
+          recruiter_id: string
+          replied_at?: string | null
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          application_id?: string | null
+          channel?: string
+          created_at?: string
+          follow_up_on?: string | null
+          id?: string
+          message?: string
+          recruiter_id?: string
+          replied_at?: string | null
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profile_facts: {
         Row: {
           created_at: string

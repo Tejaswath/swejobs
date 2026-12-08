@@ -12,6 +12,7 @@ import {
   Plus,
   Trash2,
   Upload,
+  Users,
 } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
@@ -78,6 +79,7 @@ import { getUserProfile } from "@/lib/profile";
 import { resetTrackedJobAfterApplicationDelete } from "@/lib/trackedJobsSync";
 import { PIPELINE_STAGES, countByStage, isTypingTarget, normalizePipelineTab, quickStats, stageForStatus, type PipelineTab } from "@/lib/pipeline";
 import { SavedJobsPanel } from "@/components/pipeline/SavedJobsPanel";
+import { PeopleSheet, type PeopleApplication } from "@/components/people/PeopleSheet";
 import { PIPELINE_TRACKED_STATUSES, useTrackedJobs } from "@/hooks/useTrackedJobs";
 import { getErrorMessage, toDisplayError } from "@/lib/errors";
 import { downloadCSV } from "@/lib/export";
@@ -378,6 +380,7 @@ export default function Applications() {
   const handledStatusParamRef = useRef<string | null>(null);
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [peopleApplication, setPeopleApplication] = useState<PeopleApplication | null>(null);
   const [editingApplication, setEditingApplication] = useState<ApplicationRow | null>(null);
   const [form, setForm] = useState<ApplicationFormState>(emptyFormState());
   const [urlMatchNotice, setUrlMatchNotice] = useState<string | null>(null);
@@ -1668,6 +1671,18 @@ export default function Applications() {
                                 variant="outline"
                                 size="icon"
                                 className="h-7 w-7"
+                                title="People and outreach"
+                                aria-label={`People at ${application.company}`}
+                                onClick={() =>
+                                  setPeopleApplication({ id: application.id, company: application.company, job_title: application.job_title })
+                                }
+                              >
+                                <Users className="h-3.5 w-3.5" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-7 w-7"
                                 title="Edit application"
                                 aria-label="Edit application"
                                 onClick={() => openEditDialog(application)}
@@ -1750,6 +1765,7 @@ export default function Applications() {
         onChange={handleResumeUpload}
       />
 
+      <PeopleSheet application={peopleApplication} onOpenChange={(open) => !open && setPeopleApplication(null)} />
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-2xl">
           <DialogHeader>

@@ -23,6 +23,7 @@ describe("AppLayout navigation", () => {
 
     expect(screen.getAllByRole("link", { name: "Pipeline" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Saved Jobs" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "People" }).length).toBeGreaterThan(0);
     expect(screen.queryByText("Skill Gap")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
