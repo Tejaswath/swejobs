@@ -126,8 +126,9 @@ describe("Applications page", () => {
         </QueryClientProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole("heading", { name: "Applications" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /New Application/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Pipeline" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Add application/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Interviewing/ })).toBeInTheDocument();
     expect(screen.getByText("Response Rate")).toBeInTheDocument();
     expect(screen.queryByText("Awaiting response")).not.toBeInTheDocument();
     const showArchived = await screen.findByRole("button", { name: "Show archived (1)" });
@@ -135,5 +136,36 @@ describe("Applications page", () => {
 
     fireEvent.click(showArchived);
     expect(await screen.findByText("Archived AB")).toBeInTheDocument();
+  });
+
+  it("shows closed applications in the Closed stage without toggling archived", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <MemoryRouter initialEntries={["/applications?stage=closed"]}>
+        <QueryClientProvider client={queryClient}>
+          <Applications />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText("Archived AB")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Closed/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("opens the add dialog when you press n", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <Applications />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: "Pipeline" });
+    fireEvent.keyDown(window, { key: "n" });
+    expect(await screen.findByText("New application")).toBeInTheDocument();
   });
 });
