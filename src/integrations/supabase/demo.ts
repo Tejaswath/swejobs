@@ -104,7 +104,6 @@ function seed(): Record<string, Row[]> {
     user_skills: [],
     profile_facts: [],
     in_app_alerts: [],
-    email_config: [],
     email_logs: [],
     user_ranking_state: [],
     job_feedback_events: [],
