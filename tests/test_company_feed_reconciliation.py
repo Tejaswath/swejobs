@@ -46,6 +46,15 @@ class FakeStorage:
     def insert_source_feed_probe_runs(self, rows: list[dict]) -> int:
         return len(rows)
 
+    registered_feeds: list[dict] | None = None
+
+    def fetch_source_feed_registry(self, *, feed_keys=None) -> list[dict]:
+        return list(self.registered_feeds or [])
+
+    def upsert_source_feed_registry_rows(self, rows: list[dict]) -> int:
+        self.registered_feeds = list(self.registered_feeds or []) + list(rows)
+        return len(rows)
+
 
 class StaticFeedPipeline(IngestionPipeline):
     def __init__(
@@ -162,6 +171,18 @@ class CompanyFeedReconciliationTests(unittest.TestCase):
         self.assertEqual(storage.state["feed:spotify_lever:consecutive_miss_count"], "0")
         self.assertEqual(storage.state["feed:spotify_lever:auto_disabled"], "false")
         self.assertIn("feed:spotify_lever:last_success_at", storage.state)
+
+    def test_registers_a_new_feed_before_saving_its_jobs(self) -> None:
+        storage = FakeStorage()
+        pipeline = StaticFeedPipeline(
+            storage=storage,
+            config_path=self._write_config(),
+            fetch_result=FeedFetchResult(rows=[], http_requests=1, http_status=200, matching_rows_before_limit=0),
+        )
+
+        pipeline.run_company_feeds_once(max_rows=40, max_http=3)
+
+        self.assertEqual([row["feed_key"] for row in storage.registered_feeds or []], ["spotify_lever"])
 
     def test_successful_feed_only_deactivates_jobs_missing_from_current_source_urls(self) -> None:
         storage = FakeStorage()

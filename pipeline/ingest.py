@@ -13,6 +13,7 @@ from .jobtech import JobTechClient
 from .normalize import normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
 from .sources.base import CompanyFeed, FeedFetchResult, load_company_feeds
+from .v3_runtime import register_missing_feeds
 from .sources.ashby import fetch_ashby_jobs
 from .sources.greenhouse import fetch_greenhouse_jobs
 from .sources.jobs2web import fetch_jobs2web_jobs
@@ -1876,6 +1877,13 @@ class IngestionPipeline:
                 "notes": ["No verified company feeds configured."],
                 "feed_results": [],
             }
+        # Jobs reference source_feed_registry by foreign key: a feed added to the YAML must be registered first.
+        try:
+            added = register_missing_feeds(self.storage, feeds)
+            if added:
+                logger.info("Registered %s new company feed(s) in source_feed_registry", added)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Could not register new company feeds: %s", exc)
 
         selected_keys = {key.strip().lower() for key in (only_keys or []) if key.strip()}
         if selected_keys:
