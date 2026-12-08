@@ -214,6 +214,7 @@ export default function JobDetail() {
               publishedAt={job.published_at}
               location={location}
               language={languageLabel(job.lang)}
+              calendar={{ title: `${jobDisplayTitle(job)} at ${company}`, url: job.source_url, uid: `job-${job.id}` }}
             />
 
             {tags && tags.length > 0 ? (

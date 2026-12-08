@@ -67,6 +67,7 @@ import {
   POSTED_WITHIN_OPTIONS,
   deadlineUrgencyClass,
   formatDeadlineDisplay,
+  jobDisplayTitle,
   listCareerLabel,
   passesPostedWithin,
 } from "@/lib/jobListDisplay";
@@ -1728,6 +1729,10 @@ export default function Jobs() {
                 : deadlineFocus === "upcoming"
                   ? `${pluralizeJobs(total)} with upcoming deadlines`
                   : `${pluralizeJobs(total)} match your filters`}
+            <span aria-hidden> · </span>
+            <Link to="/companies" className="text-primary hover:underline">
+              Browse by company
+            </Link>
           </p>
         </div>
         <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Lens">
@@ -2395,6 +2400,11 @@ export default function Jobs() {
                       publishedAt={detail.published_at}
                       location={detail.municipality}
                       language={detail.lang ? languageLabel(detail.lang) : null}
+                      calendar={{
+                        title: `${jobDisplayTitle(detail)}${detailDisplayEmployer ? ` at ${detailDisplayEmployer}` : ""}`,
+                        url: detail.source_url,
+                        uid: `job-${detail.id}`,
+                      }}
                     />
 
                     <div className="flex flex-wrap items-center gap-2">
