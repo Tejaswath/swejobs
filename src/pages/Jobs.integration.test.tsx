@@ -221,6 +221,22 @@ describe("Jobs page", () => {
     expect(screen.getByRole("button", { name: "For You" })).toBeInTheDocument();
   });
 
+  it("does not claim zero matches while jobs are still loading", async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Finding roles…")).toBeInTheDocument();
+    expect(screen.queryByText(/^0 jobs match/)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Finding roles…")).not.toBeInTheDocument());
+  });
+
   it("opens a populated job detail panel without crashing", async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },

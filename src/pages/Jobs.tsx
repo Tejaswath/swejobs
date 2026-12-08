@@ -1719,7 +1719,9 @@ export default function Jobs() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Explore</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {deadlineFocus === "today"
+            {isLoading
+              ? "Finding roles…"
+              : deadlineFocus === "today"
               ? `${pluralizeJobs(total)} due today`
               : deadlineFocus === "week"
                 ? `${pluralizeJobs(total)} closing this week`
