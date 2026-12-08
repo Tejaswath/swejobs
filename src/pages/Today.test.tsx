@@ -15,7 +15,7 @@ const tables: Record<string, unknown[]> = {
     { id: "a2", status: "applied", company: "King", job_title: "Game Dev", applied_at: new Date().toISOString(), updated_at: new Date().toISOString(), job_id: 7 },
   ],
   jobs: [
-    { id: 1, headline: "Backend Engineer", headline_en: null, lang: "en", employer_name: "Spotify AB", company_canonical: "spotify", application_deadline: iso(2), published_at: new Date().toISOString() },
+    { id: 1, headline: "Backend Engineer", headline_en: null, lang: "en", employer_name: "Spotify AB", company_canonical: "spotify", application_deadline: iso(2), published_at: new Date().toISOString(), source_url: "https://spotify.com/jobs/1" },
     { id: 7, headline: "Game Dev", headline_en: null, lang: "en", employer_name: "King", company_canonical: "king", application_deadline: iso(1), published_at: new Date().toISOString() },
   ],
 };
@@ -53,5 +53,18 @@ describe("Today", () => {
     expect(screen.getByText("Platform Engineer")).toBeInTheDocument();
     expect(screen.getByText("No reply in 9 days")).toBeInTheDocument();
     expect(screen.getByLabelText("Quick stats")).toHaveTextContent("1Applied today");
+  });
+
+  it("leads with fresh roles you can apply to in one click", async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Today previousVisitIso={null} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole("heading", { name: /Fresh roles/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
   });
 });

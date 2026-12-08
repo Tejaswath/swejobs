@@ -1,36 +1,32 @@
 import { useQuery } from "@tanstack/react-query";
 import { Mail, Plus, RefreshCw, Rocket, Search, Settings2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
 import { OutreachSettingsSheet } from "@/components/outreach/OutreachSettingsSheet";
-import { DiscoverCard, OutreachCard } from "@/components/outreach/StartupCards";
+import { FreshRoleRow, OutreachCard } from "@/components/outreach/StartupCards";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import { useOutreachGmail } from "@/hooks/useOutreachGmail";
-import {
-  useOutreachActions,
-  useStartupOutreach,
-  useStartups,
-  useUserSkills,
-  type OutreachRow,
-  type OutreachStatus,
-} from "@/hooks/useStartups";
+import { useFreshRoles } from "@/hooks/useFreshRoles";
+import { useOutreachActions, useStartupOutreach, type OutreachRow, type OutreachStatus } from "@/hooks/useStartups";
 import { supabase } from "@/integrations/supabase/client";
 import { gmailComposeUrl, gmailDraftUrl } from "@/lib/appsScript";
 import { buildDraft, DEFAULT_TEMPLATE } from "@/lib/outreachDraft";
 import { capRemaining, pickRowsToDraft } from "@/lib/outreachGenerate";
+import { isNearby, mergeFreshRoles, type FreshRole } from "@/lib/freshRoles";
+import { freshnessGroup } from "@/lib/jobListDisplay";
 import { getUserProfile } from "@/lib/profile";
-import { locationFit, scoreStartup, type Startup } from "@/lib/startups";
 import { cn } from "@/lib/utils";
 
 type Tab = "discover" | OutreachStatus;
 
 const TABS: Array<{ id: Tab; label: string }> = [
-  { id: "discover", label: "Discover" },
+  { id: "discover", label: "Fresh" },
   { id: "queued", label: "Queued" },
   { id: "drafted", label: "Drafted" },
   { id: "sent", label: "Sent" },
@@ -39,7 +35,18 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: "not_interested", label: "Not interested" },
 ];
 
-const PAGE = 30;
+const PAGE = 40;
+const DISMISSED_KEY = "swejobs.outreach.fresh-dismissed";
+const GROUP_LABELS = { today: "New today", week: "This week", earlier: "Earlier" } as const;
+
+function loadDismissed(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
+}
 const BATCH = 20;
 
 function matches(needle: string, ...values: Array<string | null | undefined>): boolean {
@@ -82,21 +89,21 @@ export default function Outreach() {
   const { user, loading } = useAuth();
   const [tab, setTab] = useState<Tab>("discover");
   const [search, setSearch] = useState("");
-  const [nearby, setNearby] = useState(false);
-  const [allBatches, setAllBatches] = useState(false);
+  const [nearby, setNearby] = useState(true);
+  const [dismissed, setDismissed] = useState<Set<string>>(() => (typeof window === "undefined" ? new Set() : loadDismissed()));
   const [shown, setShown] = useState(PAGE);
   const [adding, setAdding] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const startupsQuery = useStartups(allBatches);
-  const skillsQuery = useUserSkills(user?.id);
+  const freshQuery = useFreshRoles();
   const outreachQuery = useStartupOutreach(user?.id);
   const actions = useOutreachActions(user?.id);
+  const { toast } = useToast();
 
   useEffect(() => {
     document.title = "Outreach | SweJobs";
   }, []);
-  useEffect(() => setShown(PAGE), [tab, search, nearby, allBatches]);
+  useEffect(() => setShown(PAGE), [tab, search, nearby]);
 
   const rows = useMemo(() => outreachQuery.data?.rows ?? [], [outreachQuery.data]);
   const gmail = useOutreachGmail(user?.id, rows);
@@ -137,16 +144,23 @@ export default function Outreach() {
   };
   const needle = search.trim().toLowerCase();
 
+  // Newest first; companies you already reached and roles you skipped drop out.
   const discover = useMemo(() => {
-    const taken = new Set(rows.map((row) => row.startup_id).filter(Boolean));
-    const today = new Date();
-    const skills = skillsQuery.data ?? [];
-    return (startupsQuery.data?.startups ?? [])
-      .filter((startup) => !taken.has(startup.id))
-      .filter((startup) => !nearby || locationFit(startup.regions, startup.locations) === 1)
-      .map((startup) => ({ startup, score: scoreStartup(startup, skills, today) }))
-      .sort((a, b) => b.score - a.score || a.startup.name.localeCompare(b.startup.name));
-  }, [nearby, rows, skillsQuery.data, startupsQuery.data]);
+    const taken = new Set(rows.map((row) => row.company_name.toLowerCase()));
+    return mergeFreshRoles(freshQuery.data ?? [], { now: Date.now(), exclude: taken }).filter(
+      (role) => !dismissed.has(role.id) && (!nearby || isNearby(role.location)),
+    );
+  }, [dismissed, freshQuery.data, nearby, rows]);
+
+  const skipRole = (role: FreshRole) => {
+    const next = new Set(dismissed).add(role.id);
+    setDismissed(next);
+    try {
+      window.localStorage.setItem(DISMISSED_KEY, JSON.stringify([...next].slice(-500)));
+    } catch {
+      // Storage full or blocked: the skip still holds for this visit.
+    }
+  };
 
   const counts = useMemo(() => {
     const result = Object.fromEntries(TABS.map((item) => [item.id, 0])) as Record<Tab, number>;
@@ -156,7 +170,7 @@ export default function Outreach() {
   }, [discover.length, rows]);
 
   const visibleDiscover = useMemo(
-    () => discover.filter(({ startup }) => matches(needle, startup.name, startup.one_liner, startup.tags.join(" "))),
+    () => discover.filter((role) => matches(needle, role.company, role.role, role.location)),
     [discover, needle],
   );
   const visibleRows = useMemo(
@@ -166,9 +180,9 @@ export default function Outreach() {
 
   if (!loading && !user) return <Navigate to="/auth" replace />;
 
-  const tableMissing = startupsQuery.data?.tableMissing || outreachQuery.data?.tableMissing;
-  const queuingId = actions.queue.isPending ? (actions.queue.variables as { startup: Startup } | undefined)?.startup.id : undefined;
-  const isLoading = tab === "discover" ? startupsQuery.isLoading : outreachQuery.isLoading;
+  const tableMissing = !!outreachQuery.data?.tableMissing;
+  const reachingId = actions.reachOut.isPending ? (actions.reachOut.variables as FreshRole | undefined)?.id : undefined;
+  const isLoading = tab === "discover" ? freshQuery.isLoading : outreachQuery.isLoading;
   const total = tab === "discover" ? visibleDiscover.length : visibleRows.length;
 
   return (
@@ -198,10 +212,10 @@ export default function Outreach() {
         </div>
 
         {tableMissing ? (
-          <div className="rounded-2xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
-            Outreach needs a one-time database update (migration 20261210120000).
-          </div>
-        ) : (
+          <p className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
+            Reach out needs a one-time database update (migration 20261210120000).
+          </p>
+        ) : null}
           <>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" role="tablist" aria-label="Outreach status">
@@ -239,10 +253,7 @@ export default function Outreach() {
 
             {tab === "discover" ? (
               <div className="flex gap-1.5">
-                {[
-                  { on: nearby, set: setNearby, label: "Europe & remote" },
-                  { on: allBatches, set: setAllBatches, label: "All batches" },
-                ].map((chip) => (
+                {[{ on: nearby, set: setNearby, label: "Europe & remote" }].map((chip) => (
                   <button
                     key={chip.label}
                     type="button"
@@ -268,20 +279,37 @@ export default function Outreach() {
             ) : total === 0 ? (
               <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-14 text-center">
                 <Rocket className="mb-3 h-7 w-7 text-muted-foreground" />
-                <p className="font-medium">{tab === "discover" ? "No startups match" : "Nothing here yet"}</p>
+                <p className="font-medium">
+                  {tab === "discover" ? (freshQuery.isError ? "Couldn't reach Hacker News" : "Nothing fresh right now") : "Nothing here yet"}
+                </p>
+                {tab === "discover" && freshQuery.isError ? (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => void freshQuery.refetch()}>
+                    Try again
+                  </Button>
+                ) : null}
               </div>
             ) : tab === "discover" ? (
-              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="Startups">
-                {visibleDiscover.slice(0, shown).map(({ startup, score }) => (
-                  <DiscoverCard
-                    key={startup.id}
-                    startup={startup}
-                    score={score}
-                    queuing={queuingId === startup.id}
-                    onQueue={() => actions.queue.mutate({ startup, score })}
-                    onSkip={() => actions.skip.mutate({ startup, score })}
-                  />
-                ))}
+              <ul className="overflow-hidden rounded-xl border border-border bg-card shadow-card" aria-label="Fresh roles">
+                {visibleDiscover.slice(0, shown).map((role, index, list) => {
+                  const group = freshnessGroup(new Date(role.postedAt).toISOString());
+                  const header = index === 0 || freshnessGroup(new Date(list[index - 1].postedAt).toISOString()) !== group;
+                  return (
+                    <Fragment key={role.id}>
+                      {header ? (
+                        <li className="border-b border-border/60 bg-muted/40 px-4 py-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {GROUP_LABELS[group]}
+                        </li>
+                      ) : null}
+                      <FreshRoleRow
+                        role={role}
+                        reaching={reachingId === role.id}
+                        canReachOut={!tableMissing}
+                        onReachOut={() => actions.reachOut.mutate(role, { onSuccess: () => toast({ title: `${role.company} queued` }) })}
+                        onSkip={() => skipRole(role)}
+                      />
+                    </Fragment>
+                  );
+                })}
               </ul>
             ) : (
               <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" aria-label="Contacts">
@@ -320,7 +348,6 @@ export default function Outreach() {
               </div>
             ) : null}
           </>
-        )}
       </div>
       <AddStartupDialog open={adding} onOpenChange={setAdding} onAdd={(input) => actions.addManual.mutate(input)} />
       {user ? (
