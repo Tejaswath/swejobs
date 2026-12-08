@@ -1,0 +1,113 @@
+/**
+ * SweJobs → Gmail drafts bridge. Runs in YOUR Google account; SweJobs never sees your Google password.
+ *
+ * What it does: creates drafts in your Gmail, and reports whether each draft was sent or answered.
+ * What it never does: send, reply or forward. You press Send yourself in Gmail on the web, which is
+ * where Mailsuite and Snov.io add their tracking.
+ *
+ * Setup (once):
+ *   1. script.google.com → New project → paste this file.
+ *   2. Project Settings → Script Properties → add SWEJOBS_SECRET = the secret shown in SweJobs.
+ *   3. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
+ *      ("Anyone" only makes the URL reachable; every request without the secret is refused.)
+ *   4. Authorise Gmail access, copy the /exec URL, paste it into SweJobs → Outreach → Connect Gmail.
+ */
+
+var MAX_DRAFTS = 25;
+var MAX_STATUS = 200;
+
+function doPost(e) {
+  var request;
+  try {
+    request = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+  } catch (err) {
+    return reply_({ ok: false, error: "Bad JSON" });
+  }
+
+  var secret = PropertiesService.getScriptProperties().getProperty("SWEJOBS_SECRET");
+  if (!secret || request.secret !== secret) {
+    return reply_({ ok: false, error: "Bad secret" });
+  }
+
+  try {
+    if (request.action === "ping") return reply_({ ok: true, email: me_() });
+    if (request.action === "createDrafts") return reply_({ ok: true, results: createDrafts_(request.drafts || []) });
+    if (request.action === "status") return reply_({ ok: true, results: status_(request.items || []) });
+    return reply_({ ok: false, error: "Unknown action" });
+  } catch (err) {
+    return reply_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function doGet() {
+  return reply_({ ok: true, app: "swejobs-gmail-drafts" });
+}
+
+function reply_(body) {
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function me_() {
+  return String(Session.getEffectiveUser().getEmail() || "").toLowerCase();
+}
+
+function createDrafts_(drafts) {
+  return drafts.slice(0, MAX_DRAFTS).map(function (draft) {
+    try {
+      if (!draft.to || String(draft.to).indexOf("@") < 1) throw new Error("Invalid email");
+      var created = GmailApp.createDraft(String(draft.to), String(draft.subject || ""), String(draft.text || ""), {
+        htmlBody: String(draft.html || ""),
+      });
+      var message = created.getMessage();
+      return {
+        key: draft.key,
+        draftId: created.getId(),
+        messageId: message.getId(),
+        threadId: message.getThread().getId(),
+      };
+    } catch (err) {
+      return { key: draft.key, error: String(err && err.message ? err.message : err) };
+    }
+  });
+}
+
+function draftExists_(draftId) {
+  if (!draftId) return false;
+  try {
+    var draft = GmailApp.getDraft(draftId);
+    return !!(draft && draft.getMessage());
+  } catch (err) {
+    return false;
+  }
+}
+
+function status_(items) {
+  var myEmail = me_();
+  return items.slice(0, MAX_STATUS).map(function (item) {
+    var result = { key: item.key, draftExists: draftExists_(item.draftId), sentAt: null, repliedAt: null };
+    if (!item.threadId) return result;
+    var thread;
+    try {
+      thread = GmailApp.getThreadById(item.threadId);
+    } catch (err) {
+      return result;
+    }
+    if (!thread) return result;
+
+    var messages = thread.getMessages();
+    var sentAt = null;
+    for (var i = 0; i < messages.length; i++) {
+      var message = messages[i];
+      if (message.isDraft()) continue;
+      var fromMe = String(message.getFrom() || "").toLowerCase().indexOf(myEmail) !== -1;
+      if (fromMe && !sentAt) {
+        sentAt = message.getDate();
+        result.sentAt = sentAt.toISOString();
+      } else if (!fromMe && sentAt && message.getDate() > sentAt) {
+        result.repliedAt = message.getDate().toISOString();
+        break;
+      }
+    }
+    return result;
+  });
+}

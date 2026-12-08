@@ -1,13 +1,16 @@
-import { Plus, Rocket, Search } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Mail, Plus, RefreshCw, Rocket, Search, Settings2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
+import { OutreachSettingsSheet } from "@/components/outreach/OutreachSettingsSheet";
 import { DiscoverCard, OutreachCard } from "@/components/outreach/StartupCards";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import { useOutreachGmail } from "@/hooks/useOutreachGmail";
 import {
   useOutreachActions,
   useStartupOutreach,
@@ -16,6 +19,11 @@ import {
   type OutreachRow,
   type OutreachStatus,
 } from "@/hooks/useStartups";
+import { supabase } from "@/integrations/supabase/client";
+import { gmailComposeUrl, gmailDraftUrl } from "@/lib/appsScript";
+import { buildDraft, DEFAULT_TEMPLATE } from "@/lib/outreachDraft";
+import { capRemaining, pickRowsToDraft } from "@/lib/outreachGenerate";
+import { getUserProfile } from "@/lib/profile";
 import { locationFit, scoreStartup, type Startup } from "@/lib/startups";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +40,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
 ];
 
 const PAGE = 30;
+const BATCH = 20;
 
 function matches(needle: string, ...values: Array<string | null | undefined>): boolean {
   return !needle || values.some((value) => value?.toLowerCase().includes(needle));
@@ -77,6 +86,7 @@ export default function Outreach() {
   const [allBatches, setAllBatches] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const [adding, setAdding] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const startupsQuery = useStartups(allBatches);
   const skillsQuery = useUserSkills(user?.id);
@@ -89,6 +99,42 @@ export default function Outreach() {
   useEffect(() => setShown(PAGE), [tab, search, nearby, allBatches]);
 
   const rows = useMemo(() => outreachQuery.data?.rows ?? [], [outreachQuery.data]);
+  const gmail = useOutreachGmail(user?.id, rows);
+  const profileQuery = useQuery({
+    queryKey: ["user-profile", user?.id],
+    enabled: !!user && !gmail.connected,
+    queryFn: () => getUserProfile(supabase, user!.id),
+  });
+
+  // Check Gmail for sent drafts and replies when the page opens (at most every 10 minutes).
+  const { connected, syncIsDue, sync } = gmail;
+  useEffect(() => {
+    if (connected && rows.length && syncIsDue()) sync.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected, rows.length]);
+
+  const readyCount = useMemo(
+    () => (gmail.settings ? pickRowsToDraft(rows, BATCH, capRemaining(rows, gmail.settings.daily_draft_cap, new Date())).length : 0),
+    [gmail.settings, rows],
+  );
+
+  /** Without the script: one prefilled Gmail compose window (trackers still work when sent from there). */
+  const composeHref = (row: OutreachRow) => {
+    const profile = profileQuery.data;
+    const draft = buildDraft({
+      ...DEFAULT_TEMPLATE,
+      vars: { first_name: row.founder_name.split(" ")[0] || "there", company: row.company_name, one_liner: "", role: "Software Engineer" },
+      profile: {
+        full_name: profile?.full_name ?? "",
+        headline: profile?.headline ?? "",
+        linkedin_url: profile?.linkedin_url ?? "",
+        github_url: profile?.github_url ?? "",
+        portfolio_url: profile?.portfolio_url ?? "",
+      },
+      pixelUrl: null,
+    });
+    return gmailComposeUrl(row.email, draft.subject, draft.text.replace(/ \(\)/g, ""));
+  };
   const needle = search.trim().toLowerCase();
 
   const discover = useMemo(() => {
@@ -130,10 +176,25 @@ export default function Outreach() {
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
-          <Button variant="outline" size="sm" onClick={() => setAdding(true)} aria-label="Add a startup">
-            <Plus className="h-4 w-4" />
-            Add
-          </Button>
+          <div className="flex items-center gap-1.5">
+            <Button variant="ghost" size="icon" onClick={() => setAdding(true)} aria-label="Add a startup" title="Add a startup">
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Outreach settings" title="Settings">
+              <Settings2 className="h-4 w-4" />
+            </Button>
+            {gmail.connected ? (
+              <Button size="sm" onClick={() => gmail.generate.mutate(BATCH)} disabled={!readyCount || gmail.generate.isPending}>
+                <Mail className="h-4 w-4" />
+                {readyCount ? `Generate ${readyCount} draft${readyCount === 1 ? "" : "s"}` : "Generate drafts"}
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" onClick={() => setSettingsOpen(true)} disabled={gmail.settingsLoading}>
+                <Mail className="h-4 w-4" />
+                Connect Gmail
+              </Button>
+            )}
+          </div>
         </div>
 
         {tableMissing ? (
@@ -163,9 +224,16 @@ export default function Outreach() {
                   </button>
                 ))}
               </div>
-              <div className="relative lg:w-64">
+              <div className="flex items-center gap-1.5 lg:w-72">
+                {gmail.connected && (tab === "drafted" || tab === "sent") ? (
+                  <Button variant="ghost" size="icon" onClick={() => gmail.sync.mutate()} disabled={gmail.sync.isPending} aria-label="Check Gmail now" title="Check Gmail">
+                    <RefreshCw className={cn("h-4 w-4", gmail.sync.isPending && "animate-spin")} />
+                  </Button>
+                ) : null}
+              <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search" aria-label="Search outreach" className="pl-9" />
+              </div>
               </div>
             </div>
 
@@ -224,6 +292,21 @@ export default function Outreach() {
                     onSave={(founder_name, email) => actions.updateContact.mutate({ id: row.id, founder_name, email })}
                     onStatus={(status) => actions.setStatus.mutate({ ids: [row.id], status })}
                     onRemove={() => actions.remove.mutate(row.id)}
+                    extraAction={
+                      row.status === "drafted" && row.gmail_message_id ? (
+                        <Button asChild size="sm" variant="outline">
+                          <a href={gmailDraftUrl(row.gmail_message_id)} target="_blank" rel="noopener noreferrer">
+                            Open draft
+                          </a>
+                        </Button>
+                      ) : row.status === "queued" && !gmail.connected && row.email ? (
+                        <Button asChild size="sm" variant="outline">
+                          <a href={composeHref(row)} target="_blank" rel="noopener noreferrer">
+                            Open in Gmail
+                          </a>
+                        </Button>
+                      ) : null
+                    }
                   />
                 ))}
               </ul>
@@ -240,6 +323,15 @@ export default function Outreach() {
         )}
       </div>
       <AddStartupDialog open={adding} onOpenChange={setAdding} onAdd={(input) => actions.addManual.mutate(input)} />
+      {user ? (
+        <OutreachSettingsSheet
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          userId={user.id}
+          settings={gmail.settings}
+          onSave={(patch) => gmail.saveSettings.mutateAsync(patch)}
+        />
+      ) : null}
     </AppLayout>
   );
 }

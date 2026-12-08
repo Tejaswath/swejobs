@@ -52,7 +52,43 @@ const outreachRows = [
     status: "queued",
     open_events: [],
   },
+  {
+    id: "r2",
+    user_id: "user-1",
+    startup_id: "3",
+    company_name: "Gamma",
+    company_website: "",
+    founder_name: "Lin Wu",
+    founder_title: "CTO",
+    linkedin_url: null,
+    email: "lin@gamma.dev",
+    email_confidence: "high",
+    score: 6,
+    status: "drafted",
+    gmail_message_id: "18c2f",
+    open_events: [],
+  },
+  {
+    id: "r3",
+    user_id: "user-1",
+    startup_id: "4",
+    company_name: "Delta",
+    company_website: "",
+    founder_name: "Kim Park",
+    founder_title: "CEO",
+    linkedin_url: null,
+    email: "kim@delta.dev",
+    email_confidence: "high",
+    score: 5,
+    status: "queued",
+    drafted_at: null,
+    open_events: [],
+  },
 ];
+
+const generate = vi.fn();
+const sync = vi.fn();
+let connected = true;
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, loading: false }) }));
 vi.mock("@/hooks/useStartups", () => ({
@@ -72,6 +108,20 @@ vi.mock("@/hooks/useStartups", () => ({
   useOutreachActions: () => actions,
 }));
 
+vi.mock("@/hooks/useOutreachGmail", () => ({
+  useOutreachGmail: () => ({
+    settings: connected ? { apps_script_url: "https://x/exec", apps_script_secret: "s", daily_draft_cap: 25, track_opens: true } : null,
+    settingsLoading: false,
+    connected,
+    saveSettings: { mutateAsync: vi.fn() },
+    generate: { mutate: generate, isPending: false },
+    sync: { mutate: sync, isPending: false },
+    syncIsDue: () => false,
+  }),
+}));
+vi.mock("@/lib/profile", () => ({ getUserProfile: async () => null }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+
 import Outreach from "@/pages/Outreach";
 
 function renderPage() {
@@ -85,7 +135,11 @@ function renderPage() {
 }
 
 describe("Outreach", () => {
-  beforeEach(() => queue.mockReset());
+  beforeEach(() => {
+    queue.mockReset();
+    generate.mockReset();
+    connected = true;
+  });
 
   it("lists hiring startups best fit first and hides ones already in your outreach", () => {
     renderPage();
@@ -104,9 +158,28 @@ describe("Outreach", () => {
   it("shows queued founders with a count and asks for an email when confidence is low", () => {
     renderPage();
     const tab = screen.getByRole("tab", { name: /Queued/ });
-    expect(tab).toHaveTextContent("1");
+    expect(tab).toHaveTextContent("2");
     fireEvent.click(tab);
     expect(screen.getByText("Ada Byron")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Edit email for Ada Byron/ })).toBeInTheDocument();
+  });
+
+  it("generates up to 20 drafts when Gmail is connected", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: /Generate 1 draft/ }));
+    expect(generate).toHaveBeenCalledWith(20);
+  });
+
+  it("offers Connect Gmail when the script is not set up", () => {
+    connected = false;
+    renderPage();
+    expect(screen.getByRole("button", { name: /Connect Gmail/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Generate/ })).not.toBeInTheDocument();
+  });
+
+  it("links drafted rows to the Gmail draft", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: /Drafted/ }));
+    expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/u/0/#drafts?compose=18c2f");
   });
 });

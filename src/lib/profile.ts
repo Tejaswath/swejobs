@@ -17,12 +17,20 @@ export type UserProfileInput = {
   location?: string;
   linkedin_url?: string;
   portfolio_url?: string;
+  github_url?: string;
   about_me?: string;
   autofill_extra?: Record<string, unknown>;
 };
 
 const PROFILE_COLUMNS =
   "user_id, first_name, last_name, full_name, email, phone, headline, location, linkedin_url, portfolio_url, about_me, autofill_extra, created_at, updated_at";
+// github_url arrives with migration 20261210120000; until it is applied, reads and writes fall back without it.
+const PROFILE_COLUMNS_WITH_GITHUB = `${PROFILE_COLUMNS}, github_url`;
+
+function isMissingGithubColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return (error.code === "42703" || error.code === "PGRST204") && /github_url/.test(error.message ?? "");
+}
 
 const FACT_COLUMNS =
   "id, user_id, fact_type, title, organization, location, start_date, end_date, is_current, description, structured_data, sort_order, created_at, updated_at";
@@ -51,6 +59,7 @@ export function normalizeUserProfileInput(input: UserProfileInput): UserProfileI
     location: cleanText(input.location),
     linkedin_url: cleanText(input.linkedin_url),
     portfolio_url: cleanText(input.portfolio_url),
+    ...(input.github_url !== undefined ? { github_url: cleanText(input.github_url) } : {}),
     about_me: cleanText(input.about_me),
     autofill_extra: input.autofill_extra ?? {},
   };
@@ -60,14 +69,12 @@ export async function getUserProfile(
   supabase: SupabaseClient<Database>,
   userId: string,
 ): Promise<UserProfileRow | null> {
-  const { data, error } = await supabase
-    .from("user_profile")
-    .select(PROFILE_COLUMNS)
-    .eq("user_id", userId)
-    .maybeSingle();
+  const load = (columns: string) => supabase.from("user_profile").select(columns).eq("user_id", userId).maybeSingle();
+  let { data, error } = await load(PROFILE_COLUMNS_WITH_GITHUB);
+  if (isMissingGithubColumn(error)) ({ data, error } = await load(PROFILE_COLUMNS));
 
   if (error) throw toDisplayError(error, "Could not load your profile.");
-  return data ?? null;
+  return (data as unknown as UserProfileRow | null) ?? null;
 }
 
 export async function upsertUserProfile(
@@ -82,14 +89,16 @@ export async function upsertUserProfile(
     autofill_extra: (normalized.autofill_extra ?? {}) as Json,
   };
 
-  const { data, error } = await supabase
-    .from("user_profile")
-    .upsert(payload, { onConflict: "user_id" })
-    .select(PROFILE_COLUMNS)
-    .single();
+  const save = (body: typeof payload, columns: string) =>
+    supabase.from("user_profile").upsert(body, { onConflict: "user_id" }).select(columns).single();
+  let { data, error } = await save(payload, "github_url" in payload ? PROFILE_COLUMNS_WITH_GITHUB : PROFILE_COLUMNS);
+  if (isMissingGithubColumn(error)) {
+    const { github_url: _dropped, ...withoutGithub } = payload as typeof payload & { github_url?: string };
+    ({ data, error } = await save(withoutGithub, PROFILE_COLUMNS));
+  }
 
   if (error) throw toDisplayError(error, "Could not save your profile.");
-  return data;
+  return data as unknown as UserProfileRow;
 }
 
 export async function listProfileFacts(
