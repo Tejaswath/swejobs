@@ -178,7 +178,8 @@ class IngestionPipeline:
         compaction_in_app_alert_unread_days: int,
         compaction_in_app_alert_read_days: int,
         enable_translation: bool,
-        max_active_jobs: int = 15000,
+        max_active_jobs: int = 2000,
+        store_raw_json: bool = False,
         jobtech_search_region: str | None = None,
         jobtech_topup_no_deadline_ttl_days: int = 30,
         libretranslate_url: str | None = None,
@@ -214,6 +215,7 @@ class IngestionPipeline:
         self.compaction_in_app_alert_unread_days = max(1, compaction_in_app_alert_unread_days)
         self.compaction_in_app_alert_read_days = max(1, compaction_in_app_alert_read_days)
         self.max_active_jobs = max(1, int(max_active_jobs))
+        self.store_raw_json = bool(store_raw_json)
         self.jobtech_search_region = str(jobtech_search_region or "").strip() or None
         self.jobtech_topup_no_deadline_ttl_days = max(1, int(jobtech_topup_no_deadline_ttl_days))
         self.enable_translation = bool(enable_translation)
@@ -291,9 +293,10 @@ class IngestionPipeline:
                 "is_relevant": classification.is_target_role,
             }
         )
-        if is_reclassify_fallback:
-            # Keep compacted rows compacted. We only need current normalized columns
-            # for reclassification; do not repopulate raw_json blobs.
+        if is_reclassify_fallback or not self.store_raw_json:
+            # payload_hash above already captures the source payload for change detection.
+            # Storing the full blob is what filled the free-tier database before, so it is
+            # off unless STORE_RAW_JSON=true. Reclassify falls back to normalized columns.
             job_row["raw_json"] = None
         if classification.role_family != "noise":
             tags = sorted(set(tags + [classification.role_family]))
@@ -370,6 +373,51 @@ class IngestionPipeline:
                 )
         return events
 
+    @staticmethod
+    def _changed_jobs(
+        jobs: list[dict[str, Any]],
+        existing: dict[int, dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Rows that are new, whose source payload changed, or whose active flag flipped.
+
+        Unchanged rows are skipped entirely: rewriting identical rows every cycle is what
+        churned storage (dead tuples, index bloat) and egress on the free tier.
+        """
+        changed: list[dict[str, Any]] = []
+        for job in jobs:
+            previous = existing.get(int(job["id"]))
+            if previous is None:
+                changed.append(job)
+                continue
+            current_hash = str(job.get("payload_hash") or payload_hash(job.get("raw_json") or {}))
+            prev_hash = previous.get("payload_hash")
+            if not prev_hash and previous.get("raw_json"):
+                prev_hash = payload_hash(previous["raw_json"])
+            if prev_hash != current_hash or bool(previous.get("is_active", True)) != bool(job.get("is_active", True)):
+                changed.append(job)
+        return changed
+
+    def _persist_changed(
+        self,
+        *,
+        jobs: list[dict[str, Any]],
+        tags_by_job_id: dict[int, list[str]],
+        extra_events: list[dict[str, Any]] | None = None,
+    ) -> int:
+        """Persist only changed rows (and their tags/events). Returns rows written."""
+        if not jobs:
+            if extra_events:
+                self.storage.insert_job_events(extra_events)
+            return 0
+        existing = self.storage.fetch_existing_jobs([int(job["id"]) for job in jobs])
+        changed = self._changed_jobs(jobs, existing)
+        events = self._build_events(jobs=changed, existing=existing) + list(extra_events or [])
+        changed_ids = {int(job["id"]) for job in changed}
+        changed_tags = {job_id: tags for job_id, tags in tags_by_job_id.items() if int(job_id) in changed_ids}
+        if changed or events:
+            self.storage.persist_batch(jobs=changed, tags_by_job_id=changed_tags, events=events)
+        return len(changed)
+
     def _build_removed_events_from_existing(
         self,
         *,
@@ -381,8 +429,8 @@ class IngestionPipeline:
             job_id = row.get("id")
             if job_id is None:
                 continue
-            payload_hash_value = None
-            if isinstance(row.get("raw_json"), dict):
+            payload_hash_value = row.get("payload_hash")
+            if not payload_hash_value and isinstance(row.get("raw_json"), dict):
                 payload_hash_value = payload_hash(row["raw_json"])
             events.append(
                 {
@@ -472,10 +520,7 @@ class IngestionPipeline:
                     self.storage.upsert_ingestion_state(checkpoint_update)
                 return 0
 
-        existing = self.storage.fetch_existing_jobs([int(job["id"]) for job in jobs])
-        events = self._build_events(jobs=jobs, existing=existing)
-
-        self.storage.persist_batch(jobs=jobs, tags_by_job_id=tags_by_job_id, events=events)
+        self._persist_changed(jobs=jobs, tags_by_job_id=tags_by_job_id)
 
         # Checkpoint is only advanced after successful data persistence.
         if checkpoint_update:
@@ -1066,10 +1111,15 @@ class IngestionPipeline:
                 offset = 0
             return saved_start, min(saved_end, now), min(offset, _JOBTECH_SEARCH_OFFSET_LIMIT)
 
+        lookback = min(nominal_window, timedelta(days=max(1, int(since_days))))
+        earliest_useful_start = now - timedelta(days=max(1, int(since_days)))
         if saved_end is not None and saved_status == "window_complete":
             window_start = saved_end - _JOBTECH_SEARCH_OVERLAP
+            if window_start < earliest_useful_start:
+                # The cursor fell behind (e.g. the worker was down for weeks). Walking old
+                # windows only yields postings the age guard rejects as stale, so jump ahead.
+                window_start = now - lookback
         else:
-            lookback = min(nominal_window, timedelta(days=max(1, int(since_days))))
             window_start = now - lookback
         window_end = min(window_start + nominal_window, now)
         if window_end <= window_start:
@@ -1208,8 +1258,9 @@ class IngestionPipeline:
         apply: bool = False,
         since_days: int = 21,
         max_age_days: int = 21,
+        now: datetime | None = None,
     ) -> dict[str, Any]:
-        now = datetime.now(UTC)
+        now = now or datetime.now(UTC)
         if self.over_storage_budget():
             return {
                 "generated_at": now.isoformat(),
@@ -1423,10 +1474,9 @@ class IngestionPipeline:
             return report
 
         graduate_before = self._count_graduate_lens_jobs()
+        written_rows = 0
         if deduped_jobs:
-            existing = self.storage.fetch_existing_jobs([int(job["id"]) for job in deduped_jobs])
-            events_to_store = self._build_events(jobs=deduped_jobs, existing=existing)
-            self.storage.persist_batch(jobs=deduped_jobs, tags_by_job_id=filtered_tags, events=events_to_store)
+            written_rows = self._persist_changed(jobs=deduped_jobs, tags_by_job_id=filtered_tags)
 
         checkpoint_update = {
             **proposed_checkpoint,
@@ -1438,6 +1488,7 @@ class IngestionPipeline:
         lane_issues = any(row.get("status") in {"offset_overflow", "incomplete_page"} for row in lane_reports)
         report["status"] = "applied_with_lane_issues" if lane_issues else "applied"
         report["persisted"] = len(deduped_jobs)
+        report["written_rows"] = written_rows
         report["graduate_lens"] = {
             "before": graduate_before,
             "after": graduate_after,
@@ -1855,6 +1906,7 @@ class IngestionPipeline:
         remaining_rows = max(0, int(max_rows))
         remaining_http = max(0, int(max_http))
         processed_rows = 0
+        written_rows = 0
         target_rows = 0
         http_requests = 0
         feed_results: list[dict[str, Any]] = []
@@ -1902,9 +1954,7 @@ class IngestionPipeline:
             persist_error: str | None = None
             if prepared_jobs:
                 try:
-                    existing = self.storage.fetch_existing_jobs([int(job["id"]) for job in prepared_jobs])
-                    events = self._build_events(jobs=prepared_jobs, existing=existing)
-                    self.storage.persist_batch(jobs=prepared_jobs, tags_by_job_id=prepared_tags, events=events)
+                    written_rows += self._persist_changed(jobs=prepared_jobs, tags_by_job_id=prepared_tags)
                     persisted_rows = len(prepared_jobs)
                     persisted_target_count = prepared_target_count
                 except Exception as exc:  # noqa: BLE001
@@ -2005,6 +2055,7 @@ class IngestionPipeline:
         return {
             "enabled": bool(self.enable_company_feeds),
             "processed_rows": processed_rows,
+            "written_rows": written_rows,
             "target_rows": target_rows,
             "http_requests": http_requests,
             "feeds_run": len(feed_results),
