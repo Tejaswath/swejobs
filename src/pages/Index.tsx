@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Bookmark, Bell, FileText, Zap, ArrowRight, ExternalLink, Compass, FileUp } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
+import Today from "@/pages/Today";
 import { HowItWorks } from "@/components/overview/HowItWorks";
 import { OverviewHeroPanel } from "@/components/overview/OverviewHeroPanel";
 import { FadeUp, AnimatedNumber, StaggerContainer } from "@/components/motion";
@@ -562,6 +563,14 @@ export default function Index() {
     highSignalSnapshotQuery.isLoading || upcomingDeadlinesQuery.isLoading,
   );
   const heroSignalsUnavailable = highSignalSnapshotQuery.isError || upcomingDeadlinesQuery.isError;
+
+  if (user) {
+    return (
+      <AppLayout>
+        <Today previousVisitIso={previousVisitIso} />
+      </AppLayout>
+    );
+  }
 
   if (!jobCountQuery.isLoading && !jobCountQuery.isError && (jobCountQuery.data ?? 0) === 0) {
     return (
