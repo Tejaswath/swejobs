@@ -383,46 +383,152 @@ feeds:
   - feed_key: knowit_teamtailor
     display_name: Knowit
     provider: teamtailor
-    slug_or_url: https://career.knowitgroup.com/
+    slug_or_url: knowitgroup
     company_canonical: knowit
-    enabled: false  # 2026-12-08: board returns DNS failure; company moved ATS (JobTech still covers it)
+    enabled: true  # 2026-12-08: Teamtailor JSON feed, 36 Swedish tech roles in dry run
     priority: 95
     location_filters:
       - Stockholm
       - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
     keywords_any:
       - engineer
       - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
       - software
+      - mjukvara
       - backend
       - frontend
       - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
       - cloud
       - platform
-      - data
+      - plattform
       - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
 
   - feed_key: hiq_teamtailor
     display_name: HiQ
     provider: teamtailor
-    slug_or_url: https://career.hiq.se/
+    slug_or_url: hiq
     company_canonical: hiq
-    enabled: true
+    enabled: true  # 2026-12-08: JSON feed; old site URL returned 0 rows, 27 in dry run
     priority: 100
     location_filters:
       - Stockholm
       - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
     keywords_any:
       - engineer
       - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
       - software
+      - mjukvara
       - backend
       - frontend
       - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
       - cloud
       - platform
-      - data
+      - plattform
       - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
 
   - feed_key: platform24_teamtailor
     display_name: Platform24
@@ -1944,6 +2050,832 @@ feeds:
       - architect
       - arkitekt
       - test
+      - graduate
+      - trainee
+      - intern
+
+  # 2026-12-08 batch 2: Teamtailor JSON feeds (title-only keyword match, all Swedish cities)
+  - feed_key: omegapoint_teamtailor
+    display_name: Omegapoint
+    provider: teamtailor
+    slug_or_url: omegapoint
+    company_canonical: omegapoint
+    enabled: true  # consultancy; 22 roles in dry run
+    priority: 95
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: castra_teamtailor
+    display_name: Castra
+    provider: teamtailor
+    slug_or_url: castra
+    company_canonical: castra
+    enabled: true  # consultancy; 16 roles in dry run
+    priority: 95
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: sylog_teamtailor
+    display_name: Sylog
+    provider: teamtailor
+    slug_or_url: sylog
+    company_canonical: sylog
+    enabled: true  # consultancy (embedded/defence); 6 roles
+    priority: 95
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: redpilllinpro_teamtailor
+    display_name: Redpill Linpro
+    provider: teamtailor
+    slug_or_url: redpilllinpro
+    company_canonical: redpill linpro
+    enabled: true  # consultancy; 4 roles
+    priority: 95
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: skandia_teamtailor
+    display_name: Skandia
+    provider: teamtailor
+    slug_or_url: skandia
+    company_canonical: skandia
+    enabled: true  # in-house IT; 10 roles
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: dustin_teamtailor
+    display_name: Dustin
+    provider: teamtailor
+    slug_or_url: dustin
+    company_canonical: dustin
+    enabled: true  # 6 roles
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: anyfin_teamtailor
+    display_name: Anyfin
+    provider: teamtailor
+    slug_or_url: anyfin
+    company_canonical: anyfin
+    enabled: true  # 6 roles
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: qred_teamtailor
+    display_name: Qred
+    provider: teamtailor
+    slug_or_url: qred
+    company_canonical: qred
+    enabled: true  # 8 roles
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: instabee_teamtailor
+    display_name: Instabee / Budbee
+    provider: teamtailor
+    slug_or_url: instabee
+    company_canonical: instabee
+    enabled: true  # 2 roles
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: bokio_teamtailor
+    display_name: Bokio
+    provider: teamtailor
+    slug_or_url: bokio
+    company_canonical: bokio
+    enabled: true  # 1 role
+    priority: 110
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
+      - graduate
+      - trainee
+      - intern
+
+  - feed_key: billogram_teamtailor
+    display_name: Billogram
+    provider: teamtailor
+    slug_or_url: billogram
+    company_canonical: billogram
+    enabled: true  # 1 role
+    priority: 110
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - SE
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+      - Västerås
+      - Örebro
+      - Umeå
+      - Karlstad
+      - Jönköping
+      - Norrköping
+      - Nacka
+      - Solna
+      - Kista
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - backendutvecklare
+      - frontendutvecklare
+      - fullstackutvecklare
+      - javautvecklare
+      - software
+      - mjukvara
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - devops
+      - data engineer
+      - data scientist
+      - dataingenjör
+      - ai-ingenjör
+      - cloud
+      - platform
+      - plattform
+      - security
+      - säkerhet
+      - embedded
+      - sre
+      - architect
+      - arkitekt
+      - lösningsarkitekt
+      - systemarkitekt
+      - programmer
+      - programmerare
+      - tech lead
+      - testare
+      - test engineer
+      - ingenjör
+      - systemingenjör
+      - mjukvaruingenjör
+      - java
+      - .net
+      - python
+      - kod
       - graduate
       - trainee
       - intern

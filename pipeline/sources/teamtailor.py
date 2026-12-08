@@ -415,9 +415,9 @@ def _request_teamtailor_json(feed: CompanyFeed, *, timeout_seconds: int) -> tupl
     else:
         endpoint = f"https://{feed.slug_or_url}.teamtailor.com/jobs.json"
 
+    # No server-side location param: it keeps only the first city and drops the rest (e.g. Göteborg).
+    # Filtering happens on our side against every location filter.
     params: dict[str, Any] = {}
-    if feed.location_filters:
-        params["location"] = feed.location_filters[0]
 
     headers = {"accept": "application/json"}
 
@@ -451,6 +451,10 @@ def _request_teamtailor_json(feed: CompanyFeed, *, timeout_seconds: int) -> tupl
         return requests.models.complexjson.loads(body), status, effective_url
 
 
+def _is_json_feed(payload: Any) -> bool:
+    return isinstance(payload, dict) and isinstance(payload.get("items"), list)
+
+
 def fetch_teamtailor_jobs(
     feed: CompanyFeed,
     *,
@@ -458,7 +462,9 @@ def fetch_teamtailor_jobs(
     max_rows: int,
     max_http: int = 1,
 ) -> FeedFetchResult:
-    if feed.slug_or_url.startswith("http://") or feed.slug_or_url.startswith("https://"):
+    is_custom_site = feed.slug_or_url.startswith("http://") or feed.slug_or_url.startswith("https://")
+
+    def _html_fallback() -> FeedFetchResult:
         return _fetch_teamtailor_custom_site_jobs(
             feed,
             timeout_seconds=timeout_seconds,
@@ -469,6 +475,9 @@ def fetch_teamtailor_jobs(
     try:
         payload, http_status, endpoint_url = _request_teamtailor_json(feed, timeout_seconds=timeout_seconds)
     except Exception as exc:  # noqa: BLE001
+        if is_custom_site:
+            # Career sites on their own domain usually serve the same /jobs.json feed; scrape HTML if not.
+            return _html_fallback()
         logger.warning("Teamtailor fetch failed for %s: %s", feed.feed_key, exc)
         message = str(exc)
         return FeedFetchResult(
@@ -478,6 +487,9 @@ def fetch_teamtailor_jobs(
             error=message,
             provider_status="environment_dns_failure" if error_indicates_dns_failure(message) else None,
         )
+
+    if is_custom_site and (http_status >= 400 or not _is_json_feed(payload)):
+        return _html_fallback()
 
     if http_status >= 400:
         return FeedFetchResult(
@@ -502,11 +514,20 @@ def fetch_teamtailor_jobs(
     for job in jobs:
         headline = str(_pick(job, "title", "headline", "name") or "").strip()
         description = str(_pick(job, "description", "body", "summary", "content") or "").strip()
+        if not description and job.get("content_html"):
+            description = _clean_html_text(str(job["content_html"]))
         location = str(_pick(job, "location", "city", "municipality", "region") or "").strip()
+        # JSON Feed items (Teamtailor's /jobs.json) carry the location in the embedded JobPosting.
+        jobposting = job.get("_jobposting")
+        if not location and isinstance(jobposting, dict):
+            location = _extract_jobposting_location(jobposting)
 
         if not matches_location(location, feed.location_filters):
             continue
-        if not matches_any_keyword(f"{headline} {description}", feed.keywords_any):
+        # JSON Feed descriptions are full postings that mention "data" or "utvecklare" in sales and ops
+        # roles too, so match those on the title only.
+        keyword_text = headline if isinstance(jobposting, dict) else f"{headline} {description}"
+        if not matches_any_keyword(keyword_text, feed.keywords_any):
             continue
 
         job_id = _pick(job, "id", "uuid", "external_id")
@@ -525,8 +546,8 @@ def fetch_teamtailor_jobs(
                     "region": location,
                 },
                 "source_url": _pick(job, "url", "apply_url", "external_url", "source_url"),
-                "publication_date": _pick(job, "published_at", "created_at", "created"),
-                "updated_at": _pick(job, "updated_at", "modified", "published_at", "created_at"),
+                "publication_date": _pick(job, "published_at", "date_published", "created_at", "created"),
+                "updated_at": _pick(job, "updated_at", "date_modified", "modified", "published_at", "date_published", "created_at"),
                 "source_name": "teamtailor",
                 "source_provider": "teamtailor",
                 "source_kind": "direct_company_ats",
