@@ -2,7 +2,7 @@ import { Bookmark, CheckCircle2, EyeOff, Star } from "lucide-react";
 import type { KeyboardEvent } from "react";
 
 import { FitIndicator } from "@/components/jobs/FitIndicator";
-import { Badge } from "@/components/ui/badge";
+import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import {
   deadlineUrgencyClass,
   formatDeadlineDisplay,
@@ -81,85 +81,86 @@ export function JobListCard({
   };
 
   return (
-    <div className="relative">
+    <div className="group relative">
       <div
         data-job-item
         role="button"
         tabIndex={0}
         aria-label={`Open details for ${title}`}
+        aria-current={isSelected ? "true" : undefined}
         onClick={onOpen}
         onKeyDown={handleKeyDown}
         className={cn(
-          "cursor-pointer rounded-lg border border-transparent px-3 py-3 pr-14 transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-primary/50",
-          isSelected && "border-primary/30 bg-primary/5 shadow-sm ring-1 ring-primary/20",
-          !isSelected && isSeen && "opacity-60",
-          !isSelected && "hover:border-border/60 hover:bg-muted/30",
-          !isSelected && job.company_tier === "A" && "border-l-2 border-l-emerald-500/40",
-          !isSelected && job.company_tier === "B" && "border-l-2 border-l-sky-500/30",
+          "relative flex cursor-pointer gap-3 border-b border-border/60 px-4 py-3.5 transition-colors duration-150 focus:outline-none focus-visible:bg-accent/60",
+          isSelected
+            ? "bg-brand-soft before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary"
+            : "hover:bg-accent/50",
         )}
       >
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="min-w-0 flex-1 text-sm font-medium leading-snug line-clamp-1">{title}</h3>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {fit ? <FitIndicator label={fit.label} score={fit.score} /> : null}
-            {statusIcons.map((item) => (
-              <span key={item.key}>{item.node}</span>
-            ))}
+        <CompanyAvatar name={displayEmployer || "?"} className="mt-0.5" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-2">
+            <h3
+              className={cn(
+                "min-w-0 flex-1 text-sm font-semibold leading-snug line-clamp-2",
+                !isSelected && isSeen ? "text-muted-foreground" : "text-foreground",
+              )}
+            >
+              {title}
+            </h3>
+            {fit || statusIcons.length > 0 ? (
+              <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+                {fit ? <FitIndicator label={fit.label} score={fit.score} /> : null}
+                {statusIcons.map((item) => (
+                  <span key={item.key}>{item.node}</span>
+                ))}
+              </div>
+            ) : null}
           </div>
-        </div>
 
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span
-            className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/20 text-[9px] font-semibold text-primary"
-            aria-hidden
-          >
-            {(displayEmployer || "?").charAt(0).toUpperCase()}
-          </span>
-          <span className="line-clamp-1">{displayEmployer}</span>
-          {isNew ? (
-            <span className="ml-auto inline-flex h-4 shrink-0 items-center rounded-full border border-success/30 bg-success-soft px-1.5 text-[9px] font-semibold text-success">
-              NEW
-            </span>
-          ) : ageLabel ? (
-            <span className="ml-auto shrink-0 text-[10px] tabular-nums" title="Time since posted">
-              {ageLabel}
-            </span>
-          ) : null}
-        </p>
-        {locationHint || careerLabel || deadlineClass ? (
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            <span className="truncate">{displayEmployer}</span>
             {locationHint ? (
-              <Badge
-                variant="outline"
-                className={cn(
-                  "h-4 px-1.5 text-[9px] font-normal",
-                  job.remote_flag ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground",
-                )}
-              >
-                {locationHint}
-              </Badge>
+              <>
+                <span aria-hidden className="text-border">•</span>
+                <span className={cn("shrink-0", job.remote_flag && "text-success")}>{locationHint}</span>
+              </>
+            ) : null}
+          </p>
+
+          <div className="mt-2 flex min-h-5 items-center gap-1.5">
+            {deadlineClass ? (
+              <span className={cn("inline-flex h-5 items-center rounded-full border px-2 text-2xs font-medium", deadlineClass)}>
+                {formatDeadlineDisplay(job.application_deadline)}
+              </span>
             ) : null}
             {careerLabel ? (
-              <Badge variant="outline" className="h-4 px-1.5 text-[9px] font-normal capitalize text-muted-foreground">
+              <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-2xs font-medium capitalize text-muted-foreground">
                 {careerLabel}
-              </Badge>
+              </span>
             ) : null}
-            {deadlineClass ? (
-              <Badge variant="outline" className={cn("h-4 px-1.5 text-[9px] font-normal", deadlineClass)}>
-                {formatDeadlineDisplay(job.application_deadline)}
-              </Badge>
-            ) : null}
+            <span className="ml-auto flex items-center transition-opacity group-focus-within:opacity-0 group-hover:opacity-0">
+              {isNew ? (
+                <span className="inline-flex h-5 items-center rounded-full bg-success-soft px-2 text-2xs font-semibold text-success">
+                  NEW
+                </span>
+              ) : ageLabel ? (
+                <span className="text-xs tabular-nums text-muted-foreground" title="Time since posted">
+                  {ageLabel}
+                </span>
+              ) : null}
+            </span>
           </div>
-        ) : null}
+        </div>
       </div>
       <button
         type="button"
-        className="absolute right-2 top-2.5 inline-flex h-6 items-center rounded border border-border/50 bg-background/80 px-1.5 text-[9px] text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+        title="Hide this role"
+        className="absolute bottom-2.5 right-3 inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
         aria-label={`Hide ${title}`}
         onClick={onHide}
       >
-        <EyeOff className="mr-0.5 h-2.5 w-2.5" />
-        Hide
+        <EyeOff className="h-3.5 w-3.5" />
       </button>
     </div>
   );

@@ -18,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { ResumeUploadDialog } from "@/components/resumes/ResumeUploadDialog";
 import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { JobListCard } from "@/components/jobs/JobListCard";
+import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
 import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import {
@@ -1713,18 +1714,37 @@ export default function Jobs() {
 
   return (
     <AppLayout>
-      <div className="space-y-4">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Explore</h1>
-          <p className="text-xs text-muted-foreground">
+          <h1 className="text-2xl font-semibold tracking-tight">Explore</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {deadlineFocus === "today"
               ? `${pluralizeJobs(total)} due today`
               : deadlineFocus === "week"
                 ? `${pluralizeJobs(total)} closing this week`
                 : deadlineFocus === "upcoming"
                   ? `${pluralizeJobs(total)} with upcoming deadlines`
-                  : `${pluralizeJobs(total)} in this view`}
+                  : `${pluralizeJobs(total)} match your filters`}
           </p>
+        </div>
+        <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Lens">
+          {LENSES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={lens === item.id}
+              onClick={() => selectLens(item.id)}
+              title={item.description}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                lens === item.id ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
         </div>
 
         {deadlineFocus !== "none" && (
@@ -1742,54 +1762,33 @@ export default function Jobs() {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
-          {LENSES.map((item) => (
-            <Button
-              key={item.id}
-              size="sm"
-              variant={lens === item.id ? "default" : "outline"}
-              className={cn(
-                "h-8 text-xs",
-                lens === item.id
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/25"
-                  : "border-border/60 bg-transparent text-muted-foreground hover:border-border hover:text-foreground",
-              )}
-              onClick={() => selectLens(item.id)}
-              title={item.description}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
-
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search jobs, companies..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-10 pl-10 text-base"
-          />
-        </div>
-        {isSearchPending && (
-          <p className="text-[11px] text-muted-foreground">Updating search results…</p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[220px] flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search roles or companies"
+              aria-label="Search roles or companies"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className="h-10 pl-10"
+            />
+            {isSearchPending ? (
+              <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/60 border-t-transparent" aria-label="Updating search results" />
+            ) : null}
+          </div>
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                size="sm"
-                className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                className="h-10 gap-2 text-muted-foreground hover:text-foreground"
                 aria-label="Open filters"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <SlidersHorizontal className="h-4 w-4" />
                 Filters
                 {activeFilterCount > 0 && (
-                  <Badge variant="secondary" className="h-4 min-w-4 px-1 text-[10px] font-medium">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-2xs font-semibold text-primary-foreground">
                     {activeFilterCount}
-                  </Badge>
+                  </span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -1933,11 +1932,16 @@ export default function Jobs() {
                   Reset all controls
                 </Button>
               )}
+              {user && (atsResumes?.length ?? 0) > 0 ? (
+                <Button variant="outline" size="sm" onClick={() => setResumeUploadOpen(true)} className="h-8 w-full gap-1.5 text-xs">
+                  <FileUp className="h-3.5 w-3.5" /> Upload another résumé
+                </Button>
+              ) : null}
             </PopoverContent>
           </Popover>
 
           <Select value={postedWithin} onValueChange={(value) => { setPostedWithin(value as PostedWithin); setPage(0); }}>
-            <SelectTrigger className="hidden h-8 w-36 text-xs sm:flex" aria-label="Posted within">
+            <SelectTrigger className="hidden h-10 w-40 sm:flex" aria-label="Posted within">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1950,7 +1954,7 @@ export default function Jobs() {
           </Select>
 
           <Select value={sortBy} onValueChange={(value) => setSortBy(value as JobSort)}>
-            <SelectTrigger className="hidden h-8 w-44 text-xs sm:flex" aria-label="Sort jobs">
+            <SelectTrigger className="hidden h-10 w-48 sm:flex" aria-label="Sort jobs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1964,7 +1968,7 @@ export default function Jobs() {
 
           {user && (atsResumes?.length ?? 0) > 1 ? (
             <Select value={selectedAtsResumeId} onValueChange={setSelectedAtsResumeId}>
-              <SelectTrigger className="hidden h-8 w-56 text-xs sm:flex" aria-label="Résumé for job matching">
+              <SelectTrigger className="hidden h-10 w-56 sm:flex" aria-label="Résumé for job matching">
                 <SelectValue placeholder="Resume for match" />
               </SelectTrigger>
               <SelectContent>
@@ -1982,47 +1986,18 @@ export default function Jobs() {
               </SelectContent>
             </Select>
           ) : null}
-          {user && (atsResumes?.length ?? 0) === 1 && activeAtsResume ? (
-            <Badge variant="outline" className="hidden h-8 rounded-md px-2 text-xs font-normal sm:inline-flex">
-              Résumé: {activeAtsResume.file_name || activeAtsResume.label}
-            </Badge>
-          ) : null}
-          {user ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 gap-1.5 text-xs"
-              onClick={() => setResumeUploadOpen(true)}
-            >
-              <FileUp className="h-3.5 w-3.5" />
-              {(atsResumes?.length ?? 0) === 0 ? "Add résumé" : "Upload another"}
+          {user && (atsResumes?.length ?? 0) === 0 ? (
+            <Button variant="ghost" className="h-10 gap-2 text-muted-foreground hover:text-foreground" onClick={() => setResumeUploadOpen(true)}>
+              <FileUp className="h-4 w-4" />
+              Add résumé
             </Button>
           ) : null}
-
-          {hasActiveFilters && (
-            <Button variant="ghost" size="sm" onClick={clearFilters} className="h-7 px-2 text-xs">
-              Reset controls
-            </Button>
-          )}
         </div>
 
-        {user && !activeAtsResume?.parsed_text ? (
-          <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm text-muted-foreground">
-            Add a résumé to see how you fit each role.{" "}
-            <Button
-              variant="link"
-              className="h-auto p-0 text-sm"
-              onClick={() => setResumeUploadOpen(true)}
-            >
-              Upload résumé
-            </Button>
-          </div>
-        ) : null}
-
         {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="-mt-1 flex flex-wrap items-center gap-1.5">
             {filterChips.map((chip) => (
-              <Badge key={chip.id} variant="secondary" className="gap-1 text-[10px]">
+              <Badge key={chip.id} variant="secondary" className="h-7 gap-1.5 rounded-full pl-3 pr-2 text-xs font-medium">
                 {chip.label}
                 <button
                   type="button"
@@ -2030,12 +2005,12 @@ export default function Jobs() {
                   className="hover:text-foreground"
                   aria-label={`Remove filter: ${chip.label}`}
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <X className="h-3 w-3" />
                 </button>
               </Badge>
             ))}
             {includeJobtechInHighSignal && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
+              <Badge variant="secondary" className="h-7 gap-1.5 rounded-full pl-3 pr-2 text-xs font-medium">
                 JobTech pass-through enabled
                 <button
                   type="button"
@@ -2048,12 +2023,12 @@ export default function Jobs() {
                   className="hover:text-foreground"
                   aria-label="Disable JobTech pass-through"
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {hiddenJobIds.size > 0 && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
+              <Badge variant="secondary" className="h-7 gap-1.5 rounded-full pl-3 pr-2 text-xs font-medium">
                 {hiddenJobIds.size} hidden
                 <button
                   type="button"
@@ -2066,12 +2041,12 @@ export default function Jobs() {
                   className="hover:text-foreground"
                   aria-label="Unhide all jobs"
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
             {deadlineFocus !== "none" && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
+              <Badge variant="secondary" className="h-7 gap-1.5 rounded-full pl-3 pr-2 text-xs font-medium">
                 Deadline: {deadlineFocus}
                 <button
                   type="button"
@@ -2085,7 +2060,7 @@ export default function Jobs() {
                   className="hover:text-foreground"
                   aria-label="Clear deadline focus"
                 >
-                  <X className="h-2.5 w-2.5" />
+                  <X className="h-3 w-3" />
                 </button>
               </Badge>
             )}
@@ -2093,31 +2068,11 @@ export default function Jobs() {
               <button
                 type="button"
                 onClick={clearChips}
-                className="ml-1 text-[10px] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="ml-1 text-xs font-medium text-primary underline-offset-2 hover:underline"
               >
                 Clear all
               </button>
             ) : null}
-          </div>
-        )}
-
-        {!tipDismissed && (
-          <div className="flex items-center justify-between rounded-lg border border-border/40 bg-primary/5 px-4 py-2.5 text-xs text-muted-foreground">
-            <span>
-              <span className="font-medium text-primary">Tip:</span>{" "}
-              Use the SweJobs Chrome extension to capture jobs from LinkedIn, Greenhouse, Lever, and any career page directly into your Applications.
-            </span>
-            <button
-              type="button"
-              className="ml-3 shrink-0 text-muted-foreground/60 hover:text-foreground"
-              onClick={() => {
-                window.localStorage.setItem("swejobs.explore.tip-dismissed", "true");
-                setTipDismissed(true);
-              }}
-              aria-label="Dismiss explore tip"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
           </div>
         )}
 
@@ -2139,16 +2094,16 @@ export default function Jobs() {
           </p>
         ) : null}
 
-        <div className="flex min-w-0 flex-col gap-4 md:h-[calc(100vh-320px)] md:flex-row">
+        <div className="flex min-w-0 flex-col gap-4 md:h-[calc(100vh-15.5rem)] md:min-h-[520px] md:flex-row">
           <div
             className={cn(
-              "min-w-0 flex-col transition-all duration-200 md:w-[380px] md:shrink-0",
+              "min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card md:w-[400px] md:shrink-0",
               selectedId ? "hidden md:flex" : "flex w-full",
             )}
           >
             {searchParams.get("coverage") === "1" && coverageBanner && (
               <div
-                className={`mb-2 rounded-md border px-3 py-2 text-xs ${
+                className={`m-3 mb-0 rounded-lg border px-3 py-2 text-xs ${
                   coverageBanner.tone === "warning"
                     ? "border-warning/30 bg-warning-soft text-warning"
                     : "border-primary/30 bg-primary/5 text-muted-foreground"
@@ -2159,23 +2114,29 @@ export default function Jobs() {
               </div>
             )}
             {searchFallbackMode !== "none" && (
-              <div className="mb-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+              <div className="m-3 mb-0 rounded-lg border border-primary/20 bg-brand-soft px-3 py-2 text-xs text-muted-foreground">
                 {fallbackDescription(searchFallbackMode)}
               </div>
             )}
             {!isLoading && isFetching && (
-              <div className="mb-2 rounded-md border border-border/40 bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
-                Refreshing results…
+              <div className="h-0.5 w-full overflow-hidden bg-muted" aria-label="Refreshing results">
+                <div className="h-full w-1/3 animate-[shimmer_1.2s_ease-in-out_infinite] bg-primary/60" />
               </div>
             )}
             {isLoading ? (
-              <div className="space-y-2 p-1">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-14 animate-pulse rounded-md bg-muted/50" />
+              <div className="divide-y divide-border/60">
+                {[...Array(7)].map((_, i) => (
+                  <div key={i} className="flex gap-3 px-4 py-4">
+                    <div className="h-9 w-9 animate-pulse rounded-lg bg-muted" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3.5 w-3/4 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
+                    </div>
+                  </div>
                 ))}
               </div>
             ) : jobsError ? (
-              <div className="space-y-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm">
+              <div className="m-3 space-y-3 rounded-lg border border-destructive/30 bg-danger-soft p-4 text-sm">
                 <div>
                   <p className="font-medium text-destructive">Jobs could not be loaded</p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -2187,7 +2148,8 @@ export default function Jobs() {
                 </Button>
               </div>
             ) : jobs.length === 0 ? (
-              <div className="space-y-3 rounded-lg border border-dashed border-border/60 px-5 py-12 text-center">
+              <div className="space-y-3 px-6 py-16 text-center">
+                <Search className="mx-auto h-8 w-8 text-muted-foreground/50" />
                 <p className="text-sm font-medium">
                   {(activeJobCountQuery.data ?? 0) === 0
                     ? "No active jobs are available yet"
@@ -2222,7 +2184,7 @@ export default function Jobs() {
             ) : (
               <>
                 <ScrollArea className="flex-1" ref={listRef}>
-                  <div className="space-y-px pr-2">
+                  <div>
                     {jobs.map((job, idx) => {
                       const canonical = normalizeCompanyName(job.company_canonical || job.employer_name);
                       const stage = effectiveCareerStage(job.career_stage, job.career_stage_confidence);
@@ -2270,7 +2232,7 @@ export default function Jobs() {
                 </ScrollArea>
 
                 {totalPages > 1 && (
-                  <div className="mt-2 flex items-center justify-center gap-2 pt-3">
+                  <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -2281,8 +2243,8 @@ export default function Jobs() {
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                     </Button>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {page + 1}/{totalPages}
+                    <span className="text-xs tabular-nums text-muted-foreground">
+                      Page {page + 1} of {totalPages}
                     </span>
                     <Button
                       variant="ghost"
@@ -2296,24 +2258,44 @@ export default function Jobs() {
                     </Button>
                   </div>
                 )}
-                <p className="mt-2 text-center text-[11px] text-muted-foreground">
-                  Click a role or use ↑↓ Navigate · Enter Open · Esc Close
+                <p className="hidden border-t border-border/60 px-4 py-2 text-center text-2xs text-muted-foreground lg:block">
+                  <kbd className="font-sans">↑</kbd> <kbd className="font-sans">↓</kbd> to move · Enter to open · Esc to close
                 </p>
               </>
             )}
           </div>
 
           {!selectedId && (
-            <div className="hidden min-w-0 flex-1 items-center justify-center rounded-lg border border-border/40 bg-card/40 p-8 md:flex">
-              <div className="max-w-sm text-center text-muted-foreground">
-                <FileText className="mx-auto mb-3 h-8 w-8 opacity-40" />
-                <p className="text-sm font-medium text-foreground">Select a role</p>
-                <p className="mt-1 text-xs">See why it fits, your keyword match, and skills.</p>
-                <div className="mt-3 flex items-center justify-center gap-3 text-[11px]">
-                  <span className="text-success">▮▮▮ Strong</span>
-                  <span className="text-warning">▮▮ Possible</span>
-                  <span className="text-muted-foreground">▮ Stretch</span>
-                </div>
+            <div className="hidden min-w-0 flex-1 items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-8 md:flex">
+              <div className="max-w-sm text-center">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <p className="mt-4 text-base font-semibold text-foreground">Pick a role to see the details</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Deadline, posting age and the full description, with one click to apply on the company&apos;s site.
+                </p>
+                {!tipDismissed ? (
+                  <div className="mt-6 rounded-lg border border-border bg-card p-3 text-left text-xs text-muted-foreground shadow-card">
+                    <div className="flex items-start gap-2">
+                      <span className="font-medium text-foreground">Tip</span>
+                      <span className="flex-1">
+                        The SweJobs browser extension logs applications from LinkedIn, Greenhouse, Lever and other career pages in two clicks.
+                      </span>
+                      <button
+                        type="button"
+                        className="shrink-0 text-muted-foreground hover:text-foreground"
+                        onClick={() => {
+                          window.localStorage.setItem("swejobs.explore.tip-dismissed", "true");
+                          setTipDismissed(true);
+                        }}
+                        aria-label="Dismiss explore tip"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           )}
@@ -2366,50 +2348,56 @@ export default function Jobs() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
                 transition={{ duration: 0.15 }}
-                className="h-[calc(100vh-9rem)] min-w-0 flex-1 overflow-hidden rounded-lg border border-border/40 bg-card md:h-auto"
+                className="h-[calc(100vh-9rem)] min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-card shadow-card md:h-auto"
               >
                 <ScrollArea className="h-full">
-                  <div className="space-y-5 p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h2 className="text-lg font-semibold leading-tight">
+                  <div className="space-y-6 p-5 sm:p-7">
+                    <div className="flex items-start gap-4">
+                      <CompanyAvatar name={detailDisplayEmployer || detail.headline} size="lg" className="hidden sm:flex" />
+                      <div className="min-w-0 flex-1">
+                        <h2 className="text-xl font-semibold leading-tight tracking-tight">
                           {(detail.lang === "sv" ? detail.headline_en : null) || detail.headline}
                         </h2>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          {detailDisplayEmployer && (
-                            <span className="flex items-center gap-1">
-                              <Building className="h-3 w-3" /> {detailDisplayEmployer}
-                            </span>
-                          )}
-                          {detail.municipality && (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" /> {detail.municipality}
-                            </span>
-                          )}
-                          {detail.lang && <span>{languageLabel(detail.lang)}</span>}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                          {detailDisplayEmployer && <span className="font-medium text-foreground/80">{detailDisplayEmployer}</span>}
                           {effectiveCareerStage(detail.career_stage, detail.career_stage_confidence) !== "unknown" && (
-                            <span>{effectiveCareerStage(detail.career_stage, detail.career_stage_confidence)}</span>
+                            <>
+                              <span aria-hidden className="text-border">•</span>
+                              <span className="capitalize">{effectiveCareerStage(detail.career_stage, detail.career_stage_confidence)}</span>
+                            </>
                           )}
+                          {detail.remote_flag ? (
+                            <>
+                              <span aria-hidden className="text-border">•</span>
+                              <span className="text-success">Remote</span>
+                            </>
+                          ) : null}
                         </div>
-                        <JobTimingStrip deadline={detail.application_deadline} publishedAt={detail.published_at} />
                       </div>
                       <Button
                         variant="ghost"
                         size="icon"
                         aria-label="Close job details"
-                        className="h-7 w-7 shrink-0"
+                        className="-mr-2 -mt-1 h-8 w-8 shrink-0 text-muted-foreground"
                         onClick={() => {
                           setSelectedId(null);
                           setSelectedIdx(-1);
                         }}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <JobTimingStrip
+                      deadline={detail.application_deadline}
+                      publishedAt={detail.published_at}
+                      location={detail.municipality}
+                      language={detail.lang ? languageLabel(detail.lang) : null}
+                    />
+
+                    <div className="flex flex-wrap items-center gap-2">
                       {detail.source_url && (
-                        <Button asChild variant="default" size="sm" className="h-8 gap-1.5 text-xs">
+                        <Button asChild variant="default" className="h-10 gap-2 px-5">
                           <a
                             href={detail.source_url}
                             target="_blank"
@@ -2426,53 +2414,56 @@ export default function Jobs() {
                               });
                             }}
                           >
-                            <ExternalLink className="h-3 w-3" /> View posting
+                            View posting <ExternalLink className="h-4 w-4" />
                           </a>
                         </Button>
                       )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 gap-1.5 text-xs"
-                        onClick={handleJumpToDescription}
-                      >
-                        <FileText className="h-3 w-3" /> Read description <ArrowDown className="h-3 w-3" />
-                      </Button>
                       {user && (
                         <>
                           <Button
-                            size="sm"
                             variant={tracking?.status === "saved" ? "secondary" : "outline"}
-                            className="h-8 text-xs"
+                            className="h-10 gap-2"
                             onClick={() => detailTarget && upsertTracking.mutate({ status: "saved", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending}
                           >
-                            <Bookmark className="mr-1 h-3 w-3" /> Save
+                            <Bookmark className={cn("h-4 w-4", tracking?.status === "saved" && "fill-current")} />
+                            {tracking?.status === "saved" ? "Saved" : "Save"}
                           </Button>
                           <Button
-                            size="sm"
                             variant={selectedId && appliedJobIds.has(selectedId) ? "default" : "outline"}
                             className={cn(
-                              "h-8 text-xs",
-                              selectedId && appliedJobIds.has(selectedId) && "bg-success hover:bg-success/90",
+                              "h-10 gap-2",
+                              selectedId && appliedJobIds.has(selectedId) && "bg-success text-white hover:bg-success/90 dark:text-background",
                             )}
                             onClick={() => detailTarget && upsertTracking.mutate({ status: "applied", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending || (selectedId != null && appliedJobIds.has(selectedId))}
                           >
-                            <CheckCircle2 className="mr-1 h-3 w-3" /> I applied
+                            <CheckCircle2 className="h-4 w-4" />
+                            {selectedId && appliedJobIds.has(selectedId) ? "Applied" : "I applied"}
                           </Button>
                         </>
                       )}
-                      {user && detailDisplayEmployer && (
+                      <div className="ml-auto flex items-center gap-1">
+                        {user && detailDisplayEmployer && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Follow this company"
+                            aria-label={`Follow ${detailDisplayEmployer}`}
+                            className="h-10 w-10 text-muted-foreground"
+                            onClick={() => watchCompany.mutate(detail.company_canonical || detailDisplayEmployer)}
+                          >
+                            <Star className="h-4 w-4" />
+                          </Button>
+                        )}
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1.5 text-xs text-muted-foreground"
-                          onClick={() => watchCompany.mutate(detail.company_canonical || detailDisplayEmployer)}
+                          className="h-10 gap-1.5 px-3 text-muted-foreground"
+                          onClick={handleJumpToDescription}
                         >
-                          <Star className="h-3 w-3" /> Follow
+                          Read description <ArrowDown className="h-4 w-4" />
                         </Button>
-                      )}
+                      </div>
                     </div>
 
                     {selectedId && appliedFeedbackJobId === selectedId ? (
@@ -2519,90 +2510,20 @@ export default function Jobs() {
                     ) : null}
 
                     {user && !activeAtsResume?.parsed_text ? (
-                      <div className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-4">
-                        <h3 className="text-sm font-semibold">See keyword match details</h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Add a résumé to compare your skills with the job requirements without leaving Explore.
-                        </p>
-                        <Button size="sm" className="mt-3 gap-1.5" onClick={() => setResumeUploadOpen(true)}>
+                      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-sm font-medium">See keyword match details</h3>
+                          <p className="mt-0.5 text-xs text-muted-foreground">Compare your résumé with this role without leaving Explore.</p>
+                        </div>
+                        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setResumeUploadOpen(true)}>
                           <FileUp className="h-3.5 w-3.5" /> Add résumé to see your fit
                         </Button>
                       </div>
                     ) : null}
 
-                    <Collapsible open={showJobMetadata} onOpenChange={setShowJobMetadata}>
-                      <CollapsibleTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground">
-                          {showJobMetadata ? "Hide role details" : "Show role details"}
-                          <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
-                        </Button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
-                        {detail.remote_flag ? (
-                          <Badge variant="outline" className="border-success/30 bg-success-soft text-xs font-normal text-success">
-                            Remote
-                          </Badge>
-                        ) : null}
-                        {detail.municipality ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.municipality}
-                          </Badge>
-                        ) : null}
-                        {detail.lang ? (
-                          <Badge variant="outline" className={cn("text-xs font-normal", languageBadgeClass(detail.lang))}>
-                            {languageLabel(detail.lang)}
-                          </Badge>
-                        ) : null}
-                        {detail.is_direct_company_source ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detailProviderLabel}
-                          </Badge>
-                        ) : null}
-                        {detail.employment_type ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.employment_type}
-                          </Badge>
-                        ) : null}
-                        {detail.working_hours ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.working_hours}
-                          </Badge>
-                        ) : null}
-                        {detail.application_deadline ? (
-                          <Badge
-                            variant="outline"
-                            className={cn(
-                              "text-xs font-normal",
-                              deadlineUrgencyClass(detail.application_deadline) ?? "text-muted-foreground",
-                            )}
-                          >
-                            {formatDeadlineDisplay(detail.application_deadline)}
-                          </Badge>
-                        ) : null}
-                      </CollapsibleContent>
-                    </Collapsible>
-
-                    {(detailTags ?? []).length > 0 ? (
-                      <Collapsible open={showRoleTags} onOpenChange={setShowRoleTags}>
-                        <CollapsibleTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground">
-                            {showRoleTags ? "Hide role tags" : `Show role tags (${(detailTags ?? []).length})`}
-                            <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
-                          </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
-                          {(detailTags ?? []).map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-[10px] font-normal">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </CollapsibleContent>
-                      </Collapsible>
-                    ) : null}
-
                     {detailAtsResult && detailAtsResult.keywordCount > 0 ? (
                       <Collapsible open={showAtsDetails} onOpenChange={setShowAtsDetails}>
-                        <div className="rounded-xl border border-border/60 bg-muted/15 p-3">
+                        <div className="rounded-lg border border-border bg-muted/30 p-4">
                           <div className="flex items-center justify-between gap-2">
                             <div>
                               <p className="text-sm font-semibold text-foreground">Keyword match</p>
@@ -2689,7 +2610,8 @@ export default function Jobs() {
                     ) : null}
 
                     {user && (
-                      <div className="space-y-2 border-t border-border/40 pt-4">
+                      <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-4">
+                        <p className="text-sm font-medium">Your notes</p>
                         {selectedId ? (
                           <Link
                             to={`/applications?prefill_job_id=${selectedId}`}
@@ -2701,9 +2623,9 @@ export default function Jobs() {
                         <Textarea
                           value={notes}
                           onChange={(event) => setNotes(event.target.value)}
-                          placeholder="Notes..."
+                          placeholder="Anything worth remembering about this role…"
                           rows={2}
-                          className="text-xs"
+                          className="bg-card text-sm"
                         />
                       </div>
                     )}
@@ -2711,15 +2633,15 @@ export default function Jobs() {
                     <Collapsible open={showFullDescription} onOpenChange={setShowFullDescription}>
                       <div
                         ref={descriptionRef}
-                        className="scroll-mt-4 rounded-xl border border-border/60 border-l-4 border-l-foreground/20 bg-muted/20"
+                        className="scroll-mt-4 rounded-lg border border-border"
                       >
                         <CollapsibleTrigger asChild>
-                          <Button variant="ghost" className="flex h-11 w-full justify-between rounded-xl px-4 text-sm font-medium text-foreground hover:bg-muted/30">
+                          <Button variant="ghost" className="flex h-12 w-full justify-between rounded-lg px-4 text-[15px] font-semibold text-foreground hover:bg-accent/50">
                             Job description
                             <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
                           </Button>
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="border-t border-border/50 px-4 pb-5 pt-4">
+                        <CollapsibleContent className="border-t border-border px-4 pb-6 pt-5 sm:px-6">
                           {detail.lang === "sv" && detail.description_en ? (
                             <button
                               type="button"
@@ -2729,7 +2651,7 @@ export default function Jobs() {
                               {showOriginalDescription ? "Show English translation" : "Show original Swedish"}
                             </button>
                           ) : null}
-                          <div className="max-h-[min(52vh,520px)] overflow-y-auto rounded-lg bg-background/60 p-4">
+                          <div className="max-w-[68ch]">
                             <JobDescriptionPanel
                               description={
                                 detail.lang === "sv" && detail.description_en && !showOriginalDescription
@@ -2741,6 +2663,79 @@ export default function Jobs() {
                         </CollapsibleContent>
                       </div>
                     </Collapsible>
+
+                    <div className="-mx-2 flex flex-wrap items-start gap-x-2">
+                    <Collapsible open={showJobMetadata} onOpenChange={setShowJobMetadata}>
+                      <CollapsibleTrigger asChild>
+                        <Button variant="ghost" size="sm" className="h-8 px-2 text-sm text-muted-foreground hover:text-foreground">
+                          {showJobMetadata ? "Hide role details" : "Show role details"}
+                          <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
+                        {detail.remote_flag ? (
+                          <Badge variant="outline" className="border-success/30 bg-success-soft text-xs font-normal text-success">
+                            Remote
+                          </Badge>
+                        ) : null}
+                        {detail.municipality ? (
+                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+                            {detail.municipality}
+                          </Badge>
+                        ) : null}
+                        {detail.lang ? (
+                          <Badge variant="outline" className={cn("text-xs font-normal", languageBadgeClass(detail.lang))}>
+                            {languageLabel(detail.lang)}
+                          </Badge>
+                        ) : null}
+                        {detail.is_direct_company_source ? (
+                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+                            {detailProviderLabel}
+                          </Badge>
+                        ) : null}
+                        {detail.employment_type ? (
+                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+                            {detail.employment_type}
+                          </Badge>
+                        ) : null}
+                        {detail.working_hours ? (
+                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
+                            {detail.working_hours}
+                          </Badge>
+                        ) : null}
+                        {detail.application_deadline ? (
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              "text-xs font-normal",
+                              deadlineUrgencyClass(detail.application_deadline) ?? "text-muted-foreground",
+                            )}
+                          >
+                            {formatDeadlineDisplay(detail.application_deadline)}
+                          </Badge>
+                        ) : null}
+                      </CollapsibleContent>
+                    </Collapsible>
+
+                    {(detailTags ?? []).length > 0 ? (
+                      <Collapsible open={showRoleTags} onOpenChange={setShowRoleTags}>
+                        <CollapsibleTrigger asChild>
+                          <Button variant="ghost" size="sm" className="h-8 px-2 text-sm text-muted-foreground hover:text-foreground">
+                            {showRoleTags ? "Hide role tags" : `Show role tags (${(detailTags ?? []).length})`}
+                            <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
+                          </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
+                          {(detailTags ?? []).map((tag) => (
+                            <Badge key={tag} variant="outline" className="text-[10px] font-normal">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    ) : null}
+
+                    </div>
                   </div>
                 </ScrollArea>
               </motion.div>
