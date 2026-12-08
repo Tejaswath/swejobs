@@ -47,8 +47,7 @@ import { useState, useEffect } from "react";
 const NAV_ITEMS = [
   { path: "/", label: "Overview", icon: Activity },
   { path: "/jobs", label: "Explore", icon: Compass },
-  { path: "/applications", label: "Applications", icon: ClipboardList },
-  { path: "/tracked", label: "Saved Jobs", icon: Bookmark },
+  { path: "/applications", label: "Pipeline", icon: ClipboardList },
 ];
 
 const BASE_MORE_ITEMS = [
@@ -275,8 +274,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <p className="text-xs text-muted-foreground">SweJobs</p>
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <Link to="/jobs" className="hover:text-foreground">Explore</Link>
-            <Link to="/applications" className="hover:text-foreground">Applications</Link>
-            <Link to="/tracked" className="hover:text-foreground">Saved Jobs</Link>
+            <Link to="/applications" className="hover:text-foreground">Pipeline</Link>
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           </div>
         </div>
