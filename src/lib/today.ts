@@ -7,7 +7,15 @@ const FOLLOW_UP_AFTER_DAYS = 7;
 
 export function followUpsDue(
   apps: Array<{ id: string; status: string; company: string; job_title: string; applied_at: string; updated_at: string }>,
-  touches: Array<{ id: string; follow_up_on: string | null; replied_at: string | null; recruiter_name: string; company: string }>,
+  touches: Array<{
+    id: string;
+    recruiter_id: string;
+    sent_at: string;
+    follow_up_on: string | null;
+    replied_at: string | null;
+    recruiter_name: string;
+    company: string;
+  }>,
   now: Date = new Date(),
 ): FollowUp[] {
   const items: FollowUp[] = [];
@@ -21,7 +29,13 @@ export function followUpsDue(
     }
   }
   const today = toLocalIsoDate(now);
+  // Only the latest message to each contact counts: a later follow-up or reply supersedes earlier ones.
+  const latest = new Map<string, (typeof touches)[number]>();
   for (const touch of touches) {
+    const current = latest.get(touch.recruiter_id);
+    if (!current || touch.sent_at > current.sent_at) latest.set(touch.recruiter_id, touch);
+  }
+  for (const touch of latest.values()) {
     if (touch.replied_at || !touch.follow_up_on || touch.follow_up_on > today) continue;
     items.push({
       kind: "outreach",

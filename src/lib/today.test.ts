@@ -24,14 +24,35 @@ describe("followUpsDue", () => {
     const due = followUpsDue(
       [],
       [
-        { id: "t1", follow_up_on: "2026-12-09", replied_at: null, recruiter_name: "Anna", company: "Spotify" },
-        { id: "t2", follow_up_on: "2026-12-08", replied_at: "2026-12-08T10:00:00Z", recruiter_name: "Bo", company: "Klarna" },
-        { id: "t3", follow_up_on: "2026-12-10", replied_at: null, recruiter_name: "Cy", company: "King" },
+        { id: "t1", recruiter_id: "r1", sent_at: "2026-12-01T09:00:00Z", follow_up_on: "2026-12-09", replied_at: null, recruiter_name: "Anna", company: "Spotify" },
+        { id: "t2", recruiter_id: "r2", sent_at: "2026-12-01T09:00:00Z", follow_up_on: "2026-12-08", replied_at: "2026-12-08T10:00:00Z", recruiter_name: "Bo", company: "Klarna" },
+        { id: "t3", recruiter_id: "r3", sent_at: "2026-12-01T09:00:00Z", follow_up_on: "2026-12-10", replied_at: null, recruiter_name: "Cy", company: "King" },
       ],
       now,
     );
     expect(due.map((item) => item.id)).toEqual(["t1"]);
     expect(due[0]).toMatchObject({ kind: "outreach", title: "Anna", company: "Spotify" });
+  });
+
+  it("only looks at the latest message to each contact", () => {
+    const touch = (id: string, recruiter_id: string, sent_at: string, follow_up_on: string, replied_at: string | null = null) => ({
+      id, recruiter_id, sent_at, follow_up_on, replied_at, recruiter_name: recruiter_id, company: "Acme",
+    });
+    const due = followUpsDue(
+      [],
+      [
+        // r1: first message overdue, follow-up sent later and not due yet -> nothing due
+        touch("old1", "r1", "2026-11-20T09:00:00Z", "2026-11-27"),
+        touch("new1", "r1", "2026-12-07T09:00:00Z", "2026-12-14"),
+        // r2: older message overdue, latest one got a reply -> nothing due
+        touch("new2", "r2", "2026-12-05T09:00:00Z", "2026-12-12", "2026-12-08T09:00:00Z"),
+        touch("old2", "r2", "2026-11-20T09:00:00Z", "2026-11-27"),
+        // r3: latest message is due -> due
+        touch("new3", "r3", "2026-12-01T09:00:00Z", "2026-12-08"),
+      ],
+      now,
+    );
+    expect(due.map((item) => item.id)).toEqual(["new3"]);
   });
 });
 
