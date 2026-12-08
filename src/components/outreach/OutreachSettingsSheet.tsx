@@ -13,12 +13,7 @@ import type { OutreachSettings } from "@/hooks/useOutreachGmail";
 import { supabase } from "@/integrations/supabase/client";
 import { createAppsScriptClient } from "@/lib/appsScript";
 import { DEFAULT_TEMPLATE } from "@/lib/outreachDraft";
-
-function randomSecret(): string {
-  const bytes = new Uint8Array(18);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
+import { clearPendingSecret, pendingSecret } from "@/lib/outreachSecret";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
@@ -67,7 +62,7 @@ export function OutreachSettingsSheet({
   useEffect(() => {
     if (!open) return;
     setUrl(settings?.apps_script_url ?? "");
-    setSecret(settings?.apps_script_secret || randomSecret());
+    setSecret(settings?.apps_script_secret || pendingSecret());
     setCap(settings?.daily_draft_cap ?? 25);
     setTrackOpens(settings?.track_opens ?? true);
     setConnectedAs(null);
@@ -111,6 +106,7 @@ export function OutreachSettingsSheet({
         track_opens: trackOpens,
         default_template_id: templateId,
       });
+      clearPendingSecret();
       toast({ title: url.trim() ? "Gmail connected" : "Saved" });
     } catch (error) {
       toast({

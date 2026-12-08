@@ -42,6 +42,11 @@ describe("createAppsScriptClient", () => {
     const client = createAppsScriptClient("https://x/exec", "wrong", fakeFetch({ ok: false, error: "Bad secret" }));
     await expect(client.status([])).rejects.toThrow("Bad secret");
   });
+
+  it("says how to fix a secret that doesn't match", async () => {
+    const client = createAppsScriptClient("https://x/exec", "wrong", fakeFetch({ ok: false, error: "Bad secret" }));
+    await expect(client.ping()).rejects.toThrow("SWEJOBS_SECRET in the script doesn't match");
+  });
 });
 
 describe("gmailDraftUrl", () => {
