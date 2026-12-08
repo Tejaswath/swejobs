@@ -11,6 +11,7 @@ import yaml
 
 
 SUPPORTED_FEED_PROVIDERS = {
+    "ashby",
     "greenhouse",
     "lever",
     "teamtailor",
