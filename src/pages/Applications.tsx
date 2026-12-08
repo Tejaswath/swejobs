@@ -76,6 +76,9 @@ import { computeWeeklyFunnelSummary } from "@/lib/applicationFunnel";
 import { DEFAULT_COVER_LETTER_TEMPLATE, renderCoverLetter } from "@/lib/coverLetter";
 import { getUserProfile } from "@/lib/profile";
 import { resetTrackedJobAfterApplicationDelete } from "@/lib/trackedJobsSync";
+import { PIPELINE_STAGES, countByStage, isTypingTarget, normalizePipelineTab, quickStats, stageForStatus, type PipelineTab } from "@/lib/pipeline";
+import { SavedJobsPanel } from "@/components/pipeline/SavedJobsPanel";
+import { PIPELINE_TRACKED_STATUSES, useTrackedJobs } from "@/hooks/useTrackedJobs";
 import { getErrorMessage, toDisplayError } from "@/lib/errors";
 import { downloadCSV } from "@/lib/export";
 import {
@@ -399,7 +402,7 @@ export default function Applications() {
   const debouncedSearch = useDebouncedValue(search, 275).trim().toLowerCase();
 
   useEffect(() => {
-    document.title = "Applications | SweJobs";
+    document.title = "Pipeline | SweJobs";
   }, []);
 
   useEffect(() => {
@@ -611,16 +614,36 @@ export default function Applications() {
     })();
   }, [defaultResumeId, searchParams, setSearchParams, user]);
 
+  const stage = normalizePipelineTab(searchParams.get("stage"));
+  const selectStage = (next: PipelineTab) => {
+    setStatusFilter("all");
+    setMomentumFilter("all");
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "all") params.delete("stage");
+        else params.set("stage", next);
+        return params;
+      },
+      { replace: true },
+    );
+  };
+  const trackedJobsQuery = useTrackedJobs(user?.id);
+  const savedCount = (trackedJobsQuery.data ?? []).filter((item) => !PIPELINE_TRACKED_STATUSES.has(item.status)).length;
+  const stageCounts = useMemo(() => countByStage(applicationsQuery.data ?? [], savedCount), [applicationsQuery.data, savedCount]);
+  const pipelineStats = useMemo(() => quickStats(applicationsQuery.data ?? []), [applicationsQuery.data]);
+
   const filteredApplications = useMemo(() => {
     return (applicationsQuery.data ?? [])
+      .filter((application) => stage === "all" || stage === "saved" || stageForStatus(application.status) === stage)
       .filter((application) => (statusFilter === "all" ? true : application.status === statusFilter))
       .filter((application) => (
-        statusFilter !== "all" || showArchived || !isArchivedApplication(application)
+        stage === "closed" || statusFilter !== "all" || showArchived || !isArchivedApplication(application)
       ))
       .filter((application) => matchesApplicationMomentum(application, momentumFilter))
       .filter((application) => matchesSearch(application, debouncedSearch))
       .sort((a, b) => compareApplications(a, b, sort));
-  }, [applicationsQuery.data, debouncedSearch, momentumFilter, showArchived, sort, statusFilter]);
+  }, [applicationsQuery.data, debouncedSearch, momentumFilter, showArchived, sort, stage, statusFilter]);
 
   const applicationsById = useMemo(
     () => new Map((applicationsQuery.data ?? []).map((application) => [application.id, application])),
@@ -647,13 +670,7 @@ export default function Applications() {
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
+      if (isTypingTarget(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key.toLowerCase() === "n") {
         event.preventDefault();
         setEditingApplication(null);
@@ -1237,13 +1254,22 @@ export default function Applications() {
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
             <div>
-              <h1 className="text-xl font-semibold tracking-tight">Applications</h1>
+              <h1 className="text-xl font-semibold tracking-tight">Pipeline</h1>
               <p className="text-sm text-muted-foreground">
-                Your actual application tracker across SweJobs and manual entries.
+                Everything you&apos;ve saved or applied to, in one place. Press <kbd className="rounded border border-border/60 px-1 text-[11px]">n</kbd> to add one.
               </p>
             </div>
-            <div className="rounded-lg border border-border/50 bg-card/50 px-4 py-3 text-sm text-muted-foreground">
-              Mark SweJobs roles as applied to bring them here, or add applications manually.
+            <div className="flex flex-wrap gap-2 text-sm" aria-label="Quick stats">
+              {[
+                { label: "Applied today", value: pipelineStats.appliedToday },
+                { label: "This week", value: pipelineStats.appliedThisWeek },
+                { label: "Interviewing", value: pipelineStats.interviews },
+              ].map((stat) => (
+                <div key={stat.label} className="rounded-lg border border-border/50 bg-card/50 px-3 py-2">
+                  <span className="text-lg font-semibold tabular-nums">{stat.value}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">{stat.label}</span>
+                </div>
+              ))}
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -1265,7 +1291,7 @@ export default function Applications() {
               Import saved jobs
             </Button>
             <Button className="gap-2" onClick={openCreateDialog}>
-              <Plus className="h-4 w-4" /> New Application
+              <Plus className="h-4 w-4" /> Add application
             </Button>
           </div>
         </div>
@@ -1368,6 +1394,30 @@ export default function Applications() {
           </Card>
         </div>
 
+        <div role="tablist" aria-label="Pipeline stages" className="flex flex-wrap gap-1.5">
+          {PIPELINE_STAGES.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={stage === tab.id}
+              onClick={() => selectStage(tab.id)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
+                stage === tab.id
+                  ? "border-primary/40 bg-primary/10 text-foreground"
+                  : "border-border/50 text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {tab.label}
+              <span className="tabular-nums text-[10px] text-muted-foreground">{stageCounts[tab.id]}</span>
+            </button>
+          ))}
+        </div>
+
+        {stage === "saved" ? (
+          <SavedJobsPanel />
+        ) : (
         <Card className="border-border/40 bg-card/60">
           <CardContent className="space-y-4 p-4">
             <div className="grid gap-3 md:grid-cols-[180px,minmax(0,1fr),220px,140px]">
@@ -1679,14 +1729,11 @@ export default function Applications() {
             )}
           </CardContent>
         </Card>
+        )}
 
         {!loading && user ? (
           <p className="text-xs text-muted-foreground">
-            Discovery tracking still lives in{" "}
-            <Link to="/tracked" className="text-primary underline">
-              Saved Jobs
-            </Link>
-            . Manage uploaded PDFs in{" "}
+            Manage uploaded PDFs in{" "}
             <Link to="/resumes" className="text-primary underline">
               Resume Library
             </Link>
