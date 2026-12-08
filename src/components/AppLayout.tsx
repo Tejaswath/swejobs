@@ -46,7 +46,7 @@ import {
 import { useState, useEffect } from "react";
 
 const NAV_ITEMS = [
-  { path: "/", label: "Overview", icon: Activity },
+  { path: "/", label: "Today", icon: Activity },
   { path: "/jobs", label: "Explore", icon: Compass },
   { path: "/applications", label: "Pipeline", icon: ClipboardList },
   { path: "/people", label: "People", icon: Users },
@@ -71,7 +71,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const moreItems = user
     ? [...BASE_MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }]
     : BASE_MORE_ITEMS;
-  const commandItems = [...NAV_ITEMS, ...moreItems];
+  const navItems = NAV_ITEMS.map((item) => (item.path === "/" && !user ? { ...item, label: "Home" } : item));
+  const commandItems = [...navItems, ...moreItems];
   const moreActive = moreItems.some((item) => location.pathname.startsWith(item.path));
 
   useEffect(() => {
@@ -115,7 +116,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   </SheetDescription>
                 </SheetHeader>
                 <nav className="mt-6 flex flex-col gap-1">
-                  {NAV_ITEMS.map((item) => {
+                  {navItems.map((item) => {
                     const isActive = item.path === "/"
                       ? location.pathname === "/"
                       : location.pathname.startsWith(item.path);
@@ -164,7 +165,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <nav className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = item.path === "/"
                 ? location.pathname === "/"
                 : location.pathname.startsWith(item.path);

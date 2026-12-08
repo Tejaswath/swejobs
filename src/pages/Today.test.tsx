@@ -1,0 +1,57 @@
+import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+
+const day = 86_400_000;
+const iso = (offsetDays: number) => {
+  const d = new Date(Date.now() + offsetDays * day);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+const tables: Record<string, unknown[]> = {
+  applications: [
+    { id: "a1", status: "applied", company: "Klarna", job_title: "Platform Engineer", applied_at: new Date(Date.now() - 9 * day).toISOString(), updated_at: new Date(Date.now() - 9 * day).toISOString(), job_id: 99 },
+    { id: "a2", status: "applied", company: "King", job_title: "Game Dev", applied_at: new Date().toISOString(), updated_at: new Date().toISOString(), job_id: 7 },
+  ],
+  jobs: [
+    { id: 1, headline: "Backend Engineer", headline_en: null, lang: "en", employer_name: "Spotify AB", company_canonical: "spotify", application_deadline: iso(2), published_at: new Date().toISOString() },
+    { id: 7, headline: "Game Dev", headline_en: null, lang: "en", employer_name: "King", company_canonical: "king", application_deadline: iso(1), published_at: new Date().toISOString() },
+  ],
+};
+
+function chain(table: string) {
+  const result = { data: tables[table] ?? [], error: null };
+  const proxy: Record<string, unknown> = {};
+  for (const method of ["select", "eq", "gte", "lte", "order", "limit"]) proxy[method] = () => proxy;
+  proxy.then = (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve);
+  return proxy;
+}
+
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (table: string) => chain(table) } }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" } }) }));
+vi.mock("@/hooks/useOutreach", () => ({
+  useOutreachTouches: () => ({ data: { touches: [], tableMissing: true } }),
+  useRecruiters: () => ({ data: [] }),
+}));
+
+import Today from "@/pages/Today";
+
+describe("Today", () => {
+  it("shows what needs doing: closing roles you haven't applied to, follow-ups, stats", async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Today previousVisitIso={null} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findAllByText("Backend Engineer")).not.toHaveLength(0);
+    expect(screen.getAllByText(/Apply by .* 2 days left/)).toHaveLength(1);
+    expect(screen.queryByText(/Closes tomorrow/)).not.toBeInTheDocument(); // King role already applied to
+    expect(screen.getByText("Platform Engineer")).toBeInTheDocument();
+    expect(screen.getByText("No reply in 9 days")).toBeInTheDocument();
+    expect(screen.getByLabelText("Quick stats")).toHaveTextContent("1Applied today");
+  });
+});
