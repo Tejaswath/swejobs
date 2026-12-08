@@ -39,9 +39,13 @@ export function createAppsScriptClient(url: string, secret: string, fetchImpl: t
 
 export type AppsScriptClient = ReturnType<typeof createAppsScriptClient>;
 
-/** Gmail for the account the script runs as; /u/0/ (the first signed-in account) when unknown. */
-function gmailBase(account?: string | null): string {
-  return `https://mail.google.com/mail/u/${account ? encodeURIComponent(account) : "0"}/`;
+/**
+ * Gmail for the account the script runs as. ?authuser=<email> picks that mailbox even when it isn't
+ * Chrome's first account (/mail/u/<email>/ gives Gmail's 404). Without an account: /u/0/, the first one.
+ */
+function gmailBase(account?: string | null, hasQuery = false): string {
+  if (!account) return `https://mail.google.com/mail/u/0/${hasQuery ? "?" : ""}`;
+  return `https://mail.google.com/mail/?authuser=${encodeURIComponent(account)}${hasQuery ? "&" : ""}`;
 }
 
 /** Opens the draft in Gmail's compose window, where Mailsuite and Snov.io add their trackers on Send. */
@@ -52,5 +56,5 @@ export function gmailDraftUrl(messageId: string, account?: string | null): strin
 /** Fallback without the script: a prefilled Gmail compose window (trackers still work when sent from there). */
 export function gmailComposeUrl(to: string, subject: string, body: string, account?: string | null): string {
   const params = new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body });
-  return `${gmailBase(account)}?${params.toString()}`;
+  return `${gmailBase(account, true)}${params.toString()}`;
 }

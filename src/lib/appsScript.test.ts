@@ -55,13 +55,13 @@ describe("gmailDraftUrl", () => {
   });
 
   it("opens the mailbox the script runs as, not the first signed-in account", () => {
-    expect(gmailDraftUrl("18c2f", "me@gmail.com")).toBe("https://mail.google.com/mail/u/me%40gmail.com/#drafts?compose=18c2f");
+    expect(gmailDraftUrl("18c2f", "me@gmail.com")).toBe("https://mail.google.com/mail/?authuser=me%40gmail.com#drafts?compose=18c2f");
   });
 });
 
 describe("gmailComposeUrl", () => {
   it("composes from the script's account when it is known", () => {
-    expect(gmailComposeUrl("a@x.io", "Hi", "Body", "me@gmail.com")).toMatch(/^https:\/\/mail\.google\.com\/mail\/u\/me%40gmail\.com\/\?view=cm/);
+    expect(gmailComposeUrl("a@x.io", "Hi", "Body", "me@gmail.com")).toMatch(/^https:\/\/mail\.google\.com\/mail\/\?authuser=me%40gmail\.com&view=cm/);
   });
 
   it("falls back to the first account", () => {
