@@ -154,7 +154,8 @@ export async function signInWithGoogle(client, config) {
   authUrl.searchParams.set("provider", "google");
   authUrl.searchParams.set("redirect_to", redirectTo);
   authUrl.searchParams.set("access_type", "offline");
-  authUrl.searchParams.set("prompt", "consent");
+  // Always show Google's account chooser, so you can pick (or add) the account to sign in with.
+  authUrl.searchParams.set("prompt", "select_account consent");
   authUrl.searchParams.set("scopes", "email profile");
 
   const redirectUrlRaw = await launchWebAuthFlow(authUrl.toString());
