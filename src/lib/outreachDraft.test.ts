@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+
+import { buildDraft, DEFAULT_TEMPLATE, pickRole } from "./outreachDraft";
+
+const profile = {
+  full_name: "Sam Lee",
+  headline: "Software engineer",
+  linkedin_url: "https://linkedin.com/in/sam",
+  github_url: "",
+  portfolio_url: "https://sam.dev",
+};
+const vars = { first_name: "Ada", company: "Acme <Labs>", one_liner: "APIs for robots", role: "Founding Engineer" };
+
+describe("buildDraft", () => {
+  it("fills every placeholder in subject and body", () => {
+    const draft = buildDraft({
+      subject: "Hi {first_name}, {role} at {company}",
+      body: "Hi {first_name},\n\nI love {one_liner}.",
+      vars,
+      profile,
+      pixelUrl: null,
+    });
+    expect(draft.subject).toBe("Hi Ada, Founding Engineer at Acme <Labs>");
+    expect(draft.text).toContain("Hi Ada,");
+    expect(draft.text).toContain("I love APIs for robots.");
+    expect(draft.html).not.toContain("{");
+  });
+
+  it("escapes HTML in variables and keeps line breaks", () => {
+    const draft = buildDraft({ subject: "x", body: "At {company}\nline two", vars, profile, pixelUrl: null });
+    expect(draft.html).toContain("Acme &lt;Labs&gt;");
+    expect(draft.html).toContain("<br>");
+  });
+
+  it("adds a signature with only the links that are filled, in order", () => {
+    const draft = buildDraft({ subject: "x", body: "Hello", vars, profile, pixelUrl: null });
+    expect(draft.text).toMatch(/Sam Lee\nSoftware engineer\nLinkedIn: https:\/\/linkedin.com\/in\/sam\nPortfolio: https:\/\/sam.dev$/);
+    expect(draft.text).not.toContain("GitHub");
+    const linkedin = draft.html.indexOf(">LinkedIn<");
+    const portfolio = draft.html.indexOf(">Portfolio<");
+    expect(linkedin).toBeGreaterThan(-1);
+    expect(portfolio).toBeGreaterThan(linkedin);
+    expect(draft.html).toContain('href="https://sam.dev"');
+  });
+
+  it("puts the tracking image only in the HTML, at the end", () => {
+    const draft = buildDraft({ subject: "x", body: "Hello", vars, profile, pixelUrl: "https://px.example/p?id=1" });
+    expect(draft.html.trimEnd()).toMatch(/<img src="https:\/\/px.example\/p\?id=1" width="1" height="1" alt="" style="[^"]*" \/>$/);
+    expect(draft.text).not.toContain("px.example");
+  });
+
+  it("ships a short default template that uses the placeholders", () => {
+    expect(DEFAULT_TEMPLATE.subject).toContain("{company}");
+    expect(DEFAULT_TEMPLATE.body).toContain("{first_name}");
+  });
+});
+
+describe("pickRole", () => {
+  it("uses the first engineering role from the YC page, else a generic title", () => {
+    expect(pickRole([{ title: "Head of Sales", location: "", url: "" }, { title: "Founding Engineer (Remote)", location: "", url: "" }])).toBe("Founding Engineer");
+    expect(pickRole([{ title: "Designer", location: "", url: "" }])).toBe("Software Engineer");
+    expect(pickRole(null)).toBe("Software Engineer");
+  });
+});
