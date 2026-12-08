@@ -1487,7 +1487,7 @@ export default function Applications() {
             ) : null}
 
             {selectedApplicationIds.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/35 px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
                 <p className="text-xs text-muted-foreground">
                   {selectedApplicationIds.length} selected
                 </p>
@@ -1519,15 +1519,15 @@ export default function Applications() {
             ) : null}
 
             {isLoadingPage ? (
-              <div className="rounded-lg border border-border/50 bg-background/40 p-8 text-sm text-muted-foreground">
+              <div className="rounded-lg border border-border bg-muted/50 p-8 text-sm text-muted-foreground">
                 Loading applications…
               </div>
             ) : applicationsQuery.isError ? (
-              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+              <div className="rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-destructive">
                 Could not load applications. {getErrorMessage(applicationsQuery.error)}
               </div>
             ) : filteredApplications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border/60 bg-background/30 p-10 text-center">
+              <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-muted/50 p-10 text-center">
                 <ClipboardList className="h-10 w-10 text-muted-foreground/40" />
                 <div className="space-y-1">
                   <p className="text-sm font-medium">
@@ -1667,7 +1667,7 @@ export default function Applications() {
                   </ul>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-border/50 pt-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+                <div className="flex flex-col gap-3 border-t border-border pt-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
                   <p>
                     Showing {Math.min(filteredApplications.length, page * pageSizeValue + 1)}-
                     {Math.min(filteredApplications.length, (page + 1) * pageSizeValue)} of {filteredApplications.length}
@@ -1804,7 +1804,7 @@ export default function Applications() {
             </div>
 
             {editingApplication ? (
-              <div className="rounded-md border border-border/50 bg-background/30 px-3 py-2">
+              <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Status timeline</p>
                 <div className="mt-2 space-y-1">
                   {editingStatusTimeline.length > 0 ? (
@@ -1889,7 +1889,7 @@ export default function Applications() {
               ) : null}
 
               {preflightAts ? (
-                <div className="rounded-md border border-border/50 bg-background/30 px-3 py-2 text-xs">
+                <div className="rounded-md border border-border bg-muted/50 px-3 py-2 text-xs">
                   <p className="font-medium text-foreground">ATS preflight: {preflightAts.result.score}% match</p>
                   <p className="mt-1 text-muted-foreground">
                     Matched {preflightAts.result.matchedKeywords.length}, missing {preflightAts.result.missingKeywords.length}.
@@ -1988,7 +1988,7 @@ export default function Applications() {
 
           {atsApplication ? (
             <div className="grid max-h-[calc(90vh-11rem)] gap-4 overflow-y-auto pr-1">
-              <div className="rounded-lg border border-border/50 bg-background/30 px-4 py-3">
+              <div className="rounded-lg border border-border bg-muted/50 px-4 py-3">
                 <p className="font-medium">
                   {atsApplication.company} · {atsApplication.job_title}
                 </p>
@@ -2040,21 +2040,21 @@ export default function Applications() {
               </div>
 
               {atsResult ? (
-                <div className="space-y-4 rounded-lg border border-border/50 bg-background/30 p-4">
+                <div className="space-y-4 rounded-lg border border-border bg-muted/50 p-4">
                   <div className="grid gap-3 md:grid-cols-3">
-                    <Card className="border-border/40 bg-card/60">
+                    <Card className="border-border bg-card">
                       <CardContent className="p-4">
                         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Keyword match</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.score}%</p>
                       </CardContent>
                     </Card>
-                    <Card className="border-border/40 bg-card/60">
+                    <Card className="border-border bg-card">
                       <CardContent className="p-4">
                         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Matched</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.matchedKeywords.length}</p>
                       </CardContent>
                     </Card>
-                    <Card className="border-border/40 bg-card/60">
+                    <Card className="border-border bg-card">
                       <CardContent className="p-4">
                         <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Missing</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.missingKeywords.length}</p>
