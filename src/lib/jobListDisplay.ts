@@ -46,8 +46,8 @@ export function deadlineUrgencyClass(deadline: string | null | undefined): strin
   const today = startOfLocalDay(new Date());
   const targetDay = startOfLocalDay(parsed);
   const diffDays = Math.floor((targetDay.getTime() - today.getTime()) / 86_400_000);
-  if (diffDays <= 0) return "border-rose-500/40 bg-rose-500/10 text-rose-100";
-  return "border-orange-500/35 bg-orange-500/10 text-orange-100";
+  if (diffDays <= 0) return "border-danger/30 bg-danger-soft text-danger";
+  return "border-warning/30 bg-warning-soft text-warning";
 }
 
 export type DeadlineTone = "urgent" | "soon" | "normal" | "none";

@@ -36,7 +36,7 @@ export function ApplyPromptBar({ pending, busy = false, onApplied, onNotForMe, o
         </Button>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-2">
-        <Button size="sm" className="h-8 gap-1.5 bg-emerald-600 text-xs hover:bg-emerald-600/90" disabled={busy} onClick={onApplied}>
+        <Button size="sm" className="h-8 gap-1.5 bg-success text-xs hover:bg-success/90" disabled={busy} onClick={onApplied}>
           <CheckCircle2 className="h-3.5 w-3.5" /> Yes, I applied
         </Button>
         <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" disabled={busy} onClick={onNotForMe}>

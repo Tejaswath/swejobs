@@ -491,7 +491,7 @@ export default function Index() {
       rawValue: groupedDeadlines.today.length,
       value: <AnimatedNumber value={groupedDeadlines.today.length} />,
       href: "/jobs?deadline=today",
-      accentClassName: groupedDeadlines.today.length > 0 ? "text-rose-200" : "text-foreground",
+      accentClassName: groupedDeadlines.today.length > 0 ? "text-danger" : "text-foreground",
       tone: "due",
       pulse: groupedDeadlines.today.length > 0,
     },
@@ -508,7 +508,7 @@ export default function Index() {
       rawValue: unreadAlertCount,
       value: <AnimatedNumber value={unreadAlertCount} />,
       href: "/searches",
-      accentClassName: unreadAlertCount > 0 ? "text-amber-200" : "text-foreground",
+      accentClassName: unreadAlertCount > 0 ? "text-warning" : "text-foreground",
       tone: unreadAlertCount > 0 ? "due" : "neutral",
       pulse: unreadAlertCount > 0,
     },
@@ -517,7 +517,7 @@ export default function Index() {
       rawValue: weeklyFunnelSummary.followUpDue,
       value: <AnimatedNumber value={weeklyFunnelSummary.followUpDue} />,
       href: "/applications?momentum=follow_up",
-      accentClassName: weeklyFunnelSummary.followUpDue > 0 ? "text-amber-200" : "text-foreground",
+      accentClassName: weeklyFunnelSummary.followUpDue > 0 ? "text-warning" : "text-foreground",
       tone: weeklyFunnelSummary.followUpDue > 0 ? "due" : "neutral",
       pulse: weeklyFunnelSummary.followUpDue > 0,
     },
@@ -526,7 +526,7 @@ export default function Index() {
       rawValue: pipelineAppliedCount,
       value: <AnimatedNumber value={pipelineAppliedCount} />,
       href: "/applications?momentum=awaiting",
-      accentClassName: pipelineAppliedCount > 0 ? "text-sky-200" : "text-foreground",
+      accentClassName: pipelineAppliedCount > 0 ? "text-info" : "text-foreground",
     },
   ];
   const visibleSignalItems = signalItems.filter((item) => item.rawValue > 0);
@@ -669,10 +669,10 @@ export default function Index() {
 
           {user && topFollowUpNudge && !todaysMove ? (
             <FadeUp>
-              <Card className="rounded-[24px] border-amber-500/20 bg-gradient-to-br from-amber-500/[0.08] via-card/80 to-card/80">
+              <Card className="rounded-[24px] border-warning/20 bg-gradient-to-br from-amber-500/[0.08] via-card/80 to-card/80">
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-amber-200/90">Follow-up nudge</p>
+                    <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-warning">Follow-up nudge</p>
                     <p className="line-clamp-1 text-sm font-medium text-foreground">
                       {topFollowUpNudge.company} · {topFollowUpNudge.jobTitle}
                     </p>
@@ -693,10 +693,10 @@ export default function Index() {
 
           {user && todaysMove ? (
             <FadeUp>
-              <Card className="rounded-[24px] border-rose-500/20 bg-gradient-to-br from-rose-500/[0.08] via-card/80 to-card/80">
+              <Card className="rounded-[24px] border-danger/20 bg-gradient-to-br from-rose-500/[0.08] via-card/80 to-card/80">
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-rose-200/90">Your move today</p>
+                    <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-danger">Your move today</p>
                     <p className="line-clamp-1 text-sm font-medium text-foreground">
                       {todaysMove.employer} · {todaysMove.headline}
                     </p>
@@ -740,8 +740,8 @@ export default function Index() {
               <div className="flex flex-wrap gap-2">
                 {[
                   { key: "applied", label: "Applied", count: pipelineAppliedCount, href: "/applications?status=applied", color: "border-primary/30 bg-primary/10" },
-                  { key: "interviewing", label: "Interviewing", count: pipelineInterviewCount, href: "/applications?status=interviewing", color: "border-sky-500/30 bg-sky-500/10" },
-                  { key: "offer", label: "Offers", count: pipelineOfferCount, href: "/applications?status=offer", color: "border-emerald-500/30 bg-emerald-500/10" },
+                  { key: "interviewing", label: "Interviewing", count: pipelineInterviewCount, href: "/applications?status=interviewing", color: "border-info/30 bg-info-soft" },
+                  { key: "offer", label: "Offers", count: pipelineOfferCount, href: "/applications?status=offer", color: "border-success/30 bg-success-soft" },
                 ]
                   .filter((stage) => stage.count > 0)
                   .map((stage) => (
@@ -763,7 +763,7 @@ export default function Index() {
 
           {user && topUnreadAlerts.length > 0 ? (
             <FadeUp>
-              <Card className="rounded-[24px] border-amber-500/20 bg-card/80">
+              <Card className="rounded-[24px] border-warning/20 bg-card/80">
                 <CardContent className="p-5">
                   <div className="flex items-center justify-between gap-3">
                     <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">

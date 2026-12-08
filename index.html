@@ -7,6 +7,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon-swejobs.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <title>SweJobs</title>
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Apply the saved theme before first paint so there is no flash. Key matches src/lib/theme.ts.
+      (function () {
+        try {
+          var pref = localStorage.getItem("swejobs-theme");
+          var dark = pref === "dark" || (pref !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.add(dark ? "dark" : "light");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="description" content="SweJobs tracks the Swedish tech job market with live pipeline updates." />
     <meta name="author" content="SweJobs" />
 

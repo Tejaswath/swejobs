@@ -37,9 +37,9 @@ function formatBytes(value: number): string {
 type HealthStatus = "ok" | "warning" | "critical";
 
 function statusBadgeClass(status: HealthStatus): string {
-  if (status === "critical") return "border-red-500/50 text-red-300";
-  if (status === "warning") return "border-amber-500/50 text-amber-300";
-  return "border-emerald-500/40 text-emerald-300";
+  if (status === "critical") return "border-danger/30 text-danger";
+  if (status === "warning") return "border-warning/30 text-warning";
+  return "border-success/30 text-success";
 }
 
 type ResourceAlertSnapshot = {
@@ -261,7 +261,7 @@ export default function Admin() {
           </div>
           <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Failing company feeds</p>
-            <p className={`mt-1 text-sm font-medium ${Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-amber-300" : ""}`}>
+            <p className={`mt-1 text-sm font-medium ${Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-warning" : ""}`}>
               {Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0)}
             </p>
           </div>
@@ -278,8 +278,8 @@ export default function Admin() {
         </section>
 
         {(freshnessState?.workerFeedFailures ?? 0) > 0 ? (
-          <section className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-            <p className="text-sm font-medium text-amber-200">Feed failures need attention</p>
+          <section className="rounded-lg border border-warning/30 bg-warning-soft px-4 py-3">
+            <p className="text-sm font-medium text-warning">Feed failures need attention</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Latest failed feeds: {freshnessState?.workerFailedFeedKeys || "See worker logs"}
             </p>

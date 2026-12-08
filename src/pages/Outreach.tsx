@@ -1009,7 +1009,7 @@ export default function Outreach() {
                                   gmailConfigQuery.data ? (
                                     <Button
                                       size="sm"
-                                      className="gap-2 bg-emerald-600 hover:bg-emerald-700"
+                                      className="gap-2 bg-success hover:bg-success"
                                       disabled={sendingRecruiterId === recruiter.id || sendEmailMutation.isPending}
                                       onClick={() => void sendRecruiterEmail(recruiter, subject, body)}
                                     >
@@ -1086,7 +1086,7 @@ export default function Outreach() {
                             <TableCell>
                               <div className="space-y-1">
                                 {log.status === "sent" ? (
-                                  <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
+                                  <Badge className="gap-1 border-success/30 bg-success-soft text-success">
                                     <CheckCircle className="h-3 w-3" /> Sent
                                   </Badge>
                                 ) : log.status === "failed" ? (
@@ -1109,8 +1109,8 @@ export default function Outreach() {
                             <TableCell>
                               {log.open_count > 0 ? (
                                 <div className="flex items-center gap-1.5">
-                                  <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                                  <span className="text-sm font-medium text-emerald-400">{log.open_count}×</span>
+                                  <Eye className="h-3.5 w-3.5 text-success" />
+                                  <span className="text-sm font-medium text-success">{log.open_count}×</span>
                                   <span className="text-xs text-muted-foreground">
                                     {log.opened_at ? new Date(log.opened_at).toLocaleString("sv-SE") : ""}
                                   </span>
@@ -1187,7 +1187,7 @@ export default function Outreach() {
                   </Button>
 
                   {gmailConfigQuery.data ? (
-                    <p className="text-xs text-emerald-400">Configured for {gmailConfigQuery.data.gmail_email}</p>
+                    <p className="text-xs text-success">Configured for {gmailConfigQuery.data.gmail_email}</p>
                   ) : null}
                 </CardContent>
               </Card>

@@ -18,7 +18,7 @@ export function JobDescriptionPanel({
       {sections.map((section, index) => (
         <section key={`${section.title ?? "intro"}-${index}`} className="space-y-2">
           {section.title ? (
-            <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-200/90">{section.title}</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-info">{section.title}</h4>
           ) : null}
           <div className="space-y-3">
             {formatDescriptionParagraphs(section.body).map((paragraph) => (
