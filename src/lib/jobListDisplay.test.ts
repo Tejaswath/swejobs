@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   deadlineShowsInList,
+  freshnessGroup,
   formatDeadlineDisplay,
   isNewPosting,
   jobTimingSummary,
@@ -67,7 +68,8 @@ describe("posting freshness helpers", () => {
   const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
 
   it("labels posting age compactly", () => {
-    expect(postedAgeShort(hoursAgo(3), now)).toBe("today");
+    expect(postedAgeShort(hoursAgo(0.2), now)).toBe("now");
+    expect(postedAgeShort(hoursAgo(3), now)).toBe("3h");
     expect(postedAgeShort(hoursAgo(48), now)).toBe("2d");
     expect(postedAgeShort(hoursAgo(15 * 24), now)).toBe("2w");
     expect(postedAgeShort(hoursAgo(70 * 24), now)).toBe("2mo");
@@ -82,6 +84,18 @@ describe("posting freshness helpers", () => {
   it("filters by posted window", () => {
     expect(passesPostedWithin(hoursAgo(48), "3d", now)).toBe(true);
     expect(passesPostedWithin(hoursAgo(96), "3d", now)).toBe(false);
+  });
+
+  it("has a two-week window", () => {
+    expect(passesPostedWithin(hoursAgo(13 * 24), "14d", now)).toBe(true);
+    expect(passesPostedWithin(hoursAgo(15 * 24), "14d", now)).toBe(false);
+  });
+
+  it("groups postings into today, this week and earlier", () => {
+    expect(freshnessGroup(hoursAgo(5), now)).toBe("today");
+    expect(freshnessGroup(hoursAgo(30), now)).toBe("week");
+    expect(freshnessGroup(hoursAgo(8 * 24), now)).toBe("earlier");
+    expect(freshnessGroup(null, now)).toBe("earlier");
   });
 
   it("keeps undated postings only when no window is set", () => {

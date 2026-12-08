@@ -45,6 +45,7 @@ type NavItem = { path: string; label: string; icon: typeof Activity };
 const SIGNED_IN_NAV: NavItem[] = [
   { path: "/", label: "Today", icon: Activity },
   { path: "/jobs", label: "Explore", icon: Compass },
+  { path: "/outreach", label: "Outreach", icon: Mail },
   { path: "/applications", label: "Pipeline", icon: ClipboardList },
   { path: "/people", label: "People", icon: Users },
 ];
@@ -55,10 +56,8 @@ const SIGNED_OUT_NAV: NavItem[] = [
 ];
 
 const MORE_ITEMS: NavItem[] = [
-  { path: "/companies", label: "Companies", icon: Building2 },
   { path: "/resumes", label: "Profile & resumes", icon: FileText },
   { path: "/searches", label: "Saved searches", icon: Bookmark },
-  { path: "/outreach", label: "Outreach", icon: Mail },
   { path: "/export", label: "Export data", icon: Download },
   { path: "/privacy", label: "Privacy", icon: ShieldCheck },
 ];

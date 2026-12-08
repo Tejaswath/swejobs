@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -47,7 +47,7 @@ import {
   FileUp,
   RotateCcw,
   FileText,
-  ArrowDown,
+  Zap,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -69,7 +69,9 @@ import {
   formatDeadlineDisplay,
   jobDisplayTitle,
   listCareerLabel,
+  freshnessGroup,
   passesPostedWithin,
+  postedAgeShort,
 } from "@/lib/jobListDisplay";
 import type { PostedWithin } from "@/lib/jobListDisplay";
 import {
@@ -120,11 +122,19 @@ const LENSES: Array<{ id: Lens; label: string; description: string }> = [
 ];
 
 const JOB_SORT_OPTIONS: Array<{ id: JobSort; label: string }> = [
-  { id: "relevance", label: "Recommended for you" },
-  { id: "ats_desc", label: "Resume match (highest)" },
-  { id: "deadline", label: "Deadline soonest" },
-  { id: "newest", label: "Newest jobs" },
+  { id: "newest", label: "Newest first" },
+  { id: "relevance", label: "Best match" },
+  { id: "ats_desc", label: "Resume match" },
+  { id: "deadline", label: "Closing soon" },
 ];
+
+const FRESHNESS_LABELS = { today: "New today", week: "This week", earlier: "Earlier" } as const;
+
+/** Reads a text column from a loosely typed job row ("" and null become null). */
+function textField(row: unknown, key: string): string | null {
+  const value = row && typeof row === "object" ? (row as Record<string, unknown>)[key] : null;
+  return value == null || value === "" ? null : String(value);
+}
 
 const TIER_RANK: Record<string, number> = { A: 0, B: 1, C: 2, unknown: 3 };
 const EARLY_CAREER_LABELS = {
@@ -343,8 +353,8 @@ export default function Jobs() {
   const [includeJobtechInHighSignal, setIncludeJobtechInHighSignal] = useState(
     () => searchParams.get("jobtech") === "1",
   );
-  const [sortBy, setSortBy] = useState<JobSort>((savedPrefs.sortBy as JobSort | undefined) ?? "relevance");
-  const [postedWithin, setPostedWithin] = useState<PostedWithin>(savedPrefs.postedWithin ?? "any");
+  const [sortBy, setSortBy] = useState<JobSort>((savedPrefs.sortBy as JobSort | undefined) ?? (DEFAULT_VIEW_PREFS.sortBy as JobSort));
+  const [postedWithin, setPostedWithin] = useState<PostedWithin>(savedPrefs.postedWithin ?? DEFAULT_VIEW_PREFS.postedWithin);
   const [hideSeen, setHideSeen] = useState(savedPrefs.hideSeen ?? false);
   const [seenJobIds, setSeenJobIds] = useState<Set<number>>(() =>
     typeof window === "undefined" ? new Set() : loadSeen(window.localStorage),
@@ -524,7 +534,7 @@ export default function Jobs() {
         setRemoteOnly(false);
         break;
       case "postedWithin":
-        setPostedWithin("any");
+        setPostedWithin(DEFAULT_VIEW_PREFS.postedWithin);
         break;
       case "confirmedGraduateOnly":
         setConfirmedGraduateOnly(false);
@@ -1253,7 +1263,7 @@ export default function Jobs() {
   const hasActiveFilters =
     deadlineFocus !== "none" ||
     lens !== "broad" ||
-    sortBy !== "relevance" ||
+    sortBy !== DEFAULT_VIEW_PREFS.sortBy ||
     lang !== "all" ||
     remoteOnly ||
     !hideSwedishRequired ||
@@ -1263,7 +1273,7 @@ export default function Jobs() {
     confirmedGraduateOnly ||
     includeJobtechInHighSignal ||
     hiddenJobIds.size > 0 ||
-    postedWithin !== "any" ||
+    postedWithin !== DEFAULT_VIEW_PREFS.postedWithin ||
     hideSeen ||
     search.trim().length > 0;
 
@@ -1277,7 +1287,7 @@ export default function Jobs() {
     Number(!hideCitizenshipRestricted) +
     Number(includeJobtechInHighSignal) +
     Number(hiddenJobIds.size > 0) +
-    Number(postedWithin !== "any") +
+    Number(postedWithin !== DEFAULT_VIEW_PREFS.postedWithin) +
     Number(hideSeen);
 
   const clearFilters = () => {
@@ -1292,8 +1302,8 @@ export default function Jobs() {
     setConfirmedGraduateOnly(false);
     setIncludeJobtechInHighSignal(false);
     setHiddenJobIds(new Set());
-    setSortBy("relevance");
-    setPostedWithin("any");
+    setSortBy(DEFAULT_VIEW_PREFS.sortBy as JobSort);
+    setPostedWithin(DEFAULT_VIEW_PREFS.postedWithin);
     setHideSeen(false);
     setPage(0);
     if (typeof window !== "undefined") {
@@ -1433,14 +1443,7 @@ export default function Jobs() {
   const [showRoleTags, setShowRoleTags] = useState(false);
   const [showJobMetadata, setShowJobMetadata] = useState(false);
   const [showOriginalDescription, setShowOriginalDescription] = useState(false);
-  const [showFullDescription, setShowFullDescription] = useState(false);
-
-  const handleJumpToDescription = () => {
-    setShowFullDescription(true);
-    window.setTimeout(() => {
-      descriptionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
-  };
+  const [showFullDescription, setShowFullDescription] = useState(true);
 
   useEffect(() => {
     if (tracking) {
@@ -1693,6 +1696,12 @@ export default function Jobs() {
     };
   }, [user]);
 
+  /** Remember which posting you opened so SweJobs can ask "Did you apply?" when you come back. */
+  const notePostingOpened = (posting: { jobId: number; title: string; company: string; url: string | null }) => {
+    if (!user || typeof window === "undefined" || appliedJobIds.has(posting.jobId)) return;
+    recordPostingOpen(window.sessionStorage, { ...posting, at: Date.now() });
+  };
+
   const answerApplyPrompt = (answer: "applied" | "not_for_me" | "later" | "dismiss") => {
     const pending = applyPrompt;
     if (!pending) return;
@@ -1729,10 +1738,6 @@ export default function Jobs() {
                 : deadlineFocus === "upcoming"
                   ? `${pluralizeJobs(total)} with upcoming deadlines`
                   : pluralizeJobs(total)}
-            <span aria-hidden> · </span>
-            <Link to="/companies" className="text-primary hover:underline">
-              Companies
-            </Link>
           </p>
         </div>
         <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Lens">
@@ -1895,7 +1900,7 @@ export default function Jobs() {
                     <SelectContent>
                       {POSTED_WITHIN_OPTIONS.map((option) => (
                         <SelectItem key={option.id} value={option.id}>
-                          {option.id === "any" ? "Posted: any time" : option.label}
+                          {option.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1954,14 +1959,14 @@ export default function Jobs() {
             <SelectContent>
               {POSTED_WITHIN_OPTIONS.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
-                  {option.id === "any" ? "Posted: any time" : option.label}
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
           <Select value={sortBy} onValueChange={(value) => setSortBy(value as JobSort)}>
-            <SelectTrigger className="hidden h-10 w-48 sm:flex" aria-label="Sort jobs">
+            <SelectTrigger className="hidden h-10 w-40 sm:flex" aria-label="Sort jobs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -2184,6 +2189,11 @@ export default function Jobs() {
                         Clear search
                       </Button>
                     ) : null}
+                    {postedWithin !== "any" ? (
+                      <Button variant="outline" size="sm" onClick={() => { setPostedWithin("any"); setPage(0); }}>
+                        Show older roles
+                      </Button>
+                    ) : null}
                     <Button size="sm" onClick={clearFilters}>Reset filters</Button>
                   </div>
                 ) : null}
@@ -2196,9 +2206,22 @@ export default function Jobs() {
                       const canonical = normalizeCompanyName(job.company_canonical || job.employer_name);
                       const stage = effectiveCareerStage(job.career_stage, job.career_stage_confidence);
                       const suitability = suitabilityByJobId[job.id];
+                      const publishedAt = textField(job, "published_at");
+                      const applyUrl = textField(job, "source_url");
+                      const group = sortBy === "newest" ? freshnessGroup(publishedAt) : null;
+                      const previous = idx > 0 ? jobs[idx - 1] : null;
+                      const showHeader =
+                        group !== null &&
+                        (previous === null || freshnessGroup(textField(previous, "published_at")) !== group);
+                      const employer = companyDisplayName(job.company_canonical, job.employer_name);
                       return (
+                        <Fragment key={job.id}>
+                        {showHeader ? (
+                          <div className="sticky top-0 z-10 border-b border-border/60 bg-card/95 px-4 py-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur">
+                            {FRESHNESS_LABELS[group]}
+                          </div>
+                        ) : null}
                         <JobListCard
-                          key={job.id}
                           job={{
                             id: job.id,
                             headline: job.headline,
@@ -2208,9 +2231,13 @@ export default function Jobs() {
                             remote_flag: job.remote_flag,
                             company_tier: job.company_tier,
                             application_deadline: job.application_deadline,
-                            published_at: job.published_at ? String(job.published_at) : null,
+                            published_at: publishedAt,
                           }}
-                          displayEmployer={companyDisplayName(job.company_canonical, job.employer_name)}
+                          applyUrl={applyUrl}
+                          onApply={() =>
+                            notePostingOpened({ jobId: Number(textField(job, "id")), title: textField(job, "headline") ?? "", company: employer, url: applyUrl })
+                          }
+                          displayEmployer={employer}
                           careerLabel={listCareerLabel(lens, earlyCareerBucket(job), stage)}
                           isSelected={job.id === selectedId}
                           isSeen={seenJobIds.has(job.id)}
@@ -2233,6 +2260,7 @@ export default function Jobs() {
                             });
                           }}
                         />
+                        </Fragment>
                       );
                     })}
                   </div>
@@ -2278,10 +2306,7 @@ export default function Jobs() {
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
                   <FileText className="h-5 w-5" />
                 </span>
-                <p className="mt-4 text-base font-semibold text-foreground">Pick a role to see the details</p>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                  Deadline, posting age and the full description, with one click to apply on the company&apos;s site.
-                </p>
+                <p className="mt-4 text-base font-semibold text-foreground">Pick a role</p>
                 {!tipDismissed ? (
                   <div className="mt-6 rounded-lg border border-border bg-card p-3 text-left text-xs text-muted-foreground shadow-card">
                     <div className="flex items-start gap-2">
@@ -2409,27 +2434,33 @@ export default function Jobs() {
 
                     <div className="flex flex-wrap items-center gap-2">
                       {detail.source_url && (
-                        <Button asChild variant="default" className="h-10 gap-2 px-5">
+                        <Button asChild variant="default" className="h-10 gap-2 px-6 text-[15px] font-semibold shadow-sm">
                           <a
                             href={detail.source_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => {
-                              if (!user || !detailTarget || typeof window === "undefined") return;
-                              if (appliedJobIds.has(detailTarget.jobId)) return;
-                              recordPostingOpen(window.sessionStorage, {
+                              if (!detailTarget) return;
+                              notePostingOpened({
                                 jobId: detailTarget.jobId,
                                 title: detailTarget.title,
                                 company: detailDisplayEmployer || detailTarget.company,
                                 url: detailTarget.url,
-                                at: Date.now(),
                               });
                             }}
                           >
-                            View posting <ExternalLink className="h-4 w-4" />
+                            Apply <ExternalLink className="h-4 w-4" />
                           </a>
                         </Button>
                       )}
+                      {detail.source_url && freshnessGroup(textField(detail, "published_at")) !== "earlier" ? (
+                        <span
+                          className="inline-flex h-7 items-center gap-1 rounded-full bg-success-soft px-2.5 text-xs font-semibold text-success"
+                          title="Posted recently: early applicants get read first"
+                        >
+                          <Zap className="h-3.5 w-3.5" /> Early · {postedAgeShort(textField(detail, "published_at"))}
+                        </span>
+                      ) : null}
                       {user && (
                         <>
                           <Button
@@ -2468,13 +2499,6 @@ export default function Jobs() {
                             <Star className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button
-                          variant="ghost"
-                          className="h-10 gap-1.5 px-3 text-muted-foreground"
-                          onClick={handleJumpToDescription}
-                        >
-                          Read description <ArrowDown className="h-4 w-4" />
-                        </Button>
                       </div>
                     </div>
 
@@ -2522,15 +2546,9 @@ export default function Jobs() {
                     ) : null}
 
                     {user && !activeAtsResume?.parsed_text ? (
-                      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3">
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-sm font-medium">See keyword match details</h3>
-                          <p className="mt-0.5 text-xs text-muted-foreground">Compare your résumé with this role without leaving Explore.</p>
-                        </div>
-                        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setResumeUploadOpen(true)}>
-                          <FileUp className="h-3.5 w-3.5" /> Add résumé to see your fit
-                        </Button>
-                      </div>
+                      <Button size="sm" variant="ghost" className="-ml-2 gap-1.5 text-muted-foreground" onClick={() => setResumeUploadOpen(true)}>
+                        <FileUp className="h-3.5 w-3.5" /> Check your fit
+                      </Button>
                     ) : null}
 
                     {detailAtsResult && detailAtsResult.keywordCount > 0 ? (
@@ -2622,24 +2640,14 @@ export default function Jobs() {
                     ) : null}
 
                     {user && (
-                      <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-4">
-                        <p className="text-sm font-medium">Your notes</p>
-                        {selectedId ? (
-                          <Link
-                            to={`/applications?prefill_job_id=${selectedId}`}
-                            className="inline-flex text-xs text-muted-foreground underline hover:text-foreground"
-                          >
-                            Applied outside SweJobs? Log it
-                          </Link>
-                        ) : null}
-                        <Textarea
-                          value={notes}
-                          onChange={(event) => setNotes(event.target.value)}
-                          placeholder="Anything worth remembering about this role…"
-                          rows={2}
-                          className="bg-card text-sm"
-                        />
-                      </div>
+                      <Textarea
+                        value={notes}
+                        onChange={(event) => setNotes(event.target.value)}
+                        placeholder="Notes"
+                        aria-label="Your notes"
+                        rows={2}
+                        className="bg-card text-sm"
+                      />
                     )}
 
                     <Collapsible open={showFullDescription} onOpenChange={setShowFullDescription}>

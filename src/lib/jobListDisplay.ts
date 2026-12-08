@@ -120,17 +120,24 @@ export function jobTimingSummary(
   };
 }
 
-export type PostedWithin = "any" | "24h" | "3d" | "7d" | "30d";
+export type PostedWithin = "any" | "24h" | "3d" | "7d" | "14d" | "30d";
 
 export const POSTED_WITHIN_OPTIONS: Array<{ id: PostedWithin; label: string }> = [
-  { id: "any", label: "Any time" },
   { id: "24h", label: "Last 24 hours" },
   { id: "3d", label: "Last 3 days" },
   { id: "7d", label: "Last 7 days" },
+  { id: "14d", label: "Last 2 weeks" },
   { id: "30d", label: "Last 30 days" },
+  { id: "any", label: "Any time" },
 ];
 
-const POSTED_WITHIN_HOURS: Record<Exclude<PostedWithin, "any">, number> = { "24h": 24, "3d": 72, "7d": 168, "30d": 720 };
+const POSTED_WITHIN_HOURS: Record<Exclude<PostedWithin, "any">, number> = {
+  "24h": 24,
+  "3d": 72,
+  "7d": 168,
+  "14d": 336,
+  "30d": 720,
+};
 
 function hoursSince(publishedAt: string | null | undefined, now: Date): number | null {
   if (!publishedAt) return null;
@@ -139,12 +146,13 @@ function hoursSince(publishedAt: string | null | undefined, now: Date): number |
   return Math.max(0, (now.getTime() - timestamp) / 3_600_000);
 }
 
-/** Compact age for list cards: "today", "2d", "2w", "2mo". */
+/** Compact age for list cards: "now", "3h", "2d", "2w", "2mo". */
 export function postedAgeShort(publishedAt: string | null | undefined, now: Date = new Date()): string | null {
   const hours = hoursSince(publishedAt, now);
   if (hours === null) return null;
+  if (hours < 1) return "now";
   const days = Math.floor(hours / 24);
-  if (days < 1) return "today";
+  if (days < 1) return `${Math.floor(hours)}h`;
   if (days < 14) return `${days}d`;
   if (days < 60) return `${Math.floor(days / 7)}w`;
   return `${Math.floor(days / 30)}mo`;
@@ -153,6 +161,16 @@ export function postedAgeShort(publishedAt: string | null | undefined, now: Date
 export function isNewPosting(publishedAt: string | null | undefined, now: Date = new Date()): boolean {
   const hours = hoursSince(publishedAt, now);
   return hours !== null && hours < 24;
+}
+
+export type FreshnessGroup = "today" | "week" | "earlier";
+
+/** Section of the newest-first list a posting falls in: last 24 hours, last 7 days, or older/undated. */
+export function freshnessGroup(publishedAt: string | null | undefined, now: Date = new Date()): FreshnessGroup {
+  const hours = hoursSince(publishedAt, now);
+  if (hours === null) return "earlier";
+  if (hours < 24) return "today";
+  return hours < 168 ? "week" : "earlier";
 }
 
 export function passesPostedWithin(

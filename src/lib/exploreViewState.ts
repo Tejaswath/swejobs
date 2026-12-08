@@ -5,7 +5,8 @@ export type KV = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const SEEN_KEY = "swejobs.jobs.seen-ids";
 const SEEN_LIMIT = 3000;
-const PREFS_KEY = "swejobs.explore.view-prefs";
+// v2: the default became newest first within two weeks; prefs saved under the old key are ignored once.
+const PREFS_KEY = "swejobs.explore.view-prefs.v2";
 
 export type ExploreLanguage = "all" | "en" | "sv" | "mixed";
 
@@ -24,7 +25,7 @@ export type ExploreViewPrefs = {
 };
 
 export const DEFAULT_VIEW_PREFS: ExploreViewPrefs = {
-  sortBy: "relevance",
+  sortBy: "newest",
   lens: "broad",
   lang: "all",
   remoteOnly: false,
@@ -33,7 +34,7 @@ export const DEFAULT_VIEW_PREFS: ExploreViewPrefs = {
   hideThreePlusYears: true,
   hideConsultancies: true,
   confirmedGraduateOnly: false,
-  postedWithin: "any",
+  postedWithin: "14d",
   hideSeen: false,
 };
 
@@ -112,7 +113,7 @@ export function activeFilterChips(prefs: ExploreViewPrefs, search: string): Filt
   if (query) chips.push({ id: "search", label: `“${query}”` });
   if (prefs.lang !== DEFAULT_VIEW_PREFS.lang) chips.push({ id: "lang", label: LANGUAGE_LABELS[prefs.lang] });
   if (prefs.remoteOnly) chips.push({ id: "remoteOnly", label: "Remote only" });
-  if (prefs.postedWithin !== "any") {
+  if (prefs.postedWithin !== DEFAULT_VIEW_PREFS.postedWithin) {
     chips.push({
       id: "postedWithin",
       label: POSTED_WITHIN_OPTIONS.find((option) => option.id === prefs.postedWithin)?.label ?? prefs.postedWithin,
