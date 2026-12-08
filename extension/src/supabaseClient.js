@@ -246,7 +246,7 @@ export async function getApplicationByUrl(client, userId, jobUrl) {
 
   const { data, error } = await client
     .from("applications")
-    .select("id, status, job_title, company, job_url")
+    .select("id, status, job_title, company, job_url, applied_at")
     .eq("user_id", userId)
     .in("job_url", candidates)
     .limit(1)
