@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  Building2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -54,6 +55,7 @@ const SIGNED_OUT_NAV: NavItem[] = [
 ];
 
 const MORE_ITEMS: NavItem[] = [
+  { path: "/companies", label: "Companies", icon: Building2 },
   { path: "/resumes", label: "Profile & resumes", icon: FileText },
   { path: "/searches", label: "Saved searches", icon: Bookmark },
   { path: "/outreach", label: "Outreach", icon: Mail },
