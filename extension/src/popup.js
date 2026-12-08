@@ -1,5 +1,6 @@
 import { MAX_CAPTURED_DESCRIPTION_CHARS } from "./constants";
 import { canonicalizeJobUrl } from "@/lib/jobUrlMatching";
+import { findSweJobsJobByUrl, pipelineBannerText, saveForLater } from "@/lib/extensionPipeline";
 import { inferBrandFromHostname } from "@/lib/extensionCapture";
 import { DEFAULT_COVER_LETTER_TEMPLATE, renderCoverLetter } from "@/lib/coverLetter";
 import {
@@ -45,7 +46,9 @@ const elements = {
   autofill: document.getElementById("autofill"),
   fillApplication: document.getElementById("fill-application"),
   saveApplication: document.getElementById("save-application"),
+  saveLater: document.getElementById("save-later"),
   savedStateBanner: document.getElementById("saved-state-banner"),
+  savedStateText: document.getElementById("saved-state-text"),
   profileHint: document.getElementById("profile-hint"),
   globalStatus: document.getElementById("global-status"),
   fillReport: document.getElementById("fill-report"),
@@ -61,8 +64,8 @@ let capturedRecruiter = null;
 let existingApplication = null;
 let lastFillEvent = null;
 
-const SAVE_LABEL_NEW = "Save application";
-const SAVE_LABEL_UPDATE = "Update application";
+const SAVE_LABEL_NEW = "I applied";
+const SAVE_LABEL_UPDATE = "Update";
 
 function showStatus(message, type = "success") {
   elements.globalStatus.textContent = message;
@@ -111,6 +114,7 @@ function clearStatus() {
 
 function setSavingState(isSaving) {
   elements.saveApplication.disabled = isSaving;
+  if (elements.saveLater) elements.saveLater.disabled = isSaving;
   elements.autofill.disabled = isSaving;
   if (elements.fillApplication) elements.fillApplication.disabled = isSaving;
   elements.signInGoogle.disabled = isSaving;
@@ -122,12 +126,15 @@ function applyExistingApplicationState(application) {
   elements.saveApplication.textContent = application ? SAVE_LABEL_UPDATE : SAVE_LABEL_NEW;
   if (!elements.savedStateBanner) return;
 
+  const textTarget = elements.savedStateText ?? elements.savedStateBanner;
   if (application) {
-    elements.savedStateBanner.textContent = `Already saved (${application.status}) — Re-scan updates description and notes.`;
+    textTarget.textContent = pipelineBannerText(application);
     elements.savedStateBanner.classList.remove("hidden");
+    if (elements.status && application.status) elements.status.value = application.status;
   } else {
-    elements.savedStateBanner.textContent = "";
+    textTarget.textContent = "";
     elements.savedStateBanner.classList.add("hidden");
+    if (elements.status) elements.status.value = "applied";
   }
 }
 
@@ -725,6 +732,36 @@ elements.saveApplication.addEventListener("click", async () => {
           ? `${actionLabel} (short description: ${jdLength} chars).`
           : `${actionLabel} (no description captured).`;
     showStatus(message);
+  } catch (error) {
+    showStatus(String(error?.message ?? "Save failed."), "error");
+  } finally {
+    setSavingState(false);
+  }
+});
+
+elements.saveLater?.addEventListener("click", async () => {
+  clearStatus();
+  if (!supabaseClient) {
+    showStatus("Connection unavailable.", "error");
+    return;
+  }
+  const user = currentUser ?? (await getCurrentUser(supabaseClient));
+  if (!user) {
+    currentUser = null;
+    toggleAuthAndCapture();
+    showStatus("Please sign in again.", "error");
+    return;
+  }
+  const jobUrl = canonicalJobUrl(elements.jobUrl.value.trim());
+  setSavingState(true);
+  try {
+    const job = await findSweJobsJobByUrl(supabaseClient, jobUrl);
+    if (!job) {
+      showStatus("This page isn't a SweJobs role yet. Use I applied when you apply.", "error");
+      return;
+    }
+    await saveForLater(supabaseClient, user.id, job.id);
+    showStatus(`Saved for later: ${job.headline}. Find it under Pipeline → Saved.`);
   } catch (error) {
     showStatus(String(error?.message ?? "Save failed."), "error");
   } finally {
