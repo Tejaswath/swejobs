@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createAppsScriptClient, gmailDraftUrl } from "./appsScript";
+import { createAppsScriptClient, gmailComposeUrl, gmailDraftUrl } from "./appsScript";
 
 function fakeFetch(response: unknown) {
   return vi.fn(async () => ({ ok: true, json: async () => response })) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
@@ -52,5 +52,19 @@ describe("createAppsScriptClient", () => {
 describe("gmailDraftUrl", () => {
   it("opens the draft in Gmail compose", () => {
     expect(gmailDraftUrl("18c2f")).toBe("https://mail.google.com/mail/u/0/#drafts?compose=18c2f");
+  });
+
+  it("opens the mailbox the script runs as, not the first signed-in account", () => {
+    expect(gmailDraftUrl("18c2f", "me@gmail.com")).toBe("https://mail.google.com/mail/u/me%40gmail.com/#drafts?compose=18c2f");
+  });
+});
+
+describe("gmailComposeUrl", () => {
+  it("composes from the script's account when it is known", () => {
+    expect(gmailComposeUrl("a@x.io", "Hi", "Body", "me@gmail.com")).toMatch(/^https:\/\/mail\.google\.com\/mail\/u\/me%40gmail\.com\/\?view=cm/);
+  });
+
+  it("falls back to the first account", () => {
+    expect(gmailComposeUrl("a@x.io", "Hi", "Body")).toMatch(/^https:\/\/mail\.google\.com\/mail\/u\/0\/\?view=cm/);
   });
 });

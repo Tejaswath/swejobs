@@ -64,6 +64,14 @@ export function useOutreachGmail(userId: string | undefined, rows: OutreachRow[]
   const settingsQuery = useOutreachSettings(userId);
   const settings = settingsQuery.data ?? null;
   const connected = !!settings?.apps_script_url && !!settings?.apps_script_secret;
+  // Which Gmail the script runs as, so "Open draft" opens that mailbox even when it isn't Chrome's first account.
+  const accountQuery = useQuery({
+    queryKey: ["gmail-account", settings?.apps_script_url],
+    enabled: connected,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => (await createAppsScriptClient(settings!.apps_script_url!, settings!.apps_script_secret!).ping()).email,
+  });
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["startup-outreach", userId] });
     void queryClient.invalidateQueries({ queryKey: ["recruiters", userId] });
@@ -212,5 +220,5 @@ export function useOutreachGmail(userId: string | undefined, rows: OutreachRow[]
 
   const syncIsDue = () => Date.now() - Number(localStorage.getItem(SYNC_KEY) ?? 0) > SYNC_EVERY_MS;
 
-  return { settings, settingsLoading: settingsQuery.isLoading, connected, saveSettings, generate, sync, syncIsDue };
+  return { settings, settingsLoading: settingsQuery.isLoading, connected, gmailAccount: accountQuery.data ?? null, saveSettings, generate, sync, syncIsDue };
 }

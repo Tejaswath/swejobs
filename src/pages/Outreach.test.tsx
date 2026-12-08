@@ -100,6 +100,7 @@ const outreachRows = [
 const generate = vi.fn();
 const sync = vi.fn();
 let connected = true;
+let gmailAccount: string | null = null;
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, loading: false }) }));
 vi.mock("@/hooks/useFreshRoles", () => ({
@@ -124,6 +125,7 @@ vi.mock("@/hooks/useOutreachGmail", () => ({
     settings: connected ? { apps_script_url: "https://x/exec", apps_script_secret: "s", daily_draft_cap: 25, track_opens: true } : null,
     settingsLoading: false,
     connected,
+    gmailAccount,
     saveSettings: { mutateAsync: vi.fn() },
     generate: { mutate: generate, isPending: false },
     sync: { mutate: sync, isPending: false },
@@ -147,6 +149,7 @@ function renderPage() {
 
 describe("Outreach", () => {
   beforeEach(() => {
+    gmailAccount = null;
     reachOut.mockReset();
     window.localStorage.clear();
     generate.mockReset();
@@ -208,6 +211,14 @@ describe("Outreach", () => {
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: /Drafted/ }));
     expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/u/0/#drafts?compose=18c2f");
+  });
+
+  it("opens the draft in the Gmail account the script runs as", () => {
+    gmailAccount = "me@gmail.com";
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: /Drafted/ }));
+    expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/u/me%40gmail.com/#drafts?compose=18c2f");
+    gmailAccount = null;
   });
 
   it("shows approximate opens on sent rows, ignoring your own first look", () => {
