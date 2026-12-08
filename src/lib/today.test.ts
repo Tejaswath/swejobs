@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { closingThisWeek, followUpsDue } from "@/lib/today";
+import { closingThisWeek, followUpsDue, greetingFor } from "@/lib/today";
 
 const now = new Date(2026, 11, 9, 12, 0, 0); // Wed 9 Dec 2026
 const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -66,5 +66,14 @@ describe("closingThisWeek", () => {
       now,
     );
     expect(result.map((item) => item.id)).toEqual([2, 1]);
+  });
+});
+
+describe("greetingFor", () => {
+  it("greets by local time of day", () => {
+    expect(greetingFor(new Date(2026, 11, 9, 7, 0))).toBe("Good morning");
+    expect(greetingFor(new Date(2026, 11, 9, 13, 0))).toBe("Good afternoon");
+    expect(greetingFor(new Date(2026, 11, 9, 19, 0))).toBe("Good evening");
+    expect(greetingFor(new Date(2026, 11, 9, 2, 0))).toBe("Good evening");
   });
 });

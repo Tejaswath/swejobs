@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useEmailTemplates, useOutreachTouches, useRecruiters, type Recruiter } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { addWorkingDays, fillTemplate, firstName, mailtoHref, toLocalIsoDate } from "@/lib/outreach";
+import { sameCompany } from "@/lib/people";
 import { cn } from "@/lib/utils";
 
 export type PeopleApplication = { id: string; company: string; job_title: string };
@@ -30,12 +31,6 @@ const BUILT_IN_TEMPLATE = {
 const CHANNEL_LABELS = { email: "Email", linkedin: "LinkedIn", other: "Other" } as const;
 type Channel = keyof typeof CHANNEL_LABELS;
 
-function sameCompany(a: string | null | undefined, b: string): boolean {
-  const left = (a ?? "").trim().toLowerCase();
-  const right = b.trim().toLowerCase();
-  return !!left && !!right && (left === right || left.includes(right) || right.includes(left));
-}
-
 function formatDay(value: string | null | undefined): string {
   if (!value) return "";
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
@@ -44,11 +39,13 @@ function formatDay(value: string | null | undefined): string {
 
 type PeopleSheetProps = {
   application: PeopleApplication | null;
+  /** Open straight on the message for this contact. */
+  contactId?: string | null;
   onOpenChange(open: boolean): void;
 };
 
 /** Contacts for one application: add someone, draft a message, copy or open it in your mail app, log it, follow up. */
-export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
+export function PeopleSheet({ application, contactId, onOpenChange }: PeopleSheetProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
@@ -62,6 +59,7 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [channel, setChannel] = useState<Channel>("email");
+  const [adding, setAdding] = useState(false);
 
   const contacts = useMemo(
     () => (recruitersQuery.data ?? []).filter((recruiter) => application && sameCompany(recruiter.company, application.company)),
@@ -73,9 +71,10 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
   const touches = touchesQuery.data?.touches ?? [];
 
   useEffect(() => {
-    setSelectedContactId(null);
+    setSelectedContactId(contactId ?? null);
     setNewContact({ name: "", email: "", title: "" });
-  }, [application?.id]);
+    setAdding(false);
+  }, [application?.id, contactId]);
 
   useEffect(() => {
     if (!application || !selectedContact) return;
@@ -111,6 +110,7 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
     onSuccess: (id) => {
       invalidate();
       setNewContact({ name: "", email: "", title: "" });
+      setAdding(false);
       setSelectedContactId(id);
     },
     onError: (error: Error) => toast({ title: "Could not add contact", description: error.message, variant: "destructive" }),
@@ -179,12 +179,19 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
           </p>
         ) : null}
 
-        <section className="mt-5 space-y-2">
-          <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Contacts</h3>
+        <section className="mt-6 space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Contacts</h3>
+            {contacts.length > 0 && !adding ? (
+              <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => setAdding(true)}>
+                <UserPlus className="h-3.5 w-3.5" /> Add someone
+              </Button>
+            ) : null}
+          </div>
           {contacts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No one saved at {application?.company} yet. Add a recruiter or engineer below.</p>
+            <p className="text-sm text-muted-foreground">No one saved at {application?.company} yet. Add a recruiter or engineer.</p>
           ) : (
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {contacts.map((contact) => {
                 const last = lastTouchFor(contact);
                 return (
@@ -196,10 +203,10 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
                         setSelectedContactId(contact.id);
                       }}
                       className={cn(
-                        "w-full rounded-lg border px-3 py-2 text-left transition-colors",
+                        "w-full rounded-xl border px-3.5 py-2.5 text-left transition-colors",
                         selectedContactId === contact.id
-                          ? "border-primary/40 bg-primary/5"
-                          : "border-border/50 hover:bg-muted/30",
+                          ? "border-primary/40 bg-brand-soft"
+                          : "border-border bg-card hover:bg-accent/50",
                       )}
                     >
                       <p className="text-sm font-medium">{contact.name}</p>
@@ -231,8 +238,9 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
             </ul>
           )}
 
+          {contacts.length === 0 || adding ? (
           <form
-            className="grid gap-2 rounded-lg border border-dashed border-border/60 p-3"
+            className="grid gap-2 rounded-xl border border-dashed border-border p-3"
             onSubmit={(event) => {
               event.preventDefault();
               if (newContact.name.trim()) addContact.mutate();
@@ -256,10 +264,11 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
               <UserPlus className="h-3.5 w-3.5" /> Add contact
             </Button>
           </form>
+          ) : null}
         </section>
 
         {selectedContact ? (
-          <section className="mt-6 space-y-3">
+          <section className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
             <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Message to {firstName(selectedContact.name)}</h3>
             <Select value={templateId} onValueChange={setTemplateId}>
               <SelectTrigger className="h-8 text-xs" aria-label="Template">
@@ -290,7 +299,7 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
                 </Button>
               ) : null}
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
               <Select value={channel} onValueChange={(value) => setChannel(value as Channel)}>
                 <SelectTrigger className="h-8 w-32 text-xs" aria-label="Sent via">
                   <SelectValue />

@@ -129,7 +129,7 @@ describe("Applications page", () => {
     expect(await screen.findByRole("heading", { name: "Pipeline" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Add application/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Interviewing/ })).toBeInTheDocument();
-    expect(screen.getByText("Response Rate")).toBeInTheDocument();
+    expect(screen.getByText("Response rate")).toBeInTheDocument();
     expect(screen.queryByText("Awaiting response")).not.toBeInTheDocument();
     const showArchived = await screen.findByRole("button", { name: "Show archived (1)" });
     expect(screen.queryByText("Archived AB")).not.toBeInTheDocument();

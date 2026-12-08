@@ -59,3 +59,27 @@ export function isTypingTarget(el: EventTarget | null): boolean {
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   return el.isContentEditable || el.getAttribute("contenteditable") === "true";
 }
+
+const PIPELINE_STATUSES = new Set(["applied", "interviewing", "rejected", "oa", "offer", "withdrawn"]);
+
+export type BoardColumns<A, S> = { saved: S[]; applied: A[]; interviewing: A[]; offer: A[]; closed: A[] };
+
+/** Board view: applications by stage (newest activity first) plus saved roles not yet in the pipeline. */
+export function groupForBoard<A extends { status: string; updated_at: string }, S extends { status: string }>(
+  apps: A[],
+  tracked: S[],
+): BoardColumns<A, S> {
+  const columns: BoardColumns<A, S> = { saved: [], applied: [], interviewing: [], offer: [], closed: [] };
+  const sorted = [...apps].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  for (const app of sorted) columns[stageForStatus(app.status)].push(app);
+  columns.saved = tracked.filter((item) => !PIPELINE_STATUSES.has(item.status));
+  return columns;
+}
+
+/** The status an application gets when dropped on a board column, or null if it can't go there. */
+export function statusForDrop(stage: PipelineStage, currentStatus: string): string | null {
+  if (stage === "saved") return null;
+  if (stageForStatus(currentStatus) === stage) return currentStatus;
+  if (stage === "closed") return "rejected";
+  return stage;
+}

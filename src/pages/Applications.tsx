@@ -8,6 +8,9 @@ import {
   ExternalLink,
   FileDown,
   FileSearch,
+  LayoutGrid,
+  List as ListIcon,
+  MoreHorizontal,
   Pencil,
   Plus,
   Trash2,
@@ -16,10 +19,18 @@ import {
 } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
+import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -31,14 +42,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -79,6 +82,8 @@ import { getUserProfile } from "@/lib/profile";
 import { resetTrackedJobAfterApplicationDelete } from "@/lib/trackedJobsSync";
 import { PIPELINE_STAGES, countByStage, isTypingTarget, normalizePipelineTab, quickStats, stageForStatus, type PipelineTab } from "@/lib/pipeline";
 import { SavedJobsPanel } from "@/components/pipeline/SavedJobsPanel";
+import { PipelineBoard } from "@/components/pipeline/PipelineBoard";
+import { useMarkSavedApplied } from "@/hooks/useSavedJobActions";
 import { PeopleSheet, type PeopleApplication } from "@/components/people/PeopleSheet";
 import { PIPELINE_TRACKED_STATUSES, useTrackedJobs } from "@/hooks/useTrackedJobs";
 import { getErrorMessage, toDisplayError } from "@/lib/errors";
@@ -97,6 +102,7 @@ import {
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE_OPTIONS = ["25", "50", "100"] as const;
+const PIPELINE_VIEW_KEY = "swejobs.pipeline.view";
 const RESUME_NONE = "__none";
 
 type FilterStatus = "all" | ApplicationStatus;
@@ -208,14 +214,6 @@ function compareApplications(a: ApplicationRow, b: ApplicationRow, sort: Applica
   const appliedCompare = b.applied_at.localeCompare(a.applied_at);
   if (appliedCompare !== 0) return appliedCompare;
   return b.id.localeCompare(a.id, "sv");
-}
-
-function applicationRowTint(status: ApplicationStatus): string {
-  if (status === "offer") return "bg-success-soft";
-  if (status === "interviewing" || status === "oa") return "bg-warning-soft";
-  if (status === "rejected") return "bg-danger-soft";
-  if (status === "withdrawn") return "bg-muted";
-  return "";
 }
 
 function daysSinceApplied(value: string | null | undefined): number | null {
@@ -332,12 +330,6 @@ function domainFromUrl(value: string): string {
   } catch (_error) {
     return "";
   }
-}
-
-function companyFaviconUrl(jobUrl: string): string | null {
-  const domain = domainFromUrl(jobUrl);
-  if (!domain) return null;
-  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
 }
 
 function companyFromCareerPageDomain(url: string): string | null {
@@ -632,6 +624,24 @@ export default function Applications() {
     );
   };
   const trackedJobsQuery = useTrackedJobs(user?.id);
+  const markSavedApplied = useMarkSavedApplied();
+  const [view, setView] = useState<"board" | "list">(() => {
+    try {
+      const stored = window.localStorage.getItem(PIPELINE_VIEW_KEY);
+      if (stored === "board" || stored === "list") return stored;
+    } catch {
+      // ignore blocked storage
+    }
+    return window.matchMedia?.("(min-width: 1024px)").matches ? "board" : "list";
+  });
+  const changeView = (next: "board" | "list") => {
+    setView(next);
+    try {
+      window.localStorage.setItem(PIPELINE_VIEW_KEY, next);
+    } catch {
+      // ignore blocked storage
+    }
+  };
   const savedCount = (trackedJobsQuery.data ?? []).filter((item) => !PIPELINE_TRACKED_STATUSES.has(item.status)).length;
   const stageCounts = useMemo(() => countByStage(applicationsQuery.data ?? [], savedCount), [applicationsQuery.data, savedCount]);
   const pipelineStats = useMemo(() => quickStats(applicationsQuery.data ?? []), [applicationsQuery.data]);
@@ -1254,149 +1264,96 @@ export default function Applications() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="space-y-2">
-            <div>
-              <h1 className="text-xl font-semibold tracking-tight">Pipeline</h1>
-              <p className="text-sm text-muted-foreground">
-                Everything you&apos;ve saved or applied to, in one place. Press <kbd className="rounded border border-border/60 px-1 text-[11px]">n</kbd> to add one.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-sm" aria-label="Quick stats">
-              {[
-                { label: "Applied today", value: pipelineStats.appliedToday },
-                { label: "This week", value: pipelineStats.appliedThisWeek },
-                { label: "Interviewing", value: pipelineStats.interviews },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-lg border border-border/50 bg-card/50 px-3 py-2">
-                  <span className="text-lg font-semibold tabular-nums">{stat.value}</span>
-                  <span className="ml-2 text-xs text-muted-foreground">{stat.label}</span>
-                </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Everything you&apos;ve saved or applied to.<span className="hidden sm:inline"> Press <kbd className="rounded border border-border bg-muted px-1 font-sans text-[11px]">n</kbd> to add one.</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="View">
+              {([
+                { id: "board", label: "Board", icon: LayoutGrid },
+                { id: "list", label: "List", icon: ListIcon },
+              ] as const).map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={view === option.id}
+                  onClick={() => changeView(option.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    view === option.id ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <option.icon className="h-4 w-4" />
+                  {option.label}
+                </button>
               ))}
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="ghost"
-              className="gap-2 text-muted-foreground hover:text-foreground"
-              onClick={exportApplications}
-              disabled={!applicationsQuery.data?.length}
-            >
-              <FileDown className="h-4 w-4" /> Export CSV
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={() => importSavedAppliedMutation.mutate()}
-              disabled={importSavedAppliedMutation.isPending || !user}
-            >
-              <ArrowRightLeft className="h-4 w-4" />
-              Import saved jobs
-            </Button>
-            <Button className="gap-2" onClick={openCreateDialog}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label="More pipeline actions" className="h-10 w-10">
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem className="gap-2" onClick={exportApplications} disabled={!applicationsQuery.data?.length}>
+                  <FileDown className="h-4 w-4 text-muted-foreground" /> Export CSV
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="gap-2"
+                  onClick={() => importSavedAppliedMutation.mutate()}
+                  disabled={importSavedAppliedMutation.isPending || !user}
+                >
+                  <ArrowRightLeft className="h-4 w-4 text-muted-foreground" /> Import applied saved jobs
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button className="h-10 gap-2" onClick={openCreateDialog}>
               <Plus className="h-4 w-4" /> Add application
             </Button>
           </div>
         </div>
 
-        <Card className="border-border/50 bg-card/60">
-          <CardContent className="p-4">
-            {weeklyFunnelTiles.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No application activity this week yet.</p>
-            ) : (
-              <div className={cn("grid gap-4", weeklyFunnelTiles.length >= 2 ? "sm:grid-cols-2" : "", weeklyFunnelTiles.length >= 3 ? "lg:grid-cols-3" : "")}>
-                {weeklyFunnelTiles.map((tile) => (
-                  <div key={tile.key}>
-                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{tile.label}</p>
-                    <p className="mt-2 text-2xl font-semibold">{tile.value}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {momentum.awaitingResponse > 0 ? (
-          <button
-            type="button"
-            aria-pressed={momentumFilter === "awaiting"}
-            onClick={() => {
-              setMomentumFilter((current) => current === "awaiting" ? "all" : "awaiting");
-              setStatusFilter("all");
-              setShowArchived(false);
-            }}
-            className="text-left"
-          >
-            <Card className={cn(
-              "h-full border-border/40 border-t-2 border-t-stone-500/40 bg-card/60 transition-colors hover:bg-card",
-              momentumFilter === "awaiting" && "ring-2 ring-primary/40",
-            )}>
-              <CardContent className="p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Awaiting response</p>
-                <p className="mt-2 text-2xl font-semibold">{momentum.awaitingResponse}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Applied, no response logged</p>
-              </CardContent>
-            </Card>
-          </button>
-          ) : null}
-          {momentum.followUpDue > 0 ? (
-          <button
-            type="button"
-            aria-pressed={momentumFilter === "follow_up"}
-            onClick={() => {
-              setMomentumFilter((current) => current === "follow_up" ? "all" : "follow_up");
-              setStatusFilter("all");
-              setShowArchived(false);
-            }}
-            className="text-left"
-          >
-            <Card className={cn(
-              "h-full border-border/40 border-t-2 border-t-amber-500/40 bg-card/60 transition-colors hover:bg-card",
-              momentumFilter === "follow_up" && "ring-2 ring-primary/40",
-            )}>
-              <CardContent className="p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Follow-up due</p>
-                <p className="mt-2 text-2xl font-semibold">{momentum.followUpDue}</p>
-                <p className="mt-1 text-xs text-muted-foreground">Applied 14+ days with no status change</p>
-              </CardContent>
-            </Card>
-          </button>
-          ) : null}
-          {momentum.activeThisWeek > 0 ? (
-          <button
-            type="button"
-            aria-pressed={momentumFilter === "active_week"}
-            onClick={() => {
-              setMomentumFilter((current) => current === "active_week" ? "all" : "active_week");
-              setStatusFilter("all");
-              setShowArchived(false);
-            }}
-            className="text-left"
-          >
-            <Card className={cn(
-              "h-full border-border/40 border-t-2 border-t-blue-500/40 bg-card/60 transition-colors hover:bg-card",
-              momentumFilter === "active_week" && "ring-2 ring-primary/40",
-            )}>
-              <CardContent className="p-4">
-                <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Active this week</p>
-                <p className="mt-2 text-2xl font-semibold">{momentum.activeThisWeek}</p>
-                <p className="mt-1 text-xs text-muted-foreground">New or recently updated</p>
-              </CardContent>
-            </Card>
-          </button>
-          ) : null}
-          <Card className="border-border/40 border-t-2 border-t-emerald-500/40 bg-card/60">
-            <CardContent className="p-4">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Response Rate</p>
-              <p className="mt-2 text-2xl font-semibold">{metrics.responseRate}%</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Goal {responseGoal}% {responseGap > 0 ? `· ${responseGap}% to go` : "· on target"}
+        <div className="grid grid-cols-2 divide-border overflow-hidden rounded-xl border border-border bg-card shadow-card sm:grid-cols-4 sm:divide-x" aria-label="Quick stats">
+          {[
+            { label: "Applied this week", value: String(pipelineStats.appliedThisWeek) },
+            { label: "Interviewing", value: String(pipelineStats.interviews) },
+            { label: "Offers", value: String(metrics.offer) },
+            {
+              label: "Response rate",
+              value: `${metrics.responseRate}%`,
+              hint: responseGap > 0 ? `Goal ${responseGoal}%` : "On target",
+            },
+          ].map((stat) => (
+            <div key={stat.label} className="px-5 py-4">
+              <p className="text-xs text-muted-foreground">{stat.label}</p>
+              <p className="mt-1 flex items-baseline gap-2 text-2xl font-semibold tabular-nums tracking-tight">
+                {stat.value}
+                {"hint" in stat && stat.hint ? <span className="text-xs font-normal text-muted-foreground">{stat.hint}</span> : null}
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          ))}
         </div>
 
+        {view === "board" ? (
+          <PipelineBoard
+            applications={(applicationsQuery.data ?? []) as unknown as ApplicationRow[]}
+            saved={trackedJobsQuery.data ?? []}
+            busy={markSavedApplied.isPending || statusMutation.isPending}
+            onMove={(application, status) =>
+              statusMutation.mutate({ id: application.id, status, statusHistory: application.status_history })
+            }
+            onOpen={openEditDialog}
+            onPeople={(application) =>
+              setPeopleApplication({ id: application.id, company: application.company, job_title: application.job_title })
+            }
+            onMarkSavedApplied={(item) => markSavedApplied.mutate(item)}
+          />
+        ) : (
+        <>
         <div role="tablist" aria-label="Pipeline stages" className="flex flex-wrap gap-1.5">
           {PIPELINE_STAGES.map((tab) => (
             <button
@@ -1406,14 +1363,14 @@ export default function Applications() {
               aria-selected={stage === tab.id}
               onClick={() => selectStage(tab.id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
                 stage === tab.id
-                  ? "border-primary/40 bg-primary/10 text-foreground"
-                  : "border-border/50 text-muted-foreground hover:text-foreground",
+                  ? "border-primary/40 bg-brand-soft font-medium text-primary"
+                  : "border-border text-muted-foreground hover:text-foreground",
               )}
             >
               {tab.label}
-              <span className="tabular-nums text-[10px] text-muted-foreground">{stageCounts[tab.id]}</span>
+              <span className="tabular-nums text-xs opacity-70">{stageCounts[tab.id]}</span>
             </button>
           ))}
         </div>
@@ -1421,9 +1378,40 @@ export default function Applications() {
         {stage === "saved" ? (
           <SavedJobsPanel />
         ) : (
-        <Card className="border-border/40 bg-card/60">
+        <Card>
           <CardContent className="space-y-4 p-4">
-            <div className="grid gap-3 md:grid-cols-[180px,minmax(0,1fr),220px,140px]">
+            {momentum.awaitingResponse + momentum.followUpDue + momentum.activeThisWeek > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5" aria-label="Quick filters">
+                {([
+                  { id: "awaiting", label: "Awaiting response", value: momentum.awaitingResponse },
+                  { id: "follow_up", label: "Follow-up due", value: momentum.followUpDue },
+                  { id: "active_week", label: "Active this week", value: momentum.activeThisWeek },
+                ] as const)
+                  .filter((chip) => chip.value > 0)
+                  .map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      aria-pressed={momentumFilter === chip.id}
+                      onClick={() => {
+                        setMomentumFilter((current) => (current === chip.id ? "all" : chip.id));
+                        setStatusFilter("all");
+                        setShowArchived(false);
+                      }}
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
+                        momentumFilter === chip.id
+                          ? "border-primary/40 bg-brand-soft text-primary"
+                          : "border-border text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {chip.label}
+                      <span className="tabular-nums">{chip.value}</span>
+                    </button>
+                  ))}
+              </div>
+            ) : null}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-[180px,minmax(0,1fr),220px,140px]">
               <Select
                 value={statusFilter}
                 onValueChange={(value) => {
@@ -1431,7 +1419,7 @@ export default function Applications() {
                   setMomentumFilter("all");
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filter by status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1447,11 +1435,13 @@ export default function Applications() {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search company, title, URL, resume..."
+                placeholder="Search company, title, notes…"
+                aria-label="Search applications"
+                className="order-first col-span-2 md:order-none md:col-span-1"
               />
 
               <Select value={sort} onValueChange={(value) => setSort(value as ApplicationSort)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sort applications">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1464,7 +1454,7 @@ export default function Applications() {
               </Select>
 
               <Select value={pageSize} onValueChange={(value) => setPageSize(value as (typeof PAGE_SIZE_OPTIONS)[number])}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Rows per page" className="hidden md:flex">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1478,15 +1468,13 @@ export default function Applications() {
             </div>
 
             {momentum.archived > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/40 bg-background/25 px-3 py-2">
-                <p className="text-xs text-muted-foreground">
-                  Rejected and withdrawn applications are archived by default.
-                </p>
+              <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                <span>Rejected and withdrawn roles are hidden.</span>
                 <Button
                   type="button"
                   size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs"
+                  variant="link"
+                  className="h-auto p-0 text-xs"
                   onClick={() => {
                     setShowArchived((current) => !current);
                     setStatusFilter("all");
@@ -1555,167 +1543,128 @@ export default function Applications() {
               </div>
             ) : (
               <>
-                <div className="w-full overflow-x-auto">
-                  <Table className="w-full table-fixed">
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-[42px]">
-                          <Checkbox
-                            checked={allOnPageSelected}
-                            onCheckedChange={(checked) => toggleSelectAllOnPage(Boolean(checked))}
-                            aria-label="Select all applications on this page"
-                          />
-                        </TableHead>
-                        <TableHead className="w-[110px]">Applied</TableHead>
-                        <TableHead className="w-[180px]">Company</TableHead>
-                        <TableHead className="min-w-[220px]">Title</TableHead>
-                        <TableHead className="w-[168px]">Status</TableHead>
-                        <TableHead className="w-[120px] text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {pageItems.map((application) => {
-                        const faviconUrl = application.job_url ? companyFaviconUrl(application.job_url) : null;
-                        const applicationAgeDays = daysSinceApplied(application.applied_at);
-                        return (
-                        <TableRow
+                <div className="-mx-4 sm:-mx-5">
+                  <div className="flex items-center gap-3 border-b border-border px-4 pb-2 text-xs text-muted-foreground sm:px-5">
+                    <Checkbox
+                      checked={allOnPageSelected}
+                      onCheckedChange={(checked) => toggleSelectAllOnPage(Boolean(checked))}
+                      aria-label="Select all applications on this page"
+                      className="hidden sm:flex"
+                    />
+                    <span>
+                      {filteredApplications.length} {filteredApplications.length === 1 ? "application" : "applications"}
+                    </span>
+                  </div>
+                  <ul className="divide-y divide-border/70" aria-label="Applications">
+                    {pageItems.map((application) => {
+                      const applicationAgeDays = daysSinceApplied(application.applied_at);
+                      const needsNudge = application.status === "applied" && applicationAgeDays != null && applicationAgeDays >= 14;
+                      return (
+                        <li
                           key={application.id}
-                          className={cn(applicationRowTint(application.status as ApplicationStatus), "transition-colors hover:bg-muted/30")}
+                          className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-accent/40 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] sm:px-5"
                         >
-                          <TableCell>
-                            <Checkbox
-                              checked={selectedApplicationSet.has(application.id)}
-                              onCheckedChange={(checked) => toggleSelection(application.id, Boolean(checked))}
-                              aria-label={`Select application ${application.company} ${application.job_title}`}
-                            />
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-sm text-muted-foreground" title={formatDaysSinceApplied(application.applied_at) ?? undefined}>
-                            {formatApplicationDate(application.applied_at)}
-                          </TableCell>
-                          <TableCell className="max-w-[180px]">
-                            <div className="flex items-center gap-2">
-                              {faviconUrl ? (
-                                <img
-                                  src={faviconUrl}
-                                  alt=""
-                                  className="h-4 w-4 shrink-0 rounded-sm"
-                                  loading="lazy"
-                                  referrerPolicy="no-referrer"
-                                />
-                              ) : null}
-                              <span className="truncate font-medium" title={application.company}>
-                                {application.company}
+                          <Checkbox
+                            checked={selectedApplicationSet.has(application.id)}
+                            onCheckedChange={(checked) => toggleSelection(application.id, Boolean(checked))}
+                            aria-label={`Select application ${application.company} ${application.job_title}`}
+                            className="hidden sm:flex"
+                          />
+                          <CompanyAvatar name={application.company} size="sm" />
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => openEditDialog(application)}
+                              className="block max-w-full truncate text-left text-sm font-medium hover:text-primary focus:outline-none focus-visible:underline"
+                              title={application.job_title}
+                            >
+                              {application.job_title}
+                            </button>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {application.company}
+                              <span aria-hidden> · </span>
+                              <span title={formatDaysSinceApplied(application.applied_at) ?? undefined}>
+                                {formatApplicationDate(application.applied_at)}
                               </span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-1">
-                              <p className="truncate font-medium" title={application.job_title}>{application.job_title}</p>
-                              {application.notes ? (
-                                <p className="line-clamp-2 text-xs text-muted-foreground" title={application.notes}>{application.notes}</p>
-                              ) : null}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div>
-                              <Select
-                                value={application.status}
-                                onValueChange={(value) =>
-                                  statusMutation.mutate({
-                                    id: application.id,
-                                    status: value as ApplicationStatus,
-                                    statusHistory: application.status_history,
-                                  })
-                                }
-                              >
-                                <SelectTrigger
-                                  className={cn(
-                                    "w-[124px] border-0 shadow-none",
-                                    STATUS_COLORS[application.status as ApplicationStatus],
-                                  )}
-                                >
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {APPLICATION_STATUSES.map((status) => (
-                                    <SelectItem key={status} value={status}>
-                                      {STATUS_LABELS[status]}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              {application.status === "applied" && applicationAgeDays != null && applicationAgeDays >= 14 ? (
-                                <p className="mt-1 text-[10px] text-warning">
-                                  {formatDaysSinceApplied(application.applied_at)} — consider following up
-                                </p>
-                              ) : null}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-1">
-                              {application.job_url ? (
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  className="h-7 w-7"
-                                  title="Open posting"
-                                  aria-label="Open posting"
-                                  asChild
-                                >
-                                  <a href={application.job_url} target="_blank" rel="noopener noreferrer">
-                                    <ExternalLink className="h-3.5 w-3.5" />
-                                  </a>
-                                </Button>
-                              ) : null}
+                              {needsNudge ? <span className="text-warning"> · consider following up</span> : null}
+                            </p>
+                          </div>
+                          <Select
+                            value={application.status}
+                            onValueChange={(value) =>
+                              statusMutation.mutate({
+                                id: application.id,
+                                status: value as ApplicationStatus,
+                                statusHistory: application.status_history,
+                              })
+                            }
+                          >
+                            <SelectTrigger
+                              aria-label={`Status for ${application.job_title} at ${application.company}`}
+                              className={cn(
+                                "col-start-2 h-7 w-auto justify-self-start gap-1.5 rounded-full border-0 px-2.5 text-xs font-medium shadow-none sm:col-start-auto sm:justify-self-end",
+                                STATUS_COLORS[application.status as ApplicationStatus],
+                              )}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {APPLICATION_STATUSES.map((status) => (
+                                <SelectItem key={status} value={status}>
+                                  {STATUS_LABELS[status]}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
                               <Button
-                                variant="outline"
+                                variant="ghost"
                                 size="icon"
-                                className="h-7 w-7"
-                                title="People and outreach"
-                                aria-label={`People at ${application.company}`}
+                                className="col-start-3 row-start-1 h-8 w-8 text-muted-foreground sm:col-start-auto sm:row-start-auto"
+                                aria-label={`Actions for ${application.job_title} at ${application.company}`}
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-52">
+                              <DropdownMenuItem className="gap-2" onClick={() => openEditDialog(application)}>
+                                <Pencil className="h-4 w-4 text-muted-foreground" /> Edit details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="gap-2"
                                 onClick={() =>
                                   setPeopleApplication({ id: application.id, company: application.company, job_title: application.job_title })
                                 }
                               >
-                                <Users className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-7 w-7"
-                                title="Edit application"
-                                aria-label="Edit application"
-                                onClick={() => openEditDialog(application)}
+                                <Users className="h-4 w-4 text-muted-foreground" /> People and outreach
+                              </DropdownMenuItem>
+                              {application.job_url ? (
+                                <DropdownMenuItem asChild className="gap-2">
+                                  <a href={application.job_url} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink className="h-4 w-4 text-muted-foreground" /> Open posting
+                                  </a>
+                                </DropdownMenuItem>
+                              ) : null}
+                              <DropdownMenuItem className="gap-2" onClick={() => openAtsDialog(application)}>
+                                <FileSearch className="h-4 w-4 text-muted-foreground" /> Check resume match
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="gap-2 text-danger focus:text-danger"
+                                onClick={() => {
+                                  if (!window.confirm(`Delete ${application.job_title} at ${application.company}?`)) return;
+                                  deleteMutation.mutate(application.id);
+                                }}
                               >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-7 w-7"
-                                title="Run ATS scan"
-                                aria-label="Run ATS scan"
-                                onClick={() => openAtsDialog(application)}
-                              >
-                                <FileSearch className="h-3.5 w-3.5" />
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                className="h-7 w-7 text-destructive hover:text-destructive"
-                                title="Delete application"
-                                aria-label="Delete application"
-                                onClick={() => deleteMutation.mutate(application.id)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
+                                <Trash2 className="h-4 w-4" /> Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </li>
                       );
-                      })}
-                    </TableBody>
-                  </Table>
+                    })}
+                  </ul>
                 </div>
 
                 <div className="flex flex-col gap-3 border-t border-border/50 pt-3 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
@@ -1744,6 +1693,8 @@ export default function Applications() {
             )}
           </CardContent>
         </Card>
+        )}
+        </>
         )}
 
         {!loading && user ? (
