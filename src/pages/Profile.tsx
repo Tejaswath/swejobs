@@ -360,12 +360,12 @@ export default function Profile() {
           </CardHeader>
           <CardContent className="space-y-4">
             {resumeLimitReached ? (
-              <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+              <div className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
                 Resume limit reached ({MAX_RESUMES_PER_USER}). Delete an older resume to upload a new one.
               </div>
             ) : null}
             {archiveCandidates.length > 0 ? (
-              <div className="rounded-md border border-sky-500/40 bg-sky-500/10 px-3 py-2 text-xs text-sky-200">
+              <div className="rounded-md border border-info/30 bg-info-soft px-3 py-2 text-xs text-info">
                 {archiveCandidates.length} resume{archiveCandidates.length === 1 ? "" : "s"} unused for {RESUME_ARCHIVE_UNUSED_DAYS}+ days flagged as archive candidates.
               </div>
             ) : null}
@@ -413,7 +413,7 @@ export default function Profile() {
                             <Badge variant="outline">Label only</Badge>
                           )}
                           {isArchiveCandidate ? (
-                            <Badge variant="outline" className="border-amber-500/50 text-amber-300">
+                            <Badge variant="outline" className="border-warning/30 text-warning">
                               Archive candidate
                             </Badge>
                           ) : null}

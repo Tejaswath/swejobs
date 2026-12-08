@@ -152,8 +152,8 @@ export function SavedJobsPanel() {
             </Link>
           </div>
         ) : discoveryItems.length === 0 && pipelineItems.length > 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/5 py-16 text-center">
-            <CheckCircle2 className="mb-4 h-10 w-10 text-emerald-400" />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-success/20 bg-success-soft py-16 text-center">
+            <CheckCircle2 className="mb-4 h-10 w-10 text-success" />
             <h2 className="text-lg font-medium">Everything you saved is in your pipeline</h2>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               You&apos;ve already moved {pipelineItems.length} saved role{pipelineItems.length === 1 ? "" : "s"} into your tracker.

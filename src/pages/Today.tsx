@@ -140,7 +140,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
               key={job.id}
               job={job}
               meta={timing.deadlineLabel}
-              metaClass={timing.deadlineTone === "urgent" ? "text-rose-300" : timing.deadlineTone === "soon" ? "text-orange-300" : undefined}
+              metaClass={timing.deadlineTone === "urgent" ? "text-danger" : timing.deadlineTone === "soon" ? "text-warning" : undefined}
             />
           );
         })}
@@ -157,7 +157,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
               <p className="truncate text-sm font-medium">{item.title}</p>
               <p className="truncate text-xs text-muted-foreground">{item.company}</p>
             </div>
-            <span className="shrink-0 text-xs text-amber-300">{item.dueLabel}</span>
+            <span className="shrink-0 text-xs text-warning">{item.dueLabel}</span>
           </Link>
         ))}
       </TodaySection>

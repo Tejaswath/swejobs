@@ -45,7 +45,7 @@ export function OverviewSignalStrip({
             aria-label={item.fullLabel ? `${item.label}: ${item.fullLabel}` : item.label}
             className={cn(
               "inline-flex items-center gap-1.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-              item.tone === "due" && item.pulse && "text-rose-200/90",
+              item.tone === "due" && item.pulse && "text-danger",
             )}
           >
             <span className={cn("font-mono font-medium text-foreground", item.accentClassName)}>{item.value}</span>

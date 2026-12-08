@@ -62,14 +62,14 @@ export function JobListCard({
 
   const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
   if (isApplied) {
-    statusIcons.push({ key: "applied", node: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-label="Applied" /> });
+    statusIcons.push({ key: "applied", node: <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-label="Applied" /> });
   } else if (trackedStatus === "saved") {
     statusIcons.push({ key: "saved", node: <Bookmark className="h-3.5 w-3.5 fill-primary/20 text-primary" aria-label="Saved" /> });
   }
   if (watched && statusIcons.length < 2) {
     statusIcons.push({
       key: "following",
-      node: <Star className="h-3.5 w-3.5 fill-amber-400/20 text-amber-400" aria-label="Following company" />,
+      node: <Star className="h-3.5 w-3.5 fill-warning/20 text-warning" aria-label="Following company" />,
     });
   }
 
@@ -117,7 +117,7 @@ export function JobListCard({
           </span>
           <span className="line-clamp-1">{displayEmployer}</span>
           {isNew ? (
-            <span className="ml-auto inline-flex h-4 shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-200">
+            <span className="ml-auto inline-flex h-4 shrink-0 items-center rounded-full border border-success/30 bg-success-soft px-1.5 text-[9px] font-semibold text-success">
               NEW
             </span>
           ) : ageLabel ? (
@@ -133,7 +133,7 @@ export function JobListCard({
                 variant="outline"
                 className={cn(
                   "h-4 px-1.5 text-[9px] font-normal",
-                  job.remote_flag ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200" : "text-muted-foreground",
+                  job.remote_flag ? "border-success/30 bg-success-soft text-success" : "text-muted-foreground",
                 )}
               >
                 {locationHint}

@@ -1,13 +1,31 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import {
+  Activity,
+  Bookmark,
+  ClipboardList,
+  Compass,
+  Download,
+  FileText,
+  LogOut,
+  Mail,
+  Menu,
+  Search,
+  Settings,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { Logo } from "@/components/shell/Logo";
+import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
-  CommandInput,
-  CommandList,
   CommandEmpty,
   CommandGroup,
+  CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command";
 import {
   DropdownMenu,
@@ -17,48 +35,40 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import {
-  Activity,
-  Compass,
-  ClipboardList,
-  LogOut,
-  LogIn,
-  ChevronDown,
-  Search,
-  Download,
-  Bookmark,
-  MoreHorizontal,
-  Menu,
-  Settings,
-  User,
-  Mail,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
-import { useState, useEffect } from "react";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/useAuth";
+import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
+type NavItem = { path: string; label: string; icon: typeof Activity };
+
+const SIGNED_IN_NAV: NavItem[] = [
   { path: "/", label: "Today", icon: Activity },
   { path: "/jobs", label: "Explore", icon: Compass },
   { path: "/applications", label: "Pipeline", icon: ClipboardList },
   { path: "/people", label: "People", icon: Users },
 ];
 
-const BASE_MORE_ITEMS = [
+const SIGNED_OUT_NAV: NavItem[] = [
+  { path: "/", label: "Home", icon: Activity },
+  { path: "/jobs", label: "Explore", icon: Compass },
+];
+
+const MORE_ITEMS: NavItem[] = [
+  { path: "/resumes", label: "Profile & resumes", icon: FileText },
+  { path: "/searches", label: "Saved searches", icon: Bookmark },
   { path: "/outreach", label: "Outreach", icon: Mail },
-  { path: "/resumes", label: "Resume Library", icon: User },
-  { path: "/searches", label: "Saved Searches", icon: Bookmark },
-  { path: "/export", label: "Export Data", icon: Download },
+  { path: "/export", label: "Export data", icon: Download },
   { path: "/privacy", label: "Privacy", icon: ShieldCheck },
 ];
+
+function isActivePath(pathname: string, path: string) {
+  return path === "/" ? pathname === "/" : pathname.startsWith(path);
+}
+
+function shortcutLabel() {
+  if (typeof navigator === "undefined") return "Ctrl K";
+  return /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
+}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
@@ -68,12 +78,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const userEmail = user?.email ?? "";
   const userInitial = userEmail.charAt(0).toUpperCase() || "U";
-  const moreItems = user
-    ? [...BASE_MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }]
-    : BASE_MORE_ITEMS;
-  const navItems = NAV_ITEMS.map((item) => (item.path === "/" && !user ? { ...item, label: "Home" } : item));
+  const navItems = user ? SIGNED_IN_NAV : SIGNED_OUT_NAV;
+  const moreItems = user ? [...MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }] : MORE_ITEMS;
   const commandItems = [...navItems, ...moreItems];
-  const moreActive = moreItems.some((item) => location.pathname.startsWith(item.path));
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -88,194 +95,136 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-50 border-b border-border/40 glass">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
-          <div className="flex items-center gap-3">
-            {/* Mobile hamburger */}
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 lg:px-6">
+          <div className="flex items-center gap-2">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
                   aria-label="Open navigation menu"
-                  className="h-9 w-9 rounded-xl text-muted-foreground md:hidden"
+                  className="-ml-2 h-9 w-9 text-muted-foreground md:hidden"
                 >
-                  <Menu className="h-4 w-4" />
+                  <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-64">
-                <SheetHeader>
-                  <SheetTitle className="flex items-center gap-2 text-sm">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                      <Activity className="h-4.5 w-4.5 text-primary" />
-                    </div>
-                    SweJobs
+              <SheetContent side="left" className="w-72 p-5">
+                <SheetHeader className="text-left">
+                  <SheetTitle>
+                    <Logo />
                   </SheetTitle>
-                  <SheetDescription className="sr-only">
-                    Navigate between SweJobs pages. Closing the menu returns focus to the menu button.
-                  </SheetDescription>
+                  <SheetDescription className="sr-only">Navigate between SweJobs pages.</SheetDescription>
                 </SheetHeader>
-                <nav className="mt-6 flex flex-col gap-1">
-                  {navItems.map((item) => {
-                    const isActive = item.path === "/"
-                      ? location.pathname === "/"
-                      : location.pathname.startsWith(item.path);
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
-                          isActive ? "bg-secondary text-foreground font-medium" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                        }`}
-                      >
-                        <item.icon className="h-4 w-4" />
-                        {item.label}
-                      </Link>
-                    );
-                  })}
-                  <div className="my-2 h-px bg-border/40" />
-                  <p className="px-3 pb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">More</p>
-                  {moreItems.map((item) => {
-                    const isActive = location.pathname.startsWith(item.path);
-                    return (
-                      <Link
-                        key={item.path}
-                        to={item.path}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
-                          isActive ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
-                        }`}
-                      >
-                        <item.icon className="h-4 w-4" />
-                        {item.label}
-                      </Link>
-                    );
-                  })}
+                <nav className="mt-6 flex flex-col gap-0.5">
+                  {navItems.map((item) => (
+                    <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path)} onNavigate={() => setMobileOpen(false)} />
+                  ))}
+                  <p className="mb-1 mt-5 px-3 text-2xs font-medium uppercase tracking-wider text-muted-foreground">More</p>
+                  {moreItems.map((item) => (
+                    <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path)} onNavigate={() => setMobileOpen(false)} />
+                  ))}
                 </nav>
               </SheetContent>
             </Sheet>
 
-            <Link to="/" className="flex items-center gap-3 text-sm font-semibold tracking-tight text-foreground">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-                <Activity className="h-4.5 w-4.5 text-primary" />
-              </div>
-              <span className="hidden sm:inline text-base">SweJobs</span>
+            <Link to="/" aria-label="SweJobs home" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Logo />
             </Link>
           </div>
 
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
             {navItems.map((item) => {
-              const isActive = item.path === "/"
-                ? location.pathname === "/"
-                : location.pathname.startsWith(item.path);
+              const active = isActivePath(location.pathname, item.path);
               return (
-                <Button
+                <Link
                   key={item.path}
-                  asChild
-                  variant={isActive ? "secondary" : "ghost"}
-                  size="sm"
-                  className={`h-10 gap-1.5 rounded-xl px-4 text-sm ${
-                    isActive
-                      ? "relative border border-border/60 bg-secondary/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] after:absolute after:bottom-1 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary"
-                      : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
-                  }`}
+                  to={item.path}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-sm transition-colors",
+                    active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+                  )}
                 >
-                  <Link to={item.path}>
-                    <item.icon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </Link>
-                </Button>
+                  {item.label}
+                </Link>
               );
             })}
-
-            {/* More dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant={moreActive ? "secondary" : "ghost"}
-                  size="sm"
-                  className={`h-10 gap-1.5 rounded-xl px-4 text-sm ${
-                    moreActive
-                      ? "relative border border-border/60 bg-secondary/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] after:absolute after:bottom-1 after:left-1/2 after:h-0.5 after:w-4 after:-translate-x-1/2 after:rounded-full after:bg-primary"
-                      : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
-                  }`}
-                >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
-                  More
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                {moreItems.map((item) => (
-                  <DropdownMenuItem key={item.path} onClick={() => navigate(item.path)} className="gap-2 text-xs">
-                    <item.icon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
           </nav>
 
-          <div className="flex items-center gap-2">
-            {/* ⌘K — hidden on mobile */}
-            <Button
-              variant="ghost"
-              size="sm"
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
               aria-label="Open command palette"
               onClick={() => setCmdOpen(true)}
-              className="hidden h-10 gap-2 rounded-xl border border-border/60 bg-background/45 px-3 text-sm text-muted-foreground hover:bg-background/70 hover:text-foreground md:flex"
+              className="hidden h-9 w-52 items-center gap-2 rounded-lg border border-input bg-card px-3 text-sm text-muted-foreground shadow-sm transition-colors hover:border-ring/40 hover:text-foreground lg:flex"
             >
-              <Search className="h-3.5 w-3.5" />
-              <kbd className="pointer-events-none rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+              <Search className="h-4 w-4" />
+              <span className="flex-1 text-left">Jump to…</span>
+              <kbd className="pointer-events-none rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                {shortcutLabel()}
+              </kbd>
+            </button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Search"
+              onClick={() => setCmdOpen(true)}
+              className="h-9 w-9 text-muted-foreground lg:hidden"
+            >
+              <Search className="h-[18px] w-[18px]" />
             </Button>
+            <ThemeToggle />
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <button
+                    type="button"
                     aria-label={`Open account menu for ${userEmail}`}
-                    className="h-10 gap-2 rounded-xl border border-border/60 bg-background/45 px-3 text-sm text-muted-foreground hover:bg-background/70 hover:text-foreground"
+                    className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-primary ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary">
-                      {userInitial}
-                    </span>
-                    <span className="hidden max-w-[160px] truncate lg:inline">{userEmail}</span>
-                    <ChevronDown className="h-3 w-3" />
-                  </Button>
+                    {userInitial}
+                  </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">Signed in as</DropdownMenuLabel>
-                  <DropdownMenuLabel className="truncate text-xs font-normal">{userEmail}</DropdownMenuLabel>
+                <DropdownMenuContent align="end" className="w-60">
+                  <DropdownMenuLabel className="font-normal">
+                    <p className="text-xs text-muted-foreground">Signed in as</p>
+                    <p className="truncate text-sm">{userEmail}</p>
+                  </DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="gap-2 text-xs"
-                    onClick={() => {
-                      void signOut();
-                    }}
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
+                  {moreItems.map((item) => (
+                    <DropdownMenuItem key={item.path} onClick={() => navigate(item.path)} className="gap-2">
+                      <item.icon className="h-4 w-4 text-muted-foreground" />
+                      {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="gap-2" onClick={() => void signOut()}>
+                    <LogOut className="h-4 w-4 text-muted-foreground" />
                     Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5 rounded-xl border border-border/60 bg-background/45 px-3 text-sm text-muted-foreground hover:bg-background/70 hover:text-foreground">
-                <Link to="/auth">
-                  <LogIn className="h-3 w-3" /> Sign in
-                </Link>
-              </Button>
+              <div className="ml-1 flex items-center gap-1.5">
+                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                  <Link to="/auth">Sign in</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link to="/auth?mode=signup">Get started</Link>
+                </Button>
+              </div>
             )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 lg:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:py-8 lg:px-6">{children}</main>
 
-      <footer className="border-t border-border/40 bg-background/80">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-8">
-          <p className="text-xs text-muted-foreground">SweJobs</p>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+      <footer className="border-t border-border/70">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-muted-foreground lg:px-6">
+          <p>SweJobs · Tech roles in Sweden, without the noise.</p>
+          <div className="flex flex-wrap items-center gap-4">
             <Link to="/jobs" className="hover:text-foreground">Explore</Link>
             <Link to="/applications" className="hover:text-foreground">Pipeline</Link>
             <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
@@ -284,13 +233,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </footer>
 
       <CommandDialog open={cmdOpen} onOpenChange={setCmdOpen}>
-        <CommandInput placeholder="Go to..." />
+        <CommandInput placeholder="Go to…" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
           <CommandGroup heading="Navigate">
             {commandItems.map((item) => (
-              <CommandItem key={item.path} onSelect={() => { navigate(item.path); setCmdOpen(false); }}>
-                <item.icon className="mr-2 h-3.5 w-3.5" />
+              <CommandItem
+                key={item.path}
+                onSelect={() => {
+                  navigate(item.path);
+                  setCmdOpen(false);
+                }}
+              >
+                <item.icon className="mr-2 h-4 w-4" />
                 {item.label}
               </CommandItem>
             ))}
@@ -298,5 +253,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </CommandList>
       </CommandDialog>
     </div>
+  );
+}
+
+function MobileNavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
+  return (
+    <Link
+      to={item.path}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+        active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+      )}
+    >
+      <item.icon className="h-4 w-4" />
+      {item.label}
+    </Link>
   );
 }

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,115 +6,170 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
-    --foreground: 222 20% 14%;
+    color-scheme: light;
+    --background: 220 23% 97.5%;
+    --foreground: 222 28% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 20% 14%;
+    --card-foreground: 222 28% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 20% 14%;
+    --popover-foreground: 222 28% 12%;
 
-    --primary: 222 60% 48%;
+    --primary: 221 78% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 14% 94%;
-    --secondary-foreground: 222 20% 14%;
+    --secondary: 220 16% 94%;
+    --secondary-foreground: 222 28% 16%;
 
-    --muted: 220 14% 95%;
-    --muted-foreground: 220 8% 50%;
+    --muted: 220 16% 95%;
+    --muted-foreground: 220 9% 43%;
 
-    --accent: 222 60% 48%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 220 16% 94%;
+    --accent-foreground: 222 28% 12%;
 
-    --destructive: 0 60% 50%;
+    --destructive: 0 70% 48%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 10% 90%;
-    --input: 220 10% 90%;
-    --ring: 222 60% 48%;
+    --border: 220 14% 89%;
+    --input: 220 14% 86%;
+    --ring: 221 78% 50%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    --chart-1: 222 60% 48%;
-    --chart-2: 160 50% 42%;
-    --chart-3: 38 80% 52%;
-    --chart-4: 0 60% 50%;
+    /* Status colours: DEFAULT is for text/icons, -soft for chip and banner surfaces. */
+    --success: 152 62% 32%;
+    --success-soft: 150 55% 94%;
+    --warning: 30 92% 38%;
+    --warning-soft: 42 100% 93%;
+    --danger: 0 70% 47%;
+    --danger-soft: 0 86% 96%;
+    --info: 211 85% 43%;
+    --info-soft: 211 100% 96%;
+    --sun: 45 97% 52%;
+    --brand-soft: 221 90% 96%;
+
+    --shadow: 222 40% 20%;
+
+    --chart-1: 221 78% 50%;
+    --chart-2: 152 62% 38%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 0 70% 50%;
     --chart-5: 262 70% 55%;
 
-    --glow: 222 60% 48%;
+    --glow: 221 78% 50%;
     --surface-elevated: 0 0% 100%;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 220 8% 30%;
-    --sidebar-primary: 222 60% 48%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 9% 30%;
+    --sidebar-primary: 221 78% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 95%;
-    --sidebar-accent-foreground: 222 20% 14%;
-    --sidebar-border: 220 10% 90%;
-    --sidebar-ring: 222 60% 48%;
+    --sidebar-accent: 220 16% 95%;
+    --sidebar-accent-foreground: 222 28% 12%;
+    --sidebar-border: 220 14% 89%;
+    --sidebar-ring: 221 78% 50%;
   }
 
   .dark {
-    --background: 224 20% 5%;
-    --foreground: 210 20% 90%;
+    color-scheme: dark;
+    --background: 224 16% 8%;
+    --foreground: 220 20% 93%;
 
-    --card: 224 18% 8%;
-    --card-foreground: 210 20% 90%;
+    --card: 224 14% 11%;
+    --card-foreground: 220 20% 93%;
 
-    --popover: 224 18% 8%;
-    --popover-foreground: 210 20% 90%;
+    --popover: 224 14% 12%;
+    --popover-foreground: 220 20% 93%;
 
-    --primary: 222 70% 60%;
-    --primary-foreground: 224 20% 5%;
+    --primary: 217 90% 64%;
+    --primary-foreground: 224 30% 9%;
 
-    --secondary: 224 16% 12%;
-    --secondary-foreground: 210 20% 85%;
+    --secondary: 224 12% 16%;
+    --secondary-foreground: 220 20% 90%;
 
-    --muted: 224 16% 10%;
-    --muted-foreground: 215 14% 66%;
+    --muted: 224 12% 15%;
+    --muted-foreground: 220 10% 64%;
 
-    --accent: 222 70% 60%;
-    --accent-foreground: 224 20% 5%;
+    --accent: 224 12% 17%;
+    --accent-foreground: 220 20% 93%;
 
-    --destructive: 0 50% 40%;
-    --destructive-foreground: 210 20% 90%;
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 224 14% 24%;
-    --input: 224 14% 14%;
-    --ring: 222 70% 60%;
+    --border: 224 10% 19%;
+    --input: 224 10% 22%;
+    --ring: 217 90% 64%;
 
-    --chart-1: 222 70% 60%;
-    --chart-2: 160 50% 42%;
-    --chart-3: 38 80% 52%;
-    --chart-4: 0 60% 50%;
-    --chart-5: 262 70% 55%;
+    --success: 152 55% 58%;
+    --success-soft: 154 35% 14%;
+    --warning: 38 92% 62%;
+    --warning-soft: 36 45% 14%;
+    --danger: 0 85% 70%;
+    --danger-soft: 0 40% 16%;
+    --info: 211 92% 70%;
+    --info-soft: 214 45% 16%;
+    --sun: 45 97% 58%;
+    --brand-soft: 219 45% 17%;
 
-    --glow: 222 70% 60%;
-    --surface-elevated: 224 16% 10%;
+    --shadow: 0 0% 0%;
 
-    --sidebar-background: 224 20% 5%;
-    --sidebar-foreground: 210 20% 85%;
-    --sidebar-primary: 222 70% 60%;
-    --sidebar-primary-foreground: 224 20% 5%;
-    --sidebar-accent: 224 16% 10%;
-    --sidebar-accent-foreground: 210 20% 85%;
-    --sidebar-border: 224 14% 14%;
-    --sidebar-ring: 222 70% 60%;
+    --chart-1: 217 90% 64%;
+    --chart-2: 152 55% 52%;
+    --chart-3: 38 92% 58%;
+    --chart-4: 0 80% 64%;
+    --chart-5: 262 70% 66%;
+
+    --glow: 217 90% 64%;
+    --surface-elevated: 224 12% 14%;
+
+    --sidebar-background: 224 16% 9%;
+    --sidebar-foreground: 220 15% 82%;
+    --sidebar-primary: 217 90% 64%;
+    --sidebar-primary-foreground: 224 30% 9%;
+    --sidebar-accent: 224 12% 15%;
+    --sidebar-accent-foreground: 220 20% 93%;
+    --sidebar-border: 224 10% 19%;
+    --sidebar-ring: 217 90% 64%;
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  /* Theme switches shouldn't animate every surface. */
+  .theme-switching *, .theme-switching *::before, .theme-switching *::after {
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

@@ -54,12 +54,12 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 export const STATUS_COLORS: Record<ApplicationStatus, string> = {
-  applied: "bg-stone-600 text-stone-100",
-  oa: "bg-amber-800/80 text-amber-200",
-  interviewing: "bg-blue-800/80 text-blue-200",
-  offer: "bg-emerald-800/80 text-emerald-200",
-  rejected: "bg-red-900/80 text-red-200",
-  withdrawn: "bg-zinc-700 text-zinc-300",
+  applied: "bg-brand-soft text-primary",
+  oa: "bg-warning-soft text-warning",
+  interviewing: "bg-info-soft text-info",
+  offer: "bg-success-soft text-success",
+  rejected: "bg-danger-soft text-danger",
+  withdrawn: "bg-muted text-muted-foreground",
 };
 
 const RESPONSE_STATUSES = new Set<ApplicationStatus>(["oa", "interviewing", "offer"]);

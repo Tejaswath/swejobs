@@ -173,7 +173,7 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
         </SheetHeader>
 
         {tableMissing ? (
-          <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <p className="mt-4 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
             Message logging needs a one-time database update (migration 20261209120000_outreach_touches). You can still
             add contacts and copy drafts.
           </p>
@@ -276,7 +276,7 @@ export function PeopleSheet({ application, onOpenChange }: PeopleSheetProps) {
             <Input aria-label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} />
             <Textarea aria-label="Message" rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
             {/\{(first_name|company|role)\}/.test(`${subject} ${body}`) ? (
-              <p className="text-[11px] text-amber-300">Fill in the {"{placeholders}"} before sending.</p>
+              <p className="text-[11px] text-warning">Fill in the {"{placeholders}"} before sending.</p>
             ) : null}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" onClick={copyDraft}>
