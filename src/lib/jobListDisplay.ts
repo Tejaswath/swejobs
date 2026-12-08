@@ -119,3 +119,48 @@ export function jobTimingSummary(
     possiblyStale: !deadlineDay && postedDays !== null && postedDays > STALE_AFTER_DAYS,
   };
 }
+
+export type PostedWithin = "any" | "24h" | "3d" | "7d" | "30d";
+
+export const POSTED_WITHIN_OPTIONS: Array<{ id: PostedWithin; label: string }> = [
+  { id: "any", label: "Any time" },
+  { id: "24h", label: "Last 24 hours" },
+  { id: "3d", label: "Last 3 days" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
+const POSTED_WITHIN_HOURS: Record<Exclude<PostedWithin, "any">, number> = { "24h": 24, "3d": 72, "7d": 168, "30d": 720 };
+
+function hoursSince(publishedAt: string | null | undefined, now: Date): number | null {
+  if (!publishedAt) return null;
+  const timestamp = Date.parse(publishedAt);
+  if (!Number.isFinite(timestamp)) return null;
+  return Math.max(0, (now.getTime() - timestamp) / 3_600_000);
+}
+
+/** Compact age for list cards: "today", "2d", "2w", "2mo". */
+export function postedAgeShort(publishedAt: string | null | undefined, now: Date = new Date()): string | null {
+  const hours = hoursSince(publishedAt, now);
+  if (hours === null) return null;
+  const days = Math.floor(hours / 24);
+  if (days < 1) return "today";
+  if (days < 14) return `${days}d`;
+  if (days < 60) return `${Math.floor(days / 7)}w`;
+  return `${Math.floor(days / 30)}mo`;
+}
+
+export function isNewPosting(publishedAt: string | null | undefined, now: Date = new Date()): boolean {
+  const hours = hoursSince(publishedAt, now);
+  return hours !== null && hours < 24;
+}
+
+export function passesPostedWithin(
+  publishedAt: string | null | undefined,
+  window: PostedWithin,
+  now: Date = new Date(),
+): boolean {
+  if (window === "any") return true;
+  const hours = hoursSince(publishedAt, now);
+  return hours !== null && hours <= POSTED_WITHIN_HOURS[window];
+}

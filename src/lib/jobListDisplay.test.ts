@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { deadlineShowsInList, jobTimingSummary, listCareerLabel, listLocationHint } from "@/lib/jobListDisplay";
+import {
+  deadlineShowsInList,
+  isNewPosting,
+  jobTimingSummary,
+  listCareerLabel,
+  listLocationHint,
+  passesPostedWithin,
+  postedAgeShort,
+} from "@/lib/jobListDisplay";
 
 describe("jobListDisplay", () => {
   it("hides unspecified career labels in the default list", () => {
@@ -50,5 +58,33 @@ describe("jobTimingSummary", () => {
     expect(summary.deadlineTone).toBe("none");
     expect(summary.postedLabel).toBe("Posted 2 months ago");
     expect(summary.possiblyStale).toBe(true);
+  });
+});
+
+describe("posting freshness helpers", () => {
+  const now = new Date("2026-12-08T12:00:00Z");
+  const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
+
+  it("labels posting age compactly", () => {
+    expect(postedAgeShort(hoursAgo(3), now)).toBe("today");
+    expect(postedAgeShort(hoursAgo(48), now)).toBe("2d");
+    expect(postedAgeShort(hoursAgo(15 * 24), now)).toBe("2w");
+    expect(postedAgeShort(hoursAgo(70 * 24), now)).toBe("2mo");
+    expect(postedAgeShort(null, now)).toBeNull();
+  });
+
+  it("marks postings under 24 hours as new", () => {
+    expect(isNewPosting(hoursAgo(23), now)).toBe(true);
+    expect(isNewPosting(hoursAgo(25), now)).toBe(false);
+  });
+
+  it("filters by posted window", () => {
+    expect(passesPostedWithin(hoursAgo(48), "3d", now)).toBe(true);
+    expect(passesPostedWithin(hoursAgo(96), "3d", now)).toBe(false);
+  });
+
+  it("keeps undated postings only when no window is set", () => {
+    expect(passesPostedWithin(null, "any", now)).toBe(true);
+    expect(passesPostedWithin(null, "7d", now)).toBe(false);
   });
 });
