@@ -287,3 +287,31 @@ select {
     transform: translateY(0);
   }
 }
+
+.more-tools {
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.more-tools > summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-secondary);
+  list-style: none;
+  padding: 4px 0;
+}
+
+.more-tools > summary::before {
+  content: "▸ ";
+}
+
+.more-tools[open] > summary::before {
+  content: "▾ ";
+}
+
+.saved-banner a {
+  margin-left: 6px;
+  color: var(--accent);
+  white-space: nowrap;
+}
