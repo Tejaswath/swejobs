@@ -17,6 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResumeUploadDialog } from "@/components/resumes/ResumeUploadDialog";
 import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
+import { JobListCard } from "@/components/jobs/JobListCard";
+import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
 import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import {
   DEFAULT_VIEW_PREFS,
@@ -38,7 +40,6 @@ import {
   Star,
   Search,
   SlidersHorizontal,
-  EyeOff,
   ChevronsUpDown,
   Bookmark,
   CheckCircle2,
@@ -46,8 +47,6 @@ import {
   RotateCcw,
   FileText,
   ArrowDown,
-  CalendarClock,
-  AlertTriangle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -66,14 +65,11 @@ import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from
 import {
   POSTED_WITHIN_OPTIONS,
   deadlineUrgencyClass,
-  isNewPosting,
-  jobTimingSummary,
+  formatDeadlineDisplay,
   listCareerLabel,
-  listLocationHint,
   passesPostedWithin,
-  postedAgeShort,
 } from "@/lib/jobListDisplay";
-import type { DeadlineTone, PostedWithin } from "@/lib/jobListDisplay";
+import type { PostedWithin } from "@/lib/jobListDisplay";
 import {
   boolValue,
   earlyCareerBucket,
@@ -261,53 +257,6 @@ function formatLocalDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
-}
-
-const TIMING_TONE_CLASS: Record<DeadlineTone, string> = {
-  urgent: "border-rose-500/40 bg-rose-500/10 text-rose-100",
-  soon: "border-orange-500/40 bg-orange-500/10 text-orange-100",
-  normal: "border-border/60 bg-muted/40 text-foreground",
-  none: "border-border/40 bg-muted/20 text-muted-foreground",
-};
-
-function JobTimingStrip({ deadline, publishedAt }: { deadline?: string | null; publishedAt?: string | null }) {
-  const timing = jobTimingSummary(deadline ?? null, publishedAt ?? null);
-  return (
-    <div className="mt-3 space-y-1.5" data-testid="job-timing-strip">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-medium",
-            TIMING_TONE_CLASS[timing.deadlineTone],
-          )}
-        >
-          <CalendarClock className="h-3.5 w-3.5" />
-          {timing.deadlineLabel}
-        </span>
-        {timing.postedLabel && <span className="text-muted-foreground">{timing.postedLabel}</span>}
-      </div>
-      {timing.possiblyStale && (
-        <p className="flex items-center gap-1.5 text-[11px] text-amber-300/90">
-          <AlertTriangle className="h-3 w-3" />
-          Open for a while with no deadline. Check the posting is still live before tailoring.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function formatDeadlineDisplay(deadline: string | null | undefined): string {
-  if (!deadline) return "Deadline not listed";
-  const parsed = new Date(`${deadline}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return "Deadline not listed";
-
-  const today = startOfLocalDay(new Date());
-  const targetDay = startOfLocalDay(parsed);
-  const diffDays = Math.floor((targetDay.getTime() - today.getTime()) / 86_400_000);
-
-  if (diffDays <= 0) return "Closes today";
-  if (diffDays === 1) return "Closes tomorrow";
-  return `Closes ${targetDay.toLocaleDateString("en-SE", { month: "long", day: "numeric" })}`;
 }
 
 function formatDisplayDate(value: string | null | undefined): string {
@@ -2275,146 +2224,46 @@ export default function Jobs() {
                 <ScrollArea className="flex-1" ref={listRef}>
                   <div className="space-y-px pr-2">
                     {jobs.map((job, idx) => {
-                      const isSelected = job.id === selectedId;
-                      const trackedStatus = trackedStatusByJobId[job.id];
-                      const isApplied = appliedJobIds.has(job.id);
                       const canonical = normalizeCompanyName(job.company_canonical || job.employer_name);
-                      const watched = watchedSet.has(canonical);
                       const stage = effectiveCareerStage(job.career_stage, job.career_stage_confidence);
-                      const careerBucket = earlyCareerBucket(job);
-                      const displayEmployer = companyDisplayName(job.company_canonical, job.employer_name);
                       const suitability = suitabilityByJobId[job.id];
-                      const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
-                      const careerLabel = listCareerLabel(lens, careerBucket, stage);
-                      const locationHint = listLocationHint(job);
-                      const deadlineClass = deadlineUrgencyClass(job.application_deadline);
-                      const publishedIso = job.published_at ? String(job.published_at) : null;
-                      const ageLabel = postedAgeShort(publishedIso);
-                      const isNew = isNewPosting(publishedIso);
-                      if (isApplied) {
-                        statusIcons.push({
-                          key: "applied",
-                          node: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-label="Applied" />,
-                        });
-                      } else if (trackedStatus === "saved") {
-                        statusIcons.push({
-                          key: "saved",
-                          node: <Bookmark className="h-3.5 w-3.5 fill-primary/20 text-primary" aria-label="Saved" />,
-                        });
-                      }
-                      if (watched && statusIcons.length < 2) {
-                        statusIcons.push({
-                          key: "following",
-                          node: <Star className="h-3.5 w-3.5 fill-amber-400/20 text-amber-400" aria-label="Following company" />,
-                        });
-                      }
-
                       return (
-                        <div key={job.id} className="relative">
-                          <div
-                            data-job-item
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Open details for ${(job.lang === "sv" ? job.headline_en : null) || job.headline}`}
-                            onClick={() => {
-                              setSelectedId(job.id);
-                              setSelectedIdx(idx);
-                            }}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                setSelectedId(job.id);
-                                setSelectedIdx(idx);
-                              }
-                            }}
-                            className={cn(
-                              "cursor-pointer rounded-lg border border-transparent px-3 py-3 pr-14 transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-primary/50",
-                              isSelected && "border-primary/30 bg-primary/5 shadow-sm ring-1 ring-primary/20",
-                              !isSelected && seenJobIds.has(job.id) && "opacity-60",
-                              !isSelected && "hover:border-border/60 hover:bg-muted/30",
-                              !isSelected && job.company_tier === "A" && "border-l-2 border-l-emerald-500/40",
-                              !isSelected && job.company_tier === "B" && "border-l-2 border-l-sky-500/30",
-                            )}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <h3 className="min-w-0 flex-1 text-sm font-medium leading-snug line-clamp-1">
-                                {(job.lang === "sv" ? job.headline_en : null) || job.headline}
-                              </h3>
-                              <div className="flex shrink-0 items-center gap-1.5">
-                                {activeAtsResume?.parsed_text && suitability ? (
-                                  <FitIndicator label={suitability.label} score={suitability.score} />
-                                ) : null}
-                                {statusIcons.map((item) => (
-                                  <span key={item.key}>{item.node}</span>
-                                ))}
-                              </div>
-                            </div>
-
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span
-                              className="flex h-4 w-4 items-center justify-center rounded-full bg-primary/20 text-[9px] font-semibold text-primary"
-                              aria-hidden
-                            >
-                              {(displayEmployer || "?").charAt(0).toUpperCase()}
-                            </span>
-                            <span className="line-clamp-1">{displayEmployer}</span>
-                            {isNew ? (
-                              <span className="ml-auto inline-flex h-4 shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-200">
-                                NEW
-                              </span>
-                            ) : ageLabel ? (
-                              <span className="ml-auto shrink-0 text-[10px] tabular-nums" title="Time since posted">
-                                {ageLabel}
-                              </span>
-                            ) : null}
-                          </p>
-                          {(locationHint || careerLabel || deadlineClass) ? (
-                            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                              {locationHint ? (
-                                <Badge
-                                  variant="outline"
-                                  className={cn(
-                                    "h-4 px-1.5 text-[9px] font-normal",
-                                    job.remote_flag
-                                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                                      : "text-muted-foreground",
-                                  )}
-                                >
-                                  {locationHint}
-                                </Badge>
-                              ) : null}
-                              {careerLabel ? (
-                                <Badge variant="outline" className="h-4 px-1.5 text-[9px] font-normal capitalize text-muted-foreground">
-                                  {careerLabel}
-                                </Badge>
-                              ) : null}
-                              {deadlineClass ? (
-                                <Badge variant="outline" className={cn("h-4 px-1.5 text-[9px] font-normal", deadlineClass)}>
-                                  {formatDeadlineDisplay(job.application_deadline)}
-                                </Badge>
-                              ) : null}
-                            </div>
-                          ) : null}
-                          </div>
-                          <button
-                            type="button"
-                            className="absolute right-2 top-2.5 inline-flex h-6 items-center rounded border border-border/50 bg-background/80 px-1.5 text-[9px] text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                            aria-label={`Hide ${(job.lang === "sv" ? job.headline_en : null) || job.headline}`}
-                            onClick={() => {
-                              hideJobId(job.id);
-                              void pushFeedbackEvent({
-                                signalType: "hide",
-                                jobId: job.id,
-                                employerName: job.company_canonical || job.employer_name,
-                                roleFamily: job.role_family,
-                                sourceUrl: job.source_url,
-                              });
-                            }}
-                          >
-                            <EyeOff className="mr-0.5 h-2.5 w-2.5" />
-                            Hide
-                          </button>
-                        </div>
+                        <JobListCard
+                          key={job.id}
+                          job={{
+                            id: job.id,
+                            headline: job.headline,
+                            headline_en: job.headline_en,
+                            lang: job.lang,
+                            municipality: job.municipality,
+                            remote_flag: job.remote_flag,
+                            company_tier: job.company_tier,
+                            application_deadline: job.application_deadline,
+                            published_at: job.published_at ? String(job.published_at) : null,
+                          }}
+                          displayEmployer={companyDisplayName(job.company_canonical, job.employer_name)}
+                          careerLabel={listCareerLabel(lens, earlyCareerBucket(job), stage)}
+                          isSelected={job.id === selectedId}
+                          isSeen={seenJobIds.has(job.id)}
+                          isApplied={appliedJobIds.has(job.id)}
+                          trackedStatus={trackedStatusByJobId[job.id]}
+                          watched={watchedSet.has(canonical)}
+                          fit={activeAtsResume?.parsed_text && suitability ? suitability : null}
+                          onOpen={() => {
+                            setSelectedId(job.id);
+                            setSelectedIdx(idx);
+                          }}
+                          onHide={() => {
+                            hideJobId(job.id);
+                            void pushFeedbackEvent({
+                              signalType: "hide",
+                              jobId: job.id,
+                              employerName: job.company_canonical || job.employer_name,
+                              roleFamily: job.role_family,
+                              sourceUrl: job.source_url,
+                            });
+                          }}
+                        />
                       );
                     })}
                   </div>

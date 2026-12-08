@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   deadlineShowsInList,
+  formatDeadlineDisplay,
   isNewPosting,
   jobTimingSummary,
   listCareerLabel,
@@ -86,5 +87,16 @@ describe("posting freshness helpers", () => {
   it("keeps undated postings only when no window is set", () => {
     expect(passesPostedWithin(null, "any", now)).toBe(true);
     expect(passesPostedWithin(null, "7d", now)).toBe(false);
+  });
+});
+
+describe("formatDeadlineDisplay", () => {
+  it("describes missing and imminent deadlines", () => {
+    expect(formatDeadlineDisplay(null)).toBe("Deadline not listed");
+    const today = new Date();
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    expect(formatDeadlineDisplay(iso(today))).toBe("Closes today");
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    expect(formatDeadlineDisplay(iso(tomorrow))).toBe("Closes tomorrow");
   });
 });
