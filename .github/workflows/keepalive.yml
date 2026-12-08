@@ -25,6 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow enable ingest.yml --repo "$GITHUB_REPOSITORY" || true
+          gh workflow enable yc-sync.yml --repo "$GITHUB_REPOSITORY" || true
           gh workflow enable keepalive.yml --repo "$GITHUB_REPOSITORY" || true
 
       - name: Commit heartbeat
