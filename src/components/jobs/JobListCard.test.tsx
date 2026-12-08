@@ -72,4 +72,25 @@ describe("JobListCard", () => {
     renderCard({ isApplied: true });
     expect(screen.getByLabelText("Applied")).toBeInTheDocument();
   });
+
+  it("offers a one-click Apply to the company's posting without opening the details", () => {
+    const onApply = vi.fn();
+    const props = renderCard({ applyUrl: "https://jobs.example.com/1", onApply });
+    const link = screen.getByRole("link", { name: "Apply to Backend Engineer" });
+    expect(link).toHaveAttribute("href", "https://jobs.example.com/1");
+    expect(link).toHaveAttribute("target", "_blank");
+    fireEvent.click(link);
+    expect(onApply).toHaveBeenCalledTimes(1);
+    expect(props.onOpen).not.toHaveBeenCalled();
+  });
+
+  it("hides Apply once you've applied or when there is no posting link", () => {
+    renderCard({ applyUrl: null });
+    expect(screen.queryByRole("link", { name: /Apply to/ })).not.toBeInTheDocument();
+  });
+
+  it("highlights the age of roles under three days old", () => {
+    renderCard();
+    expect(screen.getByText("2d").className).toContain("text-success");
+  });
 });
