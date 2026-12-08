@@ -22,7 +22,7 @@ This writes compiled scripts to:
 ## Load unpacked
 1. Open `chrome://extensions`.
 2. Enable Developer mode.
-3. Click **Load unpacked** and select `/Users/tejaswath/projects/swejobs/extension`.
+3. Click **Load unpacked** and select the `extension/` folder inside your clone of this repo.
 
 ## Configure once
 Inside extension popup:
