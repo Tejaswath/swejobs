@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Linkedin, Loader2, MoreHorizontal, Pencil, Plus, Users, X } from "lucide-react";
+import { ArrowUpRight, Check, Eye, Linkedin, Loader2, MoreHorizontal, Pencil, Plus, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import type { OutreachRow, OutreachStatus } from "@/hooks/useStartups";
+import { visibleOpens } from "@/lib/opens";
 import { shortBatch, type Startup } from "@/lib/startups";
 import { cn } from "@/lib/utils";
 
@@ -131,6 +132,7 @@ export function OutreachCard({
   const [founder, setFounder] = useState(row.founder_name);
   const [email, setEmail] = useState(row.email);
   const who = row.founder_name || "founder";
+  const opens = visibleOpens(row.open_events, row.sent_at);
 
   const statusNote =
     row.status === "replied"
@@ -146,6 +148,12 @@ export function OutreachCard({
       <div className="flex items-center gap-3">
         <CompanyAvatar name={row.company_name || "?"} size="sm" />
         <h3 className="min-w-0 flex-1 truncate font-medium">{row.company_name}</h3>
+        {opens > 0 ? (
+          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs text-primary" aria-label={`Opened about ${opens} times`} title="Approximate opens (images can be blocked or cached)">
+            <Eye className="h-3.5 w-3.5" aria-hidden />
+            {opens}
+          </span>
+        ) : null}
         {statusNote ? (
           <span className={cn("shrink-0 text-xs", row.status === "replied" ? "text-success" : "text-muted-foreground")}>{statusNote}</span>
         ) : null}
