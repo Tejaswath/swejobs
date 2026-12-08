@@ -60,7 +60,12 @@ describe("JobListCard", () => {
 
   it("dims roles you've already seen", () => {
     renderCard({ isSeen: true });
-    expect(screen.getByRole("button", { name: "Open details for Backend Engineer" }).className).toContain("opacity-60");
+    expect(screen.getByRole("heading", { name: "Backend Engineer" }).className).toContain("text-muted-foreground");
+  });
+
+  it("does not dim a seen role while it is selected", () => {
+    renderCard({ isSeen: true, isSelected: true });
+    expect(screen.getByRole("heading", { name: "Backend Engineer" }).className).not.toContain("text-muted-foreground");
   });
 
   it("marks applied roles", () => {
