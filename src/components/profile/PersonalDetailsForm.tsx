@@ -34,6 +34,7 @@ function toFormState(profile: UserProfileRow | null | undefined): UserProfileInp
     location: profile?.location ?? "",
     linkedin_url: profile?.linkedin_url ?? "",
     portfolio_url: profile?.portfolio_url ?? "",
+    github_url: profile?.github_url ?? "",
     about_me: profile?.about_me ?? "",
   };
 }
@@ -158,7 +159,7 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <div className="grid gap-2">
             <Label htmlFor="profile-linkedin">LinkedIn URL</Label>
             <Input
@@ -173,6 +174,14 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
               id="profile-portfolio"
               value={form.portfolio_url ?? ""}
               onChange={(event) => setForm((current) => ({ ...current, portfolio_url: event.target.value }))}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="profile-github">GitHub URL</Label>
+            <Input
+              id="profile-github"
+              value={form.github_url ?? ""}
+              onChange={(event) => setForm((current) => ({ ...current, github_url: event.target.value }))}
             />
           </div>
         </div>

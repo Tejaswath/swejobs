@@ -1,0 +1,46 @@
+/**
+ * Client for the owner's own Google Apps Script (extension/apps-script/Code.gs), deployed as a web app.
+ * It creates drafts in the owner's Gmail and reports whether they were sent or answered. It never sends.
+ * text/plain keeps the request "simple", so the browser sends no CORS preflight.
+ */
+
+export type DraftRequest = { key: string; to: string; subject: string; html: string; text: string };
+export type DraftResult = { key: string; draftId?: string; messageId?: string; threadId?: string; error?: string };
+export type StatusRequest = { key: string; draftId: string | null; threadId: string | null };
+export type StatusResult = { key: string; draftExists: boolean; sentAt: string | null; repliedAt: string | null };
+
+export function createAppsScriptClient(url: string, secret: string, fetchImpl: typeof fetch = fetch) {
+  async function call<T>(action: string, payload: Record<string, unknown> = {}): Promise<T> {
+    const response = await fetchImpl(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, secret, ...payload }),
+    });
+    if (!response.ok) throw new Error(`Gmail script returned ${response.status}`);
+    const body = (await response.json()) as { ok?: boolean; error?: string } & T;
+    if (!body.ok) throw new Error(body.error || "Gmail script refused the request");
+    return body;
+  }
+
+  return {
+    ping: async () => {
+      const body = await call<{ email: string }>("ping");
+      return { ok: true, email: body.email };
+    },
+    createDrafts: async (drafts: DraftRequest[]) => (await call<{ results: DraftResult[] }>("createDrafts", { drafts })).results,
+    status: async (items: StatusRequest[]) => (await call<{ results: StatusResult[] }>("status", { items })).results,
+  };
+}
+
+export type AppsScriptClient = ReturnType<typeof createAppsScriptClient>;
+
+/** Opens the draft in Gmail's compose window, where Mailsuite and Snov.io add their trackers on Send. */
+export function gmailDraftUrl(messageId: string): string {
+  return `https://mail.google.com/mail/u/0/#drafts?compose=${encodeURIComponent(messageId)}`;
+}
+
+/** Fallback without the script: a prefilled Gmail compose window (trackers still work when sent from there). */
+export function gmailComposeUrl(to: string, subject: string, body: string): string {
+  const params = new URLSearchParams({ view: "cm", fs: "1", to, su: subject, body });
+  return `https://mail.google.com/mail/u/0/?${params.toString()}`;
+}
