@@ -120,6 +120,7 @@ vi.mock("@/hooks/useOutreachGmail", () => ({
   }),
 }));
 vi.mock("@/lib/profile", () => ({ getUserProfile: async () => null }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 import Outreach from "@/pages/Outreach";
 
