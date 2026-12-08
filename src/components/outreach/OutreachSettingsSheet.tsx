@@ -147,6 +147,9 @@ export function OutreachSettingsSheet({
               </li>
               <li>Deploy → Web app → Execute as me, access Anyone</li>
               <li>
+                Run <code className="text-xs">authorizeGmail</code> once → allow (tick Select all)
+              </li>
+              <li>
                 <Input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://script.google.com/macros/s/…/exec" aria-label="Apps Script URL" />
               </li>
             </ol>

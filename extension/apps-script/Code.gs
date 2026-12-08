@@ -10,7 +10,8 @@
  *   2. Project Settings → Script Properties → add SWEJOBS_SECRET = the secret shown in SweJobs.
  *   3. Deploy → New deployment → Web app. Execute as: Me. Who has access: Anyone.
  *      ("Anyone" only makes the URL reachable; every request without the secret is refused.)
- *   4. Authorise Gmail access, copy the /exec URL, paste it into SweJobs → Outreach → Connect Gmail.
+ *   4. Pick "authorizeGmail" in the toolbar's function menu → Run → allow access (tick "Select all").
+ *   5. Copy the /exec URL and paste it into SweJobs → Outreach → Connect Gmail.
  */
 
 var MAX_DRAFTS = 25;
@@ -37,6 +38,11 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: String(err && err.message ? err.message : err) });
   }
+}
+
+/** Run this once from the editor: Google then asks for Gmail access. It only counts your drafts. */
+function authorizeGmail() {
+  Logger.log("Gmail access OK (" + GmailApp.getDrafts().length + " drafts)");
 }
 
 function doGet() {

@@ -15,4 +15,8 @@ describe("Apps Script (Code.gs)", () => {
     expect(executable).toContain("SWEJOBS_SECRET");
     expect(executable).toMatch(/MAX_DRAFTS\s*=\s*25/);
   });
+
+  it("has a runnable authorizeGmail function that asks for Gmail access", () => {
+    expect(executable).toMatch(/function authorizeGmail\(\)\s*\{[^}]*GmailApp\.getDrafts\(/);
+  });
 });
