@@ -99,6 +99,8 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     const recruiters = new Map((recruitersQuery.data ?? []).map((recruiter) => [recruiter.id, recruiter]));
     const touches = (touchesQuery.data?.touches ?? []).map((touch) => ({
       id: touch.id,
+      recruiter_id: touch.recruiter_id,
+      sent_at: touch.sent_at,
       follow_up_on: touch.follow_up_on,
       replied_at: touch.replied_at,
       recruiter_name: recruiters.get(touch.recruiter_id)?.name ?? "Contact",
