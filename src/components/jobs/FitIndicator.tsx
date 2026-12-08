@@ -4,9 +4,9 @@ type FitLabel = "Strong" | "Possible" | "Stretch";
 
 const SEGMENTS: Record<FitLabel, number> = { Strong: 3, Possible: 2, Stretch: 1 };
 const TONE: Record<FitLabel, { fill: string; empty: string; text: string }> = {
-  Strong: { fill: "bg-emerald-400", empty: "bg-emerald-400/20", text: "text-emerald-300" },
-  Possible: { fill: "bg-amber-400", empty: "bg-amber-400/20", text: "text-amber-300" },
-  Stretch: { fill: "bg-zinc-500", empty: "bg-zinc-500/25", text: "text-zinc-400" },
+  Strong: { fill: "bg-success", empty: "bg-success-soft", text: "text-success" },
+  Possible: { fill: "bg-warning", empty: "bg-warning-soft", text: "text-warning" },
+  Stretch: { fill: "bg-muted-foreground", empty: "bg-muted-foreground/25", text: "text-muted-foreground" },
 };
 
 export function FitIndicator({

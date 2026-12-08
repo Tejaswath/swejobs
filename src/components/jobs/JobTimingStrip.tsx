@@ -4,8 +4,8 @@ import { jobTimingSummary, type DeadlineTone } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
 
 const TIMING_TONE_CLASS: Record<DeadlineTone, string> = {
-  urgent: "border-rose-500/40 bg-rose-500/10 text-rose-100",
-  soon: "border-orange-500/40 bg-orange-500/10 text-orange-100",
+  urgent: "border-danger/30 bg-danger-soft text-danger",
+  soon: "border-warning/30 bg-warning-soft text-warning",
   normal: "border-border/60 bg-muted/40 text-foreground",
   none: "border-border/40 bg-muted/20 text-muted-foreground",
 };
@@ -27,7 +27,7 @@ export function JobTimingStrip({ deadline, publishedAt }: { deadline?: string | 
         {timing.postedLabel && <span className="text-muted-foreground">{timing.postedLabel}</span>}
       </div>
       {timing.possiblyStale && (
-        <p className="flex items-center gap-1.5 text-[11px] text-amber-300/90">
+        <p className="flex items-center gap-1.5 text-[11px] text-warning">
           <AlertTriangle className="h-3 w-3" />
           Open for a while with no deadline. Check the posting is still live before tailoring.
         </p>
