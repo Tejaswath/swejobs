@@ -1,0 +1,77 @@
+name: Ingest jobs
+
+# The SweJobs worker: one bounded pass every 3 hours (replaces the always-on Azure App Service).
+# Free on a public repo. Needs repo secrets SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+# (JOBTECH_API_KEY and HEALTHCHECK_URL are optional).
+
+on:
+  schedule:
+    - cron: "17 */3 * * *" # minute 17 avoids the top-of-hour queue; times are UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      JOBTECH_API_KEY: ${{ secrets.JOBTECH_API_KEY }}
+      WORKER_MODE: ats_only
+      ENABLE_COMPANY_FEEDS: "true"
+      ATS_SYNC_HTTP_BUDGET: "100"
+      ATS_SYNC_ROW_BUDGET: "2000"
+      JOBTECH_TOPUP_ENABLED: "true"
+      JOBTECH_TOPUP_LIMIT: "100"
+      JOBTECH_TOPUP_INTERVAL_CYCLES: "1"
+      JOBTECH_TOPUP_SINCE_DAYS: "21"
+      JOBTECH_TOPUP_MAX_AGE_DAYS: "21"
+      MAX_ACTIVE_JOBS: "2000"
+      MAX_DB_SIZE_MB: "350"
+      STORE_RAW_JSON: "false"
+      ENABLE_TRANSLATION: "false"
+      OUTREACH_SMTP_ENABLED: "false"
+      LOG_LEVEL: INFO
+      TZ: Europe/Stockholm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install worker dependencies
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Check secrets are configured
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY under Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+
+      - name: Run one ingestion cycle
+        run: python -m pipeline.main run-cycle
+
+      - name: Ping healthcheck
+        if: success()
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          if [ -n "$HEALTHCHECK_URL" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECK_URL" > /dev/null; fi
+
+      - name: Report failure to healthcheck
+        if: failure()
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          if [ -n "$HEALTHCHECK_URL" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECK_URL/fail" > /dev/null || true; fi
