@@ -19,6 +19,16 @@ import { ResumeUploadDialog } from "@/components/resumes/ResumeUploadDialog";
 import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import {
+  DEFAULT_VIEW_PREFS,
+  activeFilterChips,
+  addSeen,
+  loadSeen,
+  loadViewPrefs,
+  saveViewPrefs,
+  type ExploreViewPrefs,
+  type FilterChip,
+} from "@/lib/exploreViewState";
+import {
   MapPin,
   ChevronLeft,
   ChevronRight,
@@ -356,6 +366,14 @@ export default function Jobs() {
   }, []);
 
   const lensParam = searchParams.get("lens");
+  const [savedPrefs] = useState<Partial<ExploreViewPrefs>>(() =>
+    typeof window === "undefined"
+      ? {}
+      : loadViewPrefs(window.localStorage, {
+          sorts: JOB_SORT_OPTIONS.map((option) => option.id),
+          lenses: ["high_signal", "broad", "graduate_trainee"],
+        }),
+  );
   const [lens, setLens] = useState<Lens>(() => normalizeLensParam(lensParam));
   const [search, setSearch] = useState(() => searchParams.get("q") ?? searchParams.get("search") ?? "");
   const [lang, setLang] = useState(() =>
@@ -364,18 +382,25 @@ export default function Jobs() {
   const [remoteOnly, setRemoteOnly] = useState(
     () => searchParams.get("remote") === "true" || searchParams.get("remote") === "1",
   );
-  const [hideSwedishRequired, setHideSwedishRequired] = useState(true);
-  const [hideCitizenshipRestricted, setHideCitizenshipRestricted] = useState(true);
-  const [hideThreePlusYears, setHideThreePlusYears] = useState(true);
-  const [hideConsultancies, setHideConsultancies] = useState(true);
+  const [hideSwedishRequired, setHideSwedishRequired] = useState(savedPrefs.hideSwedishRequired ?? true);
+  const [hideCitizenshipRestricted, setHideCitizenshipRestricted] = useState(savedPrefs.hideCitizenshipRestricted ?? true);
+  const [hideThreePlusYears, setHideThreePlusYears] = useState(savedPrefs.hideThreePlusYears ?? true);
+  const [hideConsultancies, setHideConsultancies] = useState(savedPrefs.hideConsultancies ?? true);
   const [confirmedGraduateOnly, setConfirmedGraduateOnly] = useState(
     () => searchParams.get("confirmed") === "true" || searchParams.get("confirmed") === "1",
   );
   const [includeJobtechInHighSignal, setIncludeJobtechInHighSignal] = useState(
     () => searchParams.get("jobtech") === "1",
   );
-  const [sortBy, setSortBy] = useState<JobSort>("relevance");
-  const [postedWithin, setPostedWithin] = useState<PostedWithin>("any");
+  const [sortBy, setSortBy] = useState<JobSort>((savedPrefs.sortBy as JobSort | undefined) ?? "relevance");
+  const [postedWithin, setPostedWithin] = useState<PostedWithin>(savedPrefs.postedWithin ?? "any");
+  const [hideSeen, setHideSeen] = useState(savedPrefs.hideSeen ?? false);
+  const [seenJobIds, setSeenJobIds] = useState<Set<number>>(() =>
+    typeof window === "undefined" ? new Set() : loadSeen(window.localStorage),
+  );
+  // Jobs seen before this visit (or before "Hide seen" was switched on). Jobs opened now stay listed, dimmed,
+  // so the list doesn't shift under keyboard navigation.
+  const [seenSnapshot, setSeenSnapshot] = useState<Set<number>>(seenJobIds);
   const [selectedAtsResumeId, setSelectedAtsResumeId] = useState<string>("auto");
   const [resumeUploadOpen, setResumeUploadOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -466,6 +491,117 @@ export default function Jobs() {
       return next.toString() === current.toString() ? current : next;
     }, { replace: true });
   }, [confirmedGraduateOnly, lang, remoteOnly, search, setSearchParams]);
+
+  const restoredUrlPrefsRef = useRef(false);
+  useEffect(() => {
+    if (restoredUrlPrefsRef.current) return;
+    restoredUrlPrefsRef.current = true;
+    const urlKeys = ["lens", "lang", "language", "remote", "confirmed", "q", "search"];
+    if (urlKeys.some((key) => searchParams.has(key))) return;
+    const restore: Record<string, string> = {};
+    if (savedPrefs.lens && savedPrefs.lens !== "broad") restore.lens = savedPrefs.lens;
+    if (savedPrefs.lang && savedPrefs.lang !== "all") restore.language = savedPrefs.lang;
+    if (savedPrefs.remoteOnly) restore.remote = "true";
+    if (savedPrefs.confirmedGraduateOnly) restore.confirmed = "true";
+    if (Object.keys(restore).length === 0) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(restore)) next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [savedPrefs, searchParams, setSearchParams]);
+
+  const currentPrefs: ExploreViewPrefs = useMemo(
+    () => ({
+      sortBy,
+      lens,
+      lang,
+      remoteOnly,
+      hideSwedishRequired,
+      hideCitizenshipRestricted,
+      hideThreePlusYears,
+      hideConsultancies,
+      confirmedGraduateOnly,
+      postedWithin,
+      hideSeen,
+    }),
+    [
+      sortBy,
+      lens,
+      lang,
+      remoteOnly,
+      hideSwedishRequired,
+      hideCitizenshipRestricted,
+      hideThreePlusYears,
+      hideConsultancies,
+      confirmedGraduateOnly,
+      postedWithin,
+      hideSeen,
+    ],
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !restoredUrlPrefsRef.current) return;
+    saveViewPrefs(window.localStorage, currentPrefs);
+  }, [currentPrefs]);
+
+  useEffect(() => {
+    if (selectedId == null || typeof window === "undefined") return;
+    setSeenJobIds(addSeen(window.localStorage, selectedId));
+  }, [selectedId]);
+
+  const toggleHideSeen = (next: boolean) => {
+    if (next) setSeenSnapshot(new Set(seenJobIds));
+    setHideSeen(next);
+    setPage(0);
+  };
+
+  const filterChips: FilterChip[] = activeFilterChips(currentPrefs, search);
+
+  const clearChip = (id: FilterChip["id"]) => {
+    switch (id) {
+      case "search":
+        setSearch("");
+        break;
+      case "lang":
+        setLang("all");
+        break;
+      case "remoteOnly":
+        setRemoteOnly(false);
+        break;
+      case "postedWithin":
+        setPostedWithin("any");
+        break;
+      case "confirmedGraduateOnly":
+        setConfirmedGraduateOnly(false);
+        break;
+      case "hideSeen":
+        setHideSeen(false);
+        break;
+      case "hideThreePlusYears":
+        setHideThreePlusYears(true);
+        break;
+      case "hideConsultancies":
+        setHideConsultancies(true);
+        break;
+      case "hideSwedishRequired":
+        setHideSwedishRequired(true);
+        break;
+      case "hideCitizenshipRestricted":
+        setHideCitizenshipRestricted(true);
+        break;
+      default:
+        break;
+    }
+    setPage(0);
+  };
+
+  const clearChips = () => {
+    for (const chip of filterChips) clearChip(chip.id);
+  };
 
   const selectLens = (nextLens: Lens) => {
     setLens(nextLens);
@@ -890,10 +1026,12 @@ export default function Jobs() {
 
   const rankAndFilterJobs = useMemo(
     () =>
-      postedWithin === "any"
-        ? rankedJobsView.rows
-        : rankedJobsView.rows.filter((job) => passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)),
-    [rankedJobsView.rows, postedWithin],
+      rankedJobsView.rows.filter(
+        (job) =>
+          (postedWithin === "any" || passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)) &&
+          (!hideSeen || !seenSnapshot.has(job.id)),
+      ),
+    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot],
   );
   const searchFallbackMode = rankedJobsView.fallbackMode;
   const rankedJobIds = useMemo(() => rankAndFilterJobs.map((job) => job.id), [rankAndFilterJobs]);
@@ -1175,6 +1313,7 @@ export default function Jobs() {
     includeJobtechInHighSignal ||
     hiddenJobIds.size > 0 ||
     postedWithin !== "any" ||
+    hideSeen ||
     search.trim().length > 0;
 
   const activeFilterCount =
@@ -1187,7 +1326,8 @@ export default function Jobs() {
     Number(!hideCitizenshipRestricted) +
     Number(includeJobtechInHighSignal) +
     Number(hiddenJobIds.size > 0) +
-    Number(postedWithin !== "any");
+    Number(postedWithin !== "any") +
+    Number(hideSeen);
 
   const clearFilters = () => {
     setLens("broad");
@@ -1203,6 +1343,7 @@ export default function Jobs() {
     setHiddenJobIds(new Set());
     setSortBy("relevance");
     setPostedWithin("any");
+    setHideSeen(false);
     setPage(0);
     if (typeof window !== "undefined") {
       window.localStorage.setItem("swejobs.high-signal.include-jobtech", "false");
@@ -1784,6 +1925,10 @@ export default function Jobs() {
                     <span className="text-xs">Hide citizenship-restricted</span>
                     <Switch checked={hideCitizenshipRestricted} onCheckedChange={setHideCitizenshipRestricted} />
                   </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs">Hide seen</span>
+                    <Switch checked={hideSeen} onCheckedChange={toggleHideSeen} aria-label="Hide seen" />
+                  </div>
                 </div>
 
                 <div className="space-y-3 border-t border-border/60 pt-3 sm:hidden">
@@ -1927,48 +2072,19 @@ export default function Jobs() {
 
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {lang !== "all" && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
-                Language: {languageLabel(lang)}
-                <button type="button" onClick={() => setLang("all")} className="hover:text-foreground" aria-label="Clear language filter">
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </Badge>
-            )}
-            {remoteOnly && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
-                Remote only
-                <button type="button" onClick={() => setRemoteOnly(false)} className="hover:text-foreground" aria-label="Clear remote-only filter">
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </Badge>
-            )}
-            {confirmedGraduateOnly && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
-                Confirmed programs only
+            {filterChips.map((chip) => (
+              <Badge key={chip.id} variant="secondary" className="gap-1 text-[10px]">
+                {chip.label}
                 <button
                   type="button"
-                  onClick={() => setConfirmedGraduateOnly(false)}
+                  onClick={() => clearChip(chip.id)}
                   className="hover:text-foreground"
-                  aria-label="Include possible early-career roles"
+                  aria-label={`Remove filter: ${chip.label}`}
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
               </Badge>
-            )}
-            {!hideThreePlusYears && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
-                Including 3+ years
-                <button
-                  type="button"
-                  onClick={() => setHideThreePlusYears(true)}
-                  className="hover:text-foreground"
-                  aria-label="Require up to 2 years experience"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </Badge>
-            )}
+            ))}
             {includeJobtechInHighSignal && (
               <Badge variant="secondary" className="gap-1 text-[10px]">
                 JobTech pass-through enabled
@@ -1982,19 +2098,6 @@ export default function Jobs() {
                   }}
                   className="hover:text-foreground"
                   aria-label="Disable JobTech pass-through"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </Badge>
-            )}
-            {!hideConsultancies && (
-              <Badge variant="secondary" className="gap-1 text-[10px]">
-                Including consultancies
-                <button
-                  type="button"
-                  onClick={() => setHideConsultancies(true)}
-                  className="hover:text-foreground"
-                  aria-label="Hide consultancy roles"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -2037,6 +2140,15 @@ export default function Jobs() {
                 </button>
               </Badge>
             )}
+            {filterChips.length > 1 ? (
+              <button
+                type="button"
+                onClick={clearChips}
+                className="ml-1 text-[10px] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              >
+                Clear all
+              </button>
+            ) : null}
           </div>
         )}
 
@@ -2218,6 +2330,7 @@ export default function Jobs() {
                             className={cn(
                               "cursor-pointer rounded-lg border border-transparent px-3 py-3 pr-14 transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-primary/50",
                               isSelected && "border-primary/30 bg-primary/5 shadow-sm ring-1 ring-primary/20",
+                              !isSelected && seenJobIds.has(job.id) && "opacity-60",
                               !isSelected && "hover:border-border/60 hover:bg-muted/30",
                               !isSelected && job.company_tier === "A" && "border-l-2 border-l-emerald-500/40",
                               !isSelected && job.company_tier === "B" && "border-l-2 border-l-sky-500/30",
