@@ -11,7 +11,7 @@ from .ingest import IngestionPipeline
 from .jobtech import JobTechClient
 from .logging_utils import configure_logging
 from .purge_inactive_jobs import purge_inactive_jobs
-from .settings import load_settings
+from .settings import load_env_file, load_settings
 from .storage import SupabaseStorage
 from .target_profile import load_target_profile
 from .v3_runtime import (
@@ -73,6 +73,7 @@ def build_pipeline() -> tuple[IngestionPipeline, SupabaseStorage]:
         compaction_in_app_alert_unread_days=settings.compaction_in_app_alert_unread_days,
         compaction_in_app_alert_read_days=settings.compaction_in_app_alert_read_days,
         max_active_jobs=settings.max_active_jobs,
+        store_raw_json=settings.store_raw_json,
         jobtech_search_region=settings.jobtech_search_region,
         jobtech_topup_no_deadline_ttl_days=settings.jobtech_topup_no_deadline_ttl_days,
         enable_translation=settings.enable_translation,
@@ -277,13 +278,28 @@ def parse_args() -> argparse.Namespace:
     purge.add_argument("--sleep-ms", type=int, default=100)
 
     sub.add_parser("state", help="Print ingestion state")
+    sub.add_parser(
+        "run-cycle",
+        help="One scheduled pass: size guard, expiry, ATS feeds, bounded JobTech top-up, retention; non-zero on failure",
+    )
 
     return parser.parse_args()
 
 
 def main() -> None:
+    load_env_file()
     args = parse_args()
     pipeline, storage = build_pipeline()
+
+    if args.command == "run-cycle":
+        from .run_cycle import run_cycle, write_outputs
+
+        settings = load_settings()
+        if not settings.enable_company_feeds:
+            raise SystemExit("run-cycle requires ENABLE_COMPANY_FEEDS=true")
+        report, exit_code = run_cycle(pipeline, settings)
+        write_outputs(report)
+        raise SystemExit(exit_code)
 
     if args.command == "snapshot":
         count = pipeline.run_snapshot(limit=args.limit)

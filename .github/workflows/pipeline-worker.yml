@@ -2,10 +2,16 @@ name: Pipeline Worker CI
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "pipeline/**"
+      - "tests/**"
+      - ".github/workflows/pipeline-worker.yml"
   push:
     branches: [main]
     paths:
       - "pipeline/**"
+      - "tests/**"
       - ".github/workflows/pipeline-worker.yml"
 
 jobs:
