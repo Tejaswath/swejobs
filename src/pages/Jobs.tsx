@@ -51,8 +51,17 @@ import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
-import { deadlineUrgencyClass, jobTimingSummary, listCareerLabel, listLocationHint } from "@/lib/jobListDisplay";
-import type { DeadlineTone } from "@/lib/jobListDisplay";
+import {
+  POSTED_WITHIN_OPTIONS,
+  deadlineUrgencyClass,
+  isNewPosting,
+  jobTimingSummary,
+  listCareerLabel,
+  listLocationHint,
+  passesPostedWithin,
+  postedAgeShort,
+} from "@/lib/jobListDisplay";
+import type { DeadlineTone, PostedWithin } from "@/lib/jobListDisplay";
 import {
   boolValue,
   earlyCareerBucket,
@@ -355,6 +364,7 @@ export default function Jobs() {
     () => searchParams.get("jobtech") === "1",
   );
   const [sortBy, setSortBy] = useState<JobSort>("relevance");
+  const [postedWithin, setPostedWithin] = useState<PostedWithin>("any");
   const [selectedAtsResumeId, setSelectedAtsResumeId] = useState<string>("auto");
   const [resumeUploadOpen, setResumeUploadOpen] = useState(false);
   const [page, setPage] = useState(0);
@@ -856,7 +866,13 @@ export default function Jobs() {
     includeJobtechInHighSignal,
   ]);
 
-  const rankAndFilterJobs = rankedJobsView.rows;
+  const rankAndFilterJobs = useMemo(
+    () =>
+      postedWithin === "any"
+        ? rankedJobsView.rows
+        : rankedJobsView.rows.filter((job) => passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)),
+    [rankedJobsView.rows, postedWithin],
+  );
   const searchFallbackMode = rankedJobsView.fallbackMode;
   const rankedJobIds = useMemo(() => rankAndFilterJobs.map((job) => job.id), [rankAndFilterJobs]);
 
@@ -1007,6 +1023,9 @@ export default function Jobs() {
     const baseOrderById = new Map(rows.map((job, index) => [job.id, index]));
     const baseOrderDiff = (aId: number, bId: number) => (baseOrderById.get(aId) ?? 0) - (baseOrderById.get(bId) ?? 0);
     const recommendationTieBreak = (a: (typeof rows)[number], b: (typeof rows)[number]) => {
+      const freshnessDiff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
+      if (freshnessDiff !== 0) return freshnessDiff;
+
       const targetDiff =
         Number(boolValue((b as { is_target_role?: unknown }).is_target_role)) -
         Number(boolValue((a as { is_target_role?: unknown }).is_target_role));
@@ -1035,9 +1054,6 @@ export default function Jobs() {
       const tierA = TIER_RANK[String(a.company_tier || "unknown")] ?? 3;
       const tierB = TIER_RANK[String(b.company_tier || "unknown")] ?? 3;
       if (tierA !== tierB) return tierA - tierB;
-
-      const freshnessDiff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
-      if (freshnessDiff !== 0) return freshnessDiff;
 
       return numberValue(b.id) - numberValue(a.id);
     };
@@ -1136,6 +1152,7 @@ export default function Jobs() {
     confirmedGraduateOnly ||
     includeJobtechInHighSignal ||
     hiddenJobIds.size > 0 ||
+    postedWithin !== "any" ||
     search.trim().length > 0;
 
   const activeFilterCount =
@@ -1147,7 +1164,8 @@ export default function Jobs() {
     Number(!hideSwedishRequired) +
     Number(!hideCitizenshipRestricted) +
     Number(includeJobtechInHighSignal) +
-    Number(hiddenJobIds.size > 0);
+    Number(hiddenJobIds.size > 0) +
+    Number(postedWithin !== "any");
 
   const clearFilters = () => {
     setLens("broad");
@@ -1162,6 +1180,7 @@ export default function Jobs() {
     setIncludeJobtechInHighSignal(false);
     setHiddenJobIds(new Set());
     setSortBy("relevance");
+    setPostedWithin("any");
     setPage(0);
     if (typeof window !== "undefined") {
       window.localStorage.setItem("swejobs.high-signal.include-jobtech", "false");
@@ -1706,6 +1725,18 @@ export default function Jobs() {
 
                 <div className="space-y-3 border-t border-border/60 pt-3 sm:hidden">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Sort and match</p>
+                  <Select value={postedWithin} onValueChange={(value) => { setPostedWithin(value as PostedWithin); setPage(0); }}>
+                    <SelectTrigger className="h-8 w-full text-xs" aria-label="Posted within (mobile)">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {POSTED_WITHIN_OPTIONS.map((option) => (
+                        <SelectItem key={option.id} value={option.id}>
+                          {option.id === "any" ? "Posted: any time" : option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Select value={sortBy} onValueChange={(value) => setSortBy(value as JobSort)}>
                     <SelectTrigger className="h-8 w-full text-xs" aria-label="Sort jobs">
                       <SelectValue />
@@ -1747,6 +1778,19 @@ export default function Jobs() {
               )}
             </PopoverContent>
           </Popover>
+
+          <Select value={postedWithin} onValueChange={(value) => { setPostedWithin(value as PostedWithin); setPage(0); }}>
+            <SelectTrigger className="hidden h-8 w-36 text-xs sm:flex" aria-label="Posted within">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {POSTED_WITHIN_OPTIONS.map((option) => (
+                <SelectItem key={option.id} value={option.id}>
+                  {option.id === "any" ? "Posted: any time" : option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           <Select value={sortBy} onValueChange={(value) => setSortBy(value as JobSort)}>
             <SelectTrigger className="hidden h-8 w-44 text-xs sm:flex" aria-label="Sort jobs">
@@ -2069,6 +2113,9 @@ export default function Jobs() {
                       const careerLabel = listCareerLabel(lens, careerBucket, stage);
                       const locationHint = listLocationHint(job);
                       const deadlineClass = deadlineUrgencyClass(job.application_deadline);
+                      const publishedIso = job.published_at ? String(job.published_at) : null;
+                      const ageLabel = postedAgeShort(publishedIso);
+                      const isNew = isNewPosting(publishedIso);
                       if (isApplied) {
                         statusIcons.push({
                           key: "applied",
@@ -2135,6 +2182,15 @@ export default function Jobs() {
                               {(displayEmployer || "?").charAt(0).toUpperCase()}
                             </span>
                             <span className="line-clamp-1">{displayEmployer}</span>
+                            {isNew ? (
+                              <Badge className="ml-auto h-4 shrink-0 border-emerald-500/40 bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-200">
+                                NEW
+                              </Badge>
+                            ) : ageLabel ? (
+                              <span className="ml-auto shrink-0 text-[10px] tabular-nums" title="Time since posted">
+                                {ageLabel}
+                              </span>
+                            ) : null}
                           </p>
                           {(locationHint || careerLabel || deadlineClass) ? (
                             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">

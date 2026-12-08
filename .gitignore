@@ -57,3 +57,4 @@ CLAUDE.md
 .harness/
 scripts/checkpoint.sh
 scripts/preflight.sh
+.superpowers/
