@@ -443,7 +443,7 @@ def _is_direct_company_source(job: dict[str, Any]) -> bool:
     if source_kind == "direct_company_ats":
         return True
     source_provider = str(job.get("source_provider") or job.get("source_name") or "").strip().lower()
-    return source_provider in {"lever", "greenhouse", "teamtailor", "smartrecruiters", "workday"}
+    return source_provider in {"ashby", "lever", "greenhouse", "teamtailor", "smartrecruiters", "workday"}
 
 
 def _add_reason(reason_codes: list[str], code: str) -> None:

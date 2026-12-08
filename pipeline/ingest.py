@@ -13,6 +13,7 @@ from .jobtech import JobTechClient
 from .normalize import normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
 from .sources.base import CompanyFeed, FeedFetchResult, load_company_feeds
+from .sources.ashby import fetch_ashby_jobs
 from .sources.greenhouse import fetch_greenhouse_jobs
 from .sources.jobs2web import fetch_jobs2web_jobs
 from .sources.html_fallback import fetch_html_fallback_jobs
@@ -1781,6 +1782,13 @@ class IngestionPipeline:
         return f"company:{normalized}:{suffix}"
 
     def _fetch_company_feed(self, feed: CompanyFeed, *, max_rows: int, max_http: int):
+        if feed.provider == "ashby":
+            return fetch_ashby_jobs(
+                feed,
+                timeout_seconds=self.request_timeout_seconds,
+                max_rows=max_rows,
+                max_http=max_http,
+            )
         if feed.provider == "greenhouse":
             return fetch_greenhouse_jobs(
                 feed,

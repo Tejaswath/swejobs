@@ -48,6 +48,7 @@ const COMPANY_SUFFIXES = new Set([
 ]);
 
 const PROVIDER_LABELS: Record<string, string> = {
+  ashby: "Ashby",
   lever: "Lever",
   greenhouse: "Greenhouse",
   teamtailor: "Teamtailor",
