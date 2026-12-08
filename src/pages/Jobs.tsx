@@ -59,7 +59,7 @@ import {
   normalizeCompanyKey,
   providerLabel,
 } from "@/lib/companyRegistry";
-import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
+import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
@@ -1442,7 +1442,6 @@ export default function Jobs() {
   const [showAtsDetails, setShowAtsDetails] = useState(false);
   const [showRoleTags, setShowRoleTags] = useState(false);
   const [showJobMetadata, setShowJobMetadata] = useState(false);
-  const [showOriginalDescription, setShowOriginalDescription] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(true);
 
   useEffect(() => {
@@ -1458,7 +1457,6 @@ export default function Jobs() {
     setShowAtsDetails(false);
     setShowRoleTags(false);
     setShowJobMetadata(false);
-    setShowOriginalDescription(false);
     setShowFullDescription(true);
   }, [selectedId]);
 
@@ -2662,22 +2660,11 @@ export default function Jobs() {
                           </Button>
                         </CollapsibleTrigger>
                         <CollapsibleContent className="border-t border-border px-4 pb-6 pt-5 sm:px-6">
-                          {detail.lang === "sv" && detail.description_en ? (
-                            <button
-                              type="button"
-                              className="mb-3 rounded-md border border-warning/30 bg-warning-soft px-2 py-1 text-[11px] text-warning hover:bg-warning-soft"
-                              onClick={() => setShowOriginalDescription((previous) => !previous)}
-                            >
-                              {showOriginalDescription ? "Show English translation" : "Show original Swedish"}
-                            </button>
-                          ) : null}
                           <div className="max-w-[68ch]">
-                            <JobDescriptionPanel
-                              description={
-                                detail.lang === "sv" && detail.description_en && !showOriginalDescription
-                                  ? detail.description_en
-                                  : detail.description
-                              }
+                            <TranslatableDescription
+                              description={detail.description}
+                              descriptionEn={detail.description_en}
+                              lang={detail.lang}
                             />
                           </div>
                         </CollapsibleContent>
