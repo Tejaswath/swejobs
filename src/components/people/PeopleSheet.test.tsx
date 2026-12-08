@@ -20,11 +20,15 @@ vi.mock("@/hooks/useOutreach", () => ({
 
 import { PeopleSheet } from "@/components/people/PeopleSheet";
 
-function renderSheet() {
+function renderSheet(contactId?: string) {
   const client = new QueryClient();
   render(
     <QueryClientProvider client={client}>
-      <PeopleSheet application={{ id: "a1", company: "Spotify", job_title: "Backend Engineer" }} onOpenChange={vi.fn()} />
+      <PeopleSheet
+        application={{ id: "a1", company: "Spotify", job_title: "Backend Engineer" }}
+        contactId={contactId}
+        onOpenChange={vi.fn()}
+      />
     </QueryClientProvider>,
   );
 }
@@ -54,5 +58,17 @@ describe("PeopleSheet", () => {
     expect(screen.getByText(/one-time database update/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Mark as sent/ })).toBeDisabled();
     touchesState.tableMissing = false;
+  });
+
+  it("opens straight on the message for the contact passed in", () => {
+    renderSheet("r1");
+    expect(screen.getByLabelText("Subject")).toHaveValue("Backend Engineer at Spotify");
+  });
+
+  it("keeps the add-contact form behind a button when contacts exist", () => {
+    renderSheet();
+    expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add someone/ }));
+    expect(screen.getByLabelText("Name")).toBeInTheDocument();
   });
 });

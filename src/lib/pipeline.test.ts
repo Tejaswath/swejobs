@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PIPELINE_STAGES, countByStage, isTypingTarget, quickStats, stageForStatus } from "@/lib/pipeline";
+import { groupForBoard, statusForDrop } from "@/lib/pipeline";
 
 describe("stageForStatus", () => {
   it("groups statuses into pipeline stages", () => {
@@ -61,5 +62,45 @@ describe("isTypingTarget", () => {
     expect(isTypingTarget(editable)).toBe(true);
     expect(isTypingTarget(document.createElement("button"))).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
+  });
+});
+
+describe("groupForBoard", () => {
+  const app = (id: string, status: string, updated: string) => ({ id, status, updated_at: updated });
+  it("puts each application in its stage column, most recently updated first", () => {
+    const columns = groupForBoard(
+      [
+        app("a", "applied", "2026-12-01T10:00:00Z"),
+        app("b", "oa", "2026-12-03T10:00:00Z"),
+        app("c", "applied", "2026-12-05T10:00:00Z"),
+        app("d", "withdrawn", "2026-12-02T10:00:00Z"),
+        app("e", "offer", "2026-12-04T10:00:00Z"),
+      ],
+      [{ id: 1, status: "saved" }, { id: 2, status: "applied" }],
+    );
+    expect(columns.applied.map((item) => item.id)).toEqual(["c", "a"]);
+    expect(columns.interviewing.map((item) => item.id)).toEqual(["b"]);
+    expect(columns.offer.map((item) => item.id)).toEqual(["e"]);
+    expect(columns.closed.map((item) => item.id)).toEqual(["d"]);
+    // A tracked job already in the pipeline is not shown again as saved.
+    expect(columns.saved.map((item) => item.id)).toEqual([1]);
+  });
+});
+
+describe("statusForDrop", () => {
+  it("maps a column to the status a dropped application gets", () => {
+    expect(statusForDrop("applied", "interviewing")).toBe("applied");
+    expect(statusForDrop("interviewing", "applied")).toBe("interviewing");
+    expect(statusForDrop("offer", "oa")).toBe("offer");
+    expect(statusForDrop("closed", "applied")).toBe("rejected");
+  });
+
+  it("keeps the current status when dropped back into its own column", () => {
+    expect(statusForDrop("interviewing", "oa")).toBe("oa");
+    expect(statusForDrop("closed", "withdrawn")).toBe("withdrawn");
+  });
+
+  it("cannot drop an application into Saved", () => {
+    expect(statusForDrop("saved", "applied")).toBeNull();
   });
 });
