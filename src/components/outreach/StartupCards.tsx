@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Eye, Linkedin, Loader2, MoreHorizontal, Pencil, Plus, Users, X } from "lucide-react";
+import { ArrowUpRight, Check, Eye, Linkedin, Loader2, Mail, MoreHorizontal, Pencil, Send, X } from "lucide-react";
 import { useState } from "react";
 
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
@@ -12,7 +12,8 @@ import {
 import { Input } from "@/components/ui/input";
 import type { OutreachRow, OutreachStatus } from "@/hooks/useStartups";
 import { visibleOpens } from "@/lib/opens";
-import { shortBatch, type Startup } from "@/lib/startups";
+import type { FreshRole } from "@/lib/freshRoles";
+import { postedAgeShort } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
 
 function Score({ value }: { value: number }) {
@@ -40,63 +41,68 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
   );
 }
 
-function Meta({ batch, teamSize, place }: { batch: string; teamSize: number | null; place: string }) {
-  const parts = [shortBatch(batch), place.split(";")[0]?.trim()].filter(Boolean);
-  return (
-    <p className="flex min-w-0 items-center gap-2 truncate text-xs text-muted-foreground">
-      <span className="truncate">{parts.join(" · ")}</span>
-      {teamSize != null ? (
-        <span className="inline-flex shrink-0 items-center gap-0.5" title="Team size">
-          <Users className="h-3 w-3" aria-hidden />
-          {teamSize}
-        </span>
-      ) : null}
-    </p>
-  );
-}
+const FRESH_MS = 72 * 3_600_000;
 
-export function DiscoverCard({
-  startup,
-  score,
-  onQueue,
+/** One fresh role, role first: what they're hiring for, who, where, how long ago, and what you can do. */
+export function FreshRoleRow({
+  role,
+  onReachOut,
   onSkip,
-  queuing,
+  reaching,
+  canReachOut,
 }: {
-  startup: Startup;
-  score: number;
-  onQueue: () => void;
+  role: FreshRole;
+  onReachOut: () => void;
   onSkip: () => void;
-  queuing: boolean;
+  reaching: boolean;
+  canReachOut: boolean;
 }) {
+  const age = postedAgeShort(new Date(role.postedAt).toISOString());
+  const fresh = Date.now() - role.postedAt < FRESH_MS;
+  const meta = [role.company, role.batch ? `YC ${role.batch}` : null, role.location].filter(Boolean).join(" · ");
   return (
-    <li className="group flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-shadow hover:shadow-raised">
-      <div className="flex items-start gap-3">
-        <CompanyAvatar name={startup.name} size="md" />
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-medium">{startup.name}</h3>
-          <Meta batch={startup.batch} teamSize={startup.team_size} place={startup.locations} />
-        </div>
-        <Score value={score} />
+    <li className="group flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3 transition-colors last:border-0 hover:bg-accent/40 sm:flex-nowrap">
+      <CompanyAvatar name={role.company} />
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-semibold">{role.role || role.company}</h3>
+        <p className="truncate text-[13px] text-muted-foreground">{meta}</p>
       </div>
-      {startup.one_liner ? <p className="line-clamp-1 text-sm text-muted-foreground">{startup.one_liner}</p> : null}
-      <div className="flex items-center gap-1">
-        <Button size="sm" onClick={onQueue} disabled={queuing} aria-label={`Queue ${startup.name}`}>
-          {queuing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-          Queue
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+        {role.email ? (
+          <span title={`Email in the post: ${role.email}`} aria-label="Contact email in the post" className="text-success">
+            <Mail className="h-3.5 w-3.5" />
+          </span>
+        ) : null}
+        <a
+          href={role.discussUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Posted on Hacker News"
+          className={cn("w-9 text-right text-xs tabular-nums hover:underline", fresh ? "font-medium text-success" : "text-muted-foreground")}
+        >
+          {age}
+        </a>
+        {role.url ? (
+          <Button asChild size="sm" variant="outline" className="h-8">
+            <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${role.company}`}>
+              Apply <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </Button>
+        ) : null}
+        <Button size="sm" className="h-8" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
+          {reaching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+          Reach out
         </Button>
-        <Button size="sm" variant="ghost" onClick={onSkip} aria-label={`Skip ${startup.name}`} title="Skip">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 text-muted-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          onClick={onSkip}
+          aria-label={`Skip ${role.company}`}
+          title="Skip"
+        >
           <X className="h-3.5 w-3.5" />
         </Button>
-        <span className="ml-auto flex items-center">
-          <IconLink href={`https://www.ycombinator.com/companies/${startup.slug}`} label={`${startup.name} on YC`}>
-            <span className="text-[11px] font-semibold">YC</span>
-          </IconLink>
-          {startup.website ? (
-            <IconLink href={startup.website} label={`${startup.name} website`}>
-              <ArrowUpRight className="h-4 w-4" />
-            </IconLink>
-          ) : null}
-        </span>
       </div>
     </li>
   );
