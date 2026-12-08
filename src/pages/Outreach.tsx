@@ -323,7 +323,7 @@ export default function Outreach() {
                     extraAction={
                       row.status === "drafted" && row.gmail_message_id ? (
                         <Button asChild size="sm" variant="outline">
-                          <a href={gmailDraftUrl(row.gmail_message_id)} target="_blank" rel="noopener noreferrer">
+                          <a href={gmailDraftUrl(row.gmail_message_id, gmail.gmailAccount)} target="_blank" rel="noopener noreferrer">
                             Open draft
                           </a>
                         </Button>
