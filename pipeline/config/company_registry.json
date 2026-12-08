@@ -31,8 +31,8 @@
       "priority_tier": "A",
       "category": "product",
       "status": "connected",
-      "provider": "greenhouse",
-      "provider_identifier": "kambi",
+      "provider": "teamtailor",
+      "provider_identifier": "https://kambi.teamtailor.com/",
       "provider_order": [
         "greenhouse",
         "lever",
@@ -46,7 +46,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Connected via Greenhouse"
+      "notes": "Connected via teamtailor (verified 2026-12-08)"
     },
     {
       "company_canonical": "infosys",
@@ -706,9 +706,9 @@
       "display_name": "Epidemic Sound",
       "priority_tier": "A",
       "category": "media",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "epidemic-sound",
       "provider_order": [
         "greenhouse",
         "lever",
@@ -722,7 +722,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Tier A Stockholm product/media employer",
+      "notes": "Connected via Ashby (verified 2026-12-08)",
       "career_page_url": "https://careers.epidemicsound.com/"
     },
     {
@@ -1013,9 +1013,9 @@
       "display_name": "Nexer",
       "priority_tier": "C",
       "category": "services",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "https://nexergroup.teamtailor.com/",
       "provider_order": [
         "teamtailor",
         "workday",
@@ -1029,7 +1029,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Consultancy/integrator batch"
+      "notes": "Connected via teamtailor (verified 2026-12-08)"
     },
     {
       "company_canonical": "knowit",
@@ -1105,9 +1105,9 @@
       "display_name": "AFRY",
       "priority_tier": "C",
       "category": "services",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "smartrecruiters",
+      "provider_identifier": "afry",
       "provider_order": [
         "workday",
         "smartrecruiters",
@@ -1121,7 +1121,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Consultancy/integrator batch"
+      "notes": "Connected via Smartrecruiters (verified 2026-12-08)"
     },
     {
       "company_canonical": "combitech",
@@ -1197,9 +1197,9 @@
       "display_name": "Paradox Interactive",
       "priority_tier": "A",
       "category": "gaming",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "paradox",
       "provider_order": [
         "workday",
         "smartrecruiters",
@@ -1213,7 +1213,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Curated target; provider verification pending"
+      "notes": "Connected via Ashby (verified 2026-12-08)"
     },
     {
       "company_canonical": "mojang",
@@ -1519,9 +1519,9 @@
       "display_name": "Lovable",
       "priority_tier": "A",
       "category": "product",
-      "status": "planned",
-      "provider": null,
-      "provider_identifier": null,
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "lovable",
       "provider_order": [
         "workday",
         "smartrecruiters",
@@ -1535,7 +1535,7 @@
         "sweden"
       ],
       "aliases": [],
-      "notes": "Curated target; provider verification pending"
+      "notes": "Connected via Ashby (verified 2026-12-08)"
     },
     {
       "company_canonical": "ikea",
@@ -1812,6 +1812,390 @@
       ],
       "aliases": [],
       "notes": "Curated target; provider verification pending"
+    },
+    {
+      "company_canonical": "legora",
+      "display_name": "Legora",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "legora",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "neko health",
+      "display_name": "Neko Health",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "neko-health",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "tandem health",
+      "display_name": "Tandem Health",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "tandem-health",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "planhat",
+      "display_name": "Planhat",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "planhat",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "trustly",
+      "display_name": "Trustly",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "trustly",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "pleo",
+      "display_name": "Pleo",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "pleo",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "too good to go",
+      "display_name": "Too Good To Go",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "ashby",
+      "provider_identifier": "toogoodtogo",
+      "notes": "Connected via Ashby (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "betsson",
+      "display_name": "Betsson",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "greenhouse",
+      "provider_identifier": "betsson",
+      "notes": "Connected via Greenhouse (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "rebtel",
+      "display_name": "Rebtel",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "greenhouse",
+      "provider_identifier": "rebtel",
+      "notes": "Connected via Greenhouse (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "netlight",
+      "display_name": "Netlight",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "lever",
+      "provider_identifier": "netlight",
+      "notes": "Connected via Lever (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "evolution",
+      "display_name": "Evolution",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "smartrecruiters",
+      "provider_identifier": "evolution",
+      "notes": "Connected via Smartrecruiters (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "alva labs",
+      "display_name": "Alva Labs",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "smartrecruiters",
+      "provider_identifier": "alvalabs",
+      "notes": "Connected via Smartrecruiters (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "prevas",
+      "display_name": "Prevas",
+      "priority_tier": "B",
+      "category": "consultancy",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "https://prevas.teamtailor.com/",
+      "notes": "Connected via teamtailor (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "bankid",
+      "display_name": "BankID",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "https://bankid.teamtailor.com/",
+      "notes": "Connected via teamtailor (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "swish",
+      "display_name": "Swish",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "teamtailor",
+      "provider_identifier": "https://getswish.teamtailor.com/",
+      "notes": "Connected via teamtailor (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "devoteam",
+      "display_name": "Devoteam",
+      "priority_tier": "B",
+      "category": "consultancy",
+      "markets": [
+        "stockholm",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "ashby",
+        "lever",
+        "greenhouse",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "smartrecruiters",
+      "provider_identifier": "devoteam",
+      "notes": "Connected via smartrecruiters (verified 2026-12-08)"
     }
   ]
 }
