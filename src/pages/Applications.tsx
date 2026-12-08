@@ -211,10 +211,10 @@ function compareApplications(a: ApplicationRow, b: ApplicationRow, sort: Applica
 }
 
 function applicationRowTint(status: ApplicationStatus): string {
-  if (status === "offer") return "bg-emerald-900/10";
-  if (status === "interviewing" || status === "oa") return "bg-amber-900/10";
-  if (status === "rejected") return "bg-rose-900/10";
-  if (status === "withdrawn") return "bg-zinc-800/10";
+  if (status === "offer") return "bg-success-soft";
+  if (status === "interviewing" || status === "oa") return "bg-warning-soft";
+  if (status === "rejected") return "bg-danger-soft";
+  if (status === "withdrawn") return "bg-muted";
   return "";
 }
 
@@ -1645,7 +1645,7 @@ export default function Applications() {
                                 </SelectContent>
                               </Select>
                               {application.status === "applied" && applicationAgeDays != null && applicationAgeDays >= 14 ? (
-                                <p className="mt-1 text-[10px] text-amber-400/80">
+                                <p className="mt-1 text-[10px] text-warning">
                                   {formatDaysSinceApplied(application.applied_at)} — consider following up
                                 </p>
                               ) : null}
@@ -1795,7 +1795,7 @@ export default function Applications() {
                 We'll try to fill in the company and title for you.
               </p>
               {urlMatchNotice ? (
-                <p className="text-xs text-emerald-300">{urlMatchNotice}</p>
+                <p className="text-xs text-success">{urlMatchNotice}</p>
               ) : null}
             </div>
 
@@ -1925,7 +1925,7 @@ export default function Applications() {
               </p>
 
               {resumeLimitReached ? (
-                <p className="text-xs text-amber-300">
+                <p className="text-xs text-warning">
                   Resume limit reached ({MAX_RESUMES_PER_USER}). Delete an older resume to upload a new one.
                 </p>
               ) : null}
