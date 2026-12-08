@@ -83,7 +83,7 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
   const normalized = normalizeUserProfileInput(form);
 
   return (
-    <Card className="border-border/40 bg-card/60">
+    <Card className="border-border bg-card">
       <CardHeader className="gap-2 md:flex-row md:items-start md:justify-between">
         <div className="space-y-1">
           <CardTitle>Personal details</CardTitle>

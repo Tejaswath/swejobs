@@ -134,7 +134,7 @@ export default function Export() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Personal Exports</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Export your data</h1>
           <p className="text-sm text-muted-foreground">
             Download only the job-search data you personally manage in SweJobs.
           </p>
