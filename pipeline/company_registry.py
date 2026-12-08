@@ -8,6 +8,7 @@ from typing import Any
 
 DEFAULT_COMPANY_REGISTRY_PATH = "pipeline/config/company_registry.json"
 DEFAULT_PROVIDER_ORDER = (
+    "ashby",
     "lever",
     "greenhouse",
     "teamtailor",

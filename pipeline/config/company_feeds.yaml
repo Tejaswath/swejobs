@@ -1,4 +1,4 @@
-updated_at: "2026-06-18"
+updated_at: "2026-12-08"
 
 # v1 uses only feeds that were endpoint-verified during implementation.
 feeds:
@@ -1068,3 +1068,882 @@ feeds:
       - security
       - firmware
       - python
+
+  # 2026-12-08: boards verified live via their public APIs (Ashby support added).
+  - feed_key: legora_ashby
+    display_name: Legora
+    provider: ashby
+    slug_or_url: legora
+    company_canonical: legora
+    enabled: true  # 79 Swedish roles at verification
+    priority: 80
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: lovable_ashby
+    display_name: Lovable
+    provider: ashby
+    slug_or_url: lovable
+    company_canonical: lovable
+    enabled: true  # 48 Swedish roles at verification
+    priority: 81
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: neko_health_ashby
+    display_name: Neko Health
+    provider: ashby
+    slug_or_url: neko-health
+    company_canonical: neko health
+    enabled: true  # 48 Swedish roles at verification
+    priority: 82
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: tandem_health_ashby
+    display_name: Tandem Health
+    provider: ashby
+    slug_or_url: tandem-health
+    company_canonical: tandem health
+    enabled: true  # 39 Swedish roles at verification
+    priority: 83
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: epidemic_sound_ashby
+    display_name: Epidemic Sound
+    provider: ashby
+    slug_or_url: epidemic-sound
+    company_canonical: epidemic sound
+    enabled: true  # replaces epidemic_sound_greenhouse
+    priority: 84
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: planhat_ashby
+    display_name: Planhat
+    provider: ashby
+    slug_or_url: planhat
+    company_canonical: planhat
+    enabled: true
+    priority: 85
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: trustly_ashby
+    display_name: Trustly
+    provider: ashby
+    slug_or_url: trustly
+    company_canonical: trustly
+    enabled: true  # replaces trustly_greenhouse
+    priority: 86
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: paradox_ashby
+    display_name: Paradox Interactive
+    provider: ashby
+    slug_or_url: paradox
+    company_canonical: paradox interactive
+    enabled: true
+    priority: 87
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+      - programmer
+      - gameplay
+  - feed_key: pleo_ashby
+    display_name: Pleo
+    provider: ashby
+    slug_or_url: pleo
+    company_canonical: pleo
+    enabled: true  # replaces pleo_greenhouse
+    priority: 88
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: too_good_to_go_ashby
+    display_name: Too Good To Go
+    provider: ashby
+    slug_or_url: toogoodtogo
+    company_canonical: too good to go
+    enabled: true
+    priority: 89
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: betsson_greenhouse_v2
+    display_name: Betsson
+    provider: greenhouse
+    slug_or_url: betsson
+    company_canonical: betsson
+    enabled: true  # replaces betsson_greenhouse (old slug)
+    priority: 90
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: rebtel_greenhouse
+    display_name: Rebtel
+    provider: greenhouse
+    slug_or_url: rebtel
+    company_canonical: rebtel
+    enabled: true
+    priority: 91
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: netlight_lever
+    display_name: Netlight
+    provider: lever
+    slug_or_url: netlight
+    company_canonical: netlight
+    enabled: true
+    priority: 92
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+      - consultant
+  - feed_key: evolution_smartrecruiters
+    display_name: Evolution
+    provider: smartrecruiters
+    slug_or_url: evolution
+    company_canonical: evolution
+    enabled: true
+    priority: 93
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+      - scala
+      - java
+  - feed_key: alva_labs_smartrecruiters
+    display_name: Alva Labs
+    provider: smartrecruiters
+    slug_or_url: alvalabs
+    company_canonical: alva labs
+    enabled: true
+    priority: 94
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full stack
+      - platform
+      - mobile
+      - ios
+      - android
+      - data
+      - machine learning
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - trainee
+      - intern
+      - internship
+  - feed_key: afry_smartrecruiters
+    display_name: AFRY
+    provider: smartrecruiters
+    slug_or_url: afry
+    company_canonical: afry
+    enabled: true  # mostly non-software roles; narrow Swedish keywords
+    priority: 95
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - software
+      - developer
+      - utvecklare
+      - systemutvecklare
+      - mjukvaruutvecklare
+      - mjukvara
+      - it
+      - data
+      - cloud
+      - devops
+      - embedded
+      - inbyggda
+      - test
+      - graduate
+      - trainee
+  - feed_key: nexer_teamtailor_v2
+    display_name: Nexer
+    provider: teamtailor
+    slug_or_url: https://nexergroup.teamtailor.com/
+    company_canonical: nexer
+    enabled: true  # replaces nexer_teamtailor (old domain); consultancy
+    priority: 96
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
+  - feed_key: prevas_teamtailor
+    display_name: Prevas
+    provider: teamtailor
+    slug_or_url: https://prevas.teamtailor.com/
+    company_canonical: prevas
+    enabled: true  # consultancy
+    priority: 97
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
+  - feed_key: bankid_teamtailor
+    display_name: BankID
+    provider: teamtailor
+    slug_or_url: https://bankid.teamtailor.com/
+    company_canonical: bankid
+    enabled: true
+    priority: 98
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
+  - feed_key: kambi_teamtailor
+    display_name: Kambi
+    provider: teamtailor
+    slug_or_url: https://kambi.teamtailor.com/
+    company_canonical: kambi
+    enabled: true  # replaces kambi_greenhouse
+    priority: 99
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
+  - feed_key: swish_teamtailor
+    display_name: Swish
+    provider: teamtailor
+    slug_or_url: https://getswish.teamtailor.com/
+    company_canonical: swish
+    enabled: true
+    priority: 100
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
+  - feed_key: devoteam_smartrecruiters
+    display_name: Devoteam
+    provider: smartrecruiters
+    slug_or_url: devoteam
+    company_canonical: devoteam
+    enabled: true  # consultancy
+    priority: 101
+    location_filters:
+      - Stockholm
+      - Sweden
+      - Sverige
+      - Gothenburg
+      - Göteborg
+      - Malmö
+      - Lund
+      - Linköping
+      - Uppsala
+    keywords_any:
+      - engineer
+      - developer
+      - utvecklare
+      - software
+      - mjukvaruutvecklare
+      - systemutvecklare
+      - backend
+      - frontend
+      - fullstack
+      - devops
+      - cloud
+      - data
+      - embedded
+      - consultant
+      - konsult
+      - security
+      - architect
+      - arkitekt
+      - test
+      - graduate
+      - trainee
+      - intern
