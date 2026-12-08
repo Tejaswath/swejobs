@@ -217,7 +217,7 @@ describe("Outreach", () => {
     gmailAccount = "me@gmail.com";
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: /Drafted/ }));
-    expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/u/me%40gmail.com/#drafts?compose=18c2f");
+    expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/?authuser=me%40gmail.com#drafts?compose=18c2f");
     gmailAccount = null;
   });
 
