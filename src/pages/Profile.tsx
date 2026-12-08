@@ -300,9 +300,9 @@ export default function Profile() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">
         <div className="space-y-2">
-          <h1 className="text-xl font-semibold tracking-tight">Profile</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
           <p className="text-sm text-muted-foreground">
             Save personal details for cover letters and extension apply-assist. Manage résumé PDFs below.
           </p>
@@ -310,7 +310,7 @@ export default function Profile() {
 
         {user ? <PersonalDetailsForm userId={user.id} defaultResume={defaultResume} /> : null}
 
-        <Card className="border-border/40 bg-card/60">
+        <Card className="border-border bg-card">
           <CardHeader className="gap-2 md:flex-row md:items-start md:justify-between">
             <div className="space-y-1">
               <CardTitle>Saved resumes</CardTitle>
@@ -370,15 +370,15 @@ export default function Profile() {
               </div>
             ) : null}
             {resumeVersionsQuery.isLoading ? (
-              <div className="rounded-lg border border-border/50 bg-background/30 p-8 text-sm text-muted-foreground">
+              <div className="rounded-lg border border-border bg-muted/50 p-8 text-sm text-muted-foreground">
                 Loading your resume library…
               </div>
             ) : resumeVersionsQuery.isError ? (
-              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+              <div className="rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-destructive">
                 Could not load resume library. {getErrorMessage(resumeVersionsQuery.error)}
               </div>
             ) : resumeVersions.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border/60 bg-background/20 p-10 text-center">
+              <div className="rounded-lg border border-dashed border-border bg-muted/50 p-10 text-center">
                 <FileText className="mx-auto h-10 w-10 text-muted-foreground/40" />
                 <p className="mt-4 text-sm font-medium">No resume PDFs yet</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -401,7 +401,7 @@ export default function Profile() {
                   return (
                     <div
                       key={resumeVersion.id}
-                      className="flex flex-col gap-4 rounded-xl border border-border/50 bg-background/20 p-4 md:flex-row md:items-start md:justify-between"
+                      className="flex flex-col gap-4 rounded-xl border border-border bg-muted/50 p-4 md:flex-row md:items-start md:justify-between"
                     >
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">

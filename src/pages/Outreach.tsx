@@ -690,7 +690,7 @@ export default function Outreach() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Outreach</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Outreach</h1>
           <p className="text-sm text-muted-foreground">
             Organize recruiter contacts, keep reusable templates, and generate personalized drafts with optional in-app sending.
           </p>
@@ -713,7 +713,7 @@ export default function Outreach() {
           </TabsList>
 
           <TabsContent value="recruiters" className="space-y-4">
-            <Card className="border-border/40 bg-card/60">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <CardTitle className="text-base">Recruiter contacts</CardTitle>
@@ -808,7 +808,7 @@ export default function Outreach() {
           </TabsContent>
 
           <TabsContent value="templates" className="space-y-4">
-            <Card className="border-border/40 bg-card/60">
+            <Card className="border-border bg-card">
               <CardHeader className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <CardTitle className="text-base">Email templates</CardTitle>
@@ -824,7 +824,7 @@ export default function Outreach() {
                 <div className="space-y-3">
                   {(templatesQuery.data ?? []).length > 0 ? (
                     (templatesQuery.data ?? []).map((template) => (
-                      <div key={template.id} className="rounded-xl border border-border/50 bg-background/35 p-4">
+                      <div key={template.id} className="rounded-xl border border-border bg-muted/50 p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1">
                             <p className="font-medium">{template.name}</p>
@@ -848,7 +848,7 @@ export default function Outreach() {
                       </div>
                     ))
                   ) : (
-                    <div className="rounded-lg border border-dashed border-border/60 bg-background/30 p-8 text-sm text-muted-foreground">
+                    <div className="rounded-lg border border-dashed border-border bg-muted/50 p-8 text-sm text-muted-foreground">
                       No templates yet.
                     </div>
                   )}
@@ -863,7 +863,7 @@ export default function Outreach() {
                         <button
                           key={index}
                           type="button"
-                          className="flex items-center justify-between rounded-lg border border-dashed border-border/50 bg-background/20 px-3 py-2 text-left text-sm transition-colors hover:border-primary/40 hover:bg-background/40"
+                          className="flex items-center justify-between rounded-lg border border-dashed border-border bg-muted/50 px-3 py-2 text-left text-sm transition-colors hover:border-primary/40 hover:bg-muted/50"
                           onClick={() => void addStarterTemplate(starter)}
                         >
                           <span className="font-medium">{starter.name}</span>
@@ -874,7 +874,7 @@ export default function Outreach() {
                   </div>
                 </div>
 
-                <Card className="border-border/40 bg-background/35">
+                <Card className="border-border bg-muted/50">
                   <CardHeader>
                     <CardTitle className="text-base">Live preview</CardTitle>
                   </CardHeader>
@@ -903,7 +903,7 @@ export default function Outreach() {
 
           <TabsContent value="compose" className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-[340px,1fr]">
-              <Card className="border-border/40 bg-card/60">
+              <Card className="border-border bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">Compose settings</CardTitle>
                 </CardHeader>
@@ -946,7 +946,7 @@ export default function Outreach() {
 
                   <div className="space-y-2">
                     <Label>Recruiters</Label>
-                    <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-lg border border-border/50 bg-background/30 p-3">
+                    <div className="max-h-[320px] space-y-2 overflow-y-auto rounded-lg border border-border bg-muted/50 p-3">
                       {(filteredRecruiters.length > 0 ? filteredRecruiters : recruitersQuery.data ?? []).length > 0 ? (
                         (filteredRecruiters.length > 0 ? filteredRecruiters : recruitersQuery.data ?? []).map((recruiter) => (
                           <label key={recruiter.id} className="flex items-start gap-2">
@@ -963,7 +963,7 @@ export default function Outreach() {
                           </label>
                         ))
                       ) : (
-                        <div className="rounded-lg border border-dashed border-border/60 bg-background/50 p-3">
+                        <div className="rounded-lg border border-dashed border-border bg-muted/50 p-3">
                           <p className="text-sm text-muted-foreground">
                             No recruiters yet. Add a recruiter with an email first, then select them here to generate drafts.
                           </p>
@@ -980,14 +980,14 @@ export default function Outreach() {
                 </CardContent>
               </Card>
 
-              <Card className="border-border/40 bg-card/60">
+              <Card className="border-border bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">Personalized drafts</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {composePreviewCards.length > 0 ? (
                     composePreviewCards.map(({ recruiter, subject, body }) => (
-                      <div key={recruiter.id} className="rounded-xl border border-border/50 bg-background/35 p-4">
+                      <div key={recruiter.id} className="rounded-xl border border-border bg-muted/50 p-4">
                         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
@@ -1044,7 +1044,7 @@ export default function Outreach() {
                       </div>
                     ))
                   ) : (
-                    <div className="rounded-lg border border-dashed border-border/60 bg-background/30 p-8 text-sm text-muted-foreground">
+                    <div className="rounded-lg border border-dashed border-border bg-muted/50 p-8 text-sm text-muted-foreground">
                       Select one or more recruiters to generate drafts.
                     </div>
                   )}
@@ -1055,7 +1055,7 @@ export default function Outreach() {
 
           {smtpEnabled ? (
             <TabsContent value="history" className="space-y-4">
-              <Card className="border-border/40 bg-card/60">
+              <Card className="border-border bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">Send history</CardTitle>
                 </CardHeader>
@@ -1137,7 +1137,7 @@ export default function Outreach() {
 
           {smtpEnabled ? (
             <TabsContent value="settings" className="space-y-4">
-              <Card className="border-border/40 bg-card/60">
+              <Card className="border-border bg-card">
                 <CardHeader>
                   <CardTitle className="text-base">Gmail SMTP</CardTitle>
                   <p className="text-sm text-muted-foreground">

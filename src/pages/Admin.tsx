@@ -243,7 +243,7 @@ export default function Admin() {
         )}
 
         <section className="grid gap-3 md:grid-cols-5">
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Last sync</p>
             <p className="mt-1 text-sm font-medium">
               {isLoading
@@ -251,25 +251,25 @@ export default function Admin() {
                 : formatMaybeDate(freshnessState?.workerLastSuccessAt ?? freshnessState?.lastPollAt ?? null)}
             </p>
           </div>
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Last compaction</p>
             <p className="mt-1 text-sm font-medium">{formatMaybeDate(freshnessState?.lastCompactionAt ?? null)}</p>
           </div>
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Ranking refresh</p>
             <p className="mt-1 text-sm font-medium">{formatMaybeDate(freshnessState?.lastRankingAt ?? null)}</p>
           </div>
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Failing company feeds</p>
             <p className={`mt-1 text-sm font-medium ${Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-warning" : ""}`}>
               {Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0)}
             </p>
           </div>
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Connected company sources</p>
             <p className="mt-1 text-sm font-medium">{connectedSources}</p>
           </div>
-          <div className="rounded-lg border border-border/40 bg-card/60 px-4 py-3">
+          <div className="rounded-lg border border-border bg-card px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">Last ATS sync</p>
             <p className="mt-1 text-sm font-medium">
               {isLoading ? "Loading..." : formatMaybeDate(freshnessState?.lastAtsSync ?? null)}
@@ -287,22 +287,22 @@ export default function Admin() {
         ) : null}
 
         {resourceAlerts ? (
-          <section className="rounded-lg border border-border/40 bg-card/60 px-4 py-4">
+          <section className="rounded-lg border border-border bg-card px-4 py-4">
             <p className="text-xs uppercase tracking-wider text-muted-foreground">System alerts</p>
             <h2 className="mt-1 text-base font-medium">Storage and egress guardrails</h2>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
-              <div className="rounded-md border border-border/50 bg-background/30 px-3 py-2">
+              <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
                 <p className="text-xs text-muted-foreground">Resume storage</p>
                 <p className="mt-1 text-sm font-medium">{formatBytes(resourceAlerts.resume_storage_bytes)}</p>
                 <Badge variant="outline" className={`mt-2 font-normal ${statusBadgeClass(resourceAlerts.storage_status)}`}>
                   {resourceAlerts.storage_status.toUpperCase()}
                 </Badge>
               </div>
-              <div className="rounded-md border border-border/50 bg-background/30 px-3 py-2">
+              <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
                 <p className="text-xs text-muted-foreground">Resume files</p>
                 <p className="mt-1 text-sm font-medium">{resourceAlerts.resume_file_count}</p>
               </div>
-              <div className="rounded-md border border-border/50 bg-background/30 px-3 py-2">
+              <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
                 <p className="text-xs text-muted-foreground">`extract-job-title` calls (24h)</p>
                 <p className="mt-1 text-sm font-medium">{resourceAlerts.extract_job_title_calls_24h}</p>
                 <Badge variant="outline" className={`mt-2 font-normal ${statusBadgeClass(resourceAlerts.egress_status)}`}>
@@ -313,7 +313,7 @@ export default function Admin() {
           </section>
         ) : null}
 
-        <section className="rounded-lg border border-border/40 bg-card/60 px-4 py-4">
+        <section className="rounded-lg border border-border bg-card px-4 py-4">
           <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Coverage status</p>
@@ -367,7 +367,7 @@ export default function Admin() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-border/40 bg-card/60 px-4 py-4">
+        <section className="rounded-lg border border-border bg-card px-4 py-4">
           <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-xs uppercase tracking-wider text-muted-foreground">Company activity</p>
@@ -391,7 +391,7 @@ export default function Admin() {
               </thead>
               <tbody>
                 {companyCoverageRows.slice(0, 40).map((row) => (
-                  <tr key={row.company.company_canonical} className="border-t border-border/40">
+                  <tr key={row.company.company_canonical} className="border-t border-border">
                     <td className="py-2 pr-3">{row.company.display_name}</td>
                     <td className="py-2 pr-3">{row.company.priority_tier}</td>
                     <td className="py-2 pr-3">
@@ -408,7 +408,7 @@ export default function Admin() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-border/40 bg-card/60 px-4 py-4">
+        <section className="rounded-lg border border-border bg-card px-4 py-4">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Coverage gaps</p>
           <h2 className="mt-1 text-base font-medium">Tracked companies with zero active jobs</h2>
           {coverageGapRows.length === 0 ? (

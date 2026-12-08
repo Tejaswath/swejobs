@@ -81,7 +81,7 @@ export function SavedJobsPanel() {
       <div className="space-y-4">
 
         {!isEmpty ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/50 bg-card/40 px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2">
             <div className="flex items-center gap-2">
               <Checkbox
                 checked={allSelected}
@@ -142,7 +142,7 @@ export function SavedJobsPanel() {
                 return (
                   <div
                     key={item.id}
-                    className="group flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-card/40 px-4 py-3"
+                    className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <Checkbox
