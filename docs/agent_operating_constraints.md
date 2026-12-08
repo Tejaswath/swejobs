@@ -13,7 +13,7 @@ This is the operating contract for any agent changing or operating SweJobs. Read
 5. Never expose `SUPABASE_SERVICE_ROLE_KEY` to Vite, Vercel client variables, browser code, or the extension.
 6. Never delete jobs referenced by `tracked_jobs` or `applications`.
 7. Storage maintenance is dry-run first. Mutation requires the explicit `--confirm` form.
-8. Pipeline changes are not deployed by pushing to `main`. They require the manual Azure worker deployment workflow.
+8. Since 2026-12-08 the worker runs as the scheduled GitHub Actions workflow `Ingest jobs` (`.github/workflows/ingest.yml`) from `main`: merging pipeline changes to `main` deploys them on the next 3-hourly run. The Azure App Service is retired (see RUNBOOK.md).
 9. Frontend changes on `main` deploy through Vercel. Confirm whether a change is frontend-only before touching Azure.
 10. Preserve unrelated dirty files. Stage named files only. Do not commit `.env`, reports containing production data, local archives, or extension ZIPs unless the task is an intentional extension release.
 
@@ -22,7 +22,7 @@ This is the operating contract for any agent changing or operating SweJobs. Read
 | Component | Host | Deployment behavior |
 | --- | --- | --- |
 | React/Vite frontend | Vercel | Deploys from `main` automatically |
-| Python ingestion worker | Azure App Service | Manual GitHub Actions workflow only |
+| Python ingestion worker | GitHub Actions schedule (`ingest.yml`) | Runs from `main` every 3 h |
 | Database, Auth, Storage, Edge Functions | Supabase | Migrations/functions are deployed separately |
 | Chrome extension | Local/store release artifact | Build separately; a ZIP is not a frontend deployment |
 

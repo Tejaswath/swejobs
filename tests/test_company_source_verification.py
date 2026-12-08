@@ -31,6 +31,18 @@ class CompanySourceVerificationTests(unittest.TestCase):
         feeds = {feed.feed_key: feed for feed in load_company_feeds("pipeline/config/company_feeds.yaml")}
         for feed_key in (
             "adyen_greenhouse",
+            "funnel_teamtailor",
+            "inriver_teamtailor",
+        ):
+            with self.subTest(feed_key=feed_key):
+                self.assertIn(feed_key, feeds)
+                self.assertTrue(feeds[feed_key].enabled, f"{feed_key} should be enabled for Phase 5 supply")
+
+    def test_boards_verified_dead_on_2026_12_08_stay_disabled(self) -> None:
+        # These Greenhouse/Lever boards returned 404 in a live probe on 2026-12-08 (companies
+        # moved ATS). Re-enable one only after pointing it at a working source.
+        feeds = {feed.feed_key: feed for feed in load_company_feeds("pipeline/config/company_feeds.yaml")}
+        for feed_key in (
             "ericsson_greenhouse",
             "volvo_cars_greenhouse",
             "kry_lever",
@@ -38,12 +50,10 @@ class CompanySourceVerificationTests(unittest.TestCase):
             "trustly_greenhouse",
             "embark_studios_greenhouse",
             "betsson_greenhouse",
-            "funnel_teamtailor",
-            "inriver_teamtailor",
         ):
             with self.subTest(feed_key=feed_key):
                 self.assertIn(feed_key, feeds)
-                self.assertTrue(feeds[feed_key].enabled, f"{feed_key} should be enabled for Phase 5 supply")
+                self.assertFalse(feeds[feed_key].enabled, f"{feed_key} 404s; fix its source before enabling")
 
     def test_configured_feed_is_verifiable_without_registry_duplicate(self) -> None:
         pipeline = object.__new__(IngestionPipeline)

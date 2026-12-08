@@ -2,6 +2,38 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_env_file(path: str | os.PathLike[str] | None = None) -> int:
+    """Load KEY=VALUE pairs from a local .env file into os.environ (stdlib only, any OS).
+
+    Variables already set in the environment win, so GitHub Actions secrets and shell
+    exports are never overridden. A missing file is a no-op. Returns the count loaded.
+    """
+    env_path = Path(path) if path is not None else REPO_ROOT / ".env"
+    if not env_path.is_file():
+        return 0
+    loaded = 0
+    for raw_line in env_path.read_text(encoding="utf-8-sig").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].lstrip()
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+            value = value[1:-1]
+        elif " #" in value:
+            value = value.split(" #", 1)[0].rstrip()
+        if key and key not in os.environ:
+            os.environ[key] = value
+            loaded += 1
+    return loaded
 
 
 @dataclass(frozen=True)
@@ -55,6 +87,8 @@ class Settings:
     translation_batch_size: int
     translation_max_chars: int
     translation_timeout_seconds: int
+    store_raw_json: bool = False
+    max_db_size_mb: int = 350
 
 
 def _required(name: str) -> str:
@@ -123,7 +157,9 @@ def load_settings() -> Settings:
         compaction_weekly_digest_days=int(os.getenv("COMPACTION_WEEKLY_DIGEST_DAYS", "180")),
         compaction_in_app_alert_unread_days=int(os.getenv("COMPACTION_IN_APP_ALERT_UNREAD_DAYS", "90")),
         compaction_in_app_alert_read_days=int(os.getenv("COMPACTION_IN_APP_ALERT_READ_DAYS", "30")),
-        max_active_jobs=max(1, int(os.getenv("MAX_ACTIVE_JOBS", "15000"))),
+        max_active_jobs=max(1, int(os.getenv("MAX_ACTIVE_JOBS", "2000"))),
+        store_raw_json=_bool("STORE_RAW_JSON", False),
+        max_db_size_mb=max(50, int(os.getenv("MAX_DB_SIZE_MB", "350"))),
         jobtech_topup_enabled=_bool("JOBTECH_TOPUP_ENABLED", False),
         jobtech_topup_limit=max(1, int(os.getenv("JOBTECH_TOPUP_LIMIT", "100"))),
         jobtech_topup_interval_cycles=max(1, int(os.getenv("JOBTECH_TOPUP_INTERVAL_CYCLES", "6"))),

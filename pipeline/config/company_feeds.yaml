@@ -29,7 +29,7 @@ feeds:
     provider: greenhouse
     slug_or_url: kambi
     company_canonical: kambi
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 20
     location_filters:
       - Stockholm
@@ -203,7 +203,7 @@ feeds:
     provider: greenhouse
     slug_or_url: king
     company_canonical: king
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 55
     location_filters:
       - Stockholm
@@ -226,7 +226,7 @@ feeds:
     provider: greenhouse
     slug_or_url: klarna
     company_canonical: klarna
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 60
     location_filters:
       - Stockholm
@@ -249,7 +249,7 @@ feeds:
     provider: greenhouse
     slug_or_url: zalando
     company_canonical: zalando
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 65
     location_filters:
       - Stockholm
@@ -272,7 +272,7 @@ feeds:
     provider: greenhouse
     slug_or_url: tink
     company_canonical: tink
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 70
     location_filters:
       - Stockholm
@@ -295,7 +295,7 @@ feeds:
     provider: greenhouse
     slug_or_url: schibsted
     company_canonical: schibsted
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 75
     location_filters:
       - Stockholm
@@ -317,7 +317,7 @@ feeds:
     provider: greenhouse
     slug_or_url: ea
     company_canonical: electronic arts
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 80
     location_filters:
       - Stockholm
@@ -340,7 +340,7 @@ feeds:
     provider: greenhouse
     slug_or_url: epidemicsound
     company_canonical: epidemic sound
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 85
     location_filters:
       - Stockholm
@@ -363,7 +363,7 @@ feeds:
     provider: teamtailor
     slug_or_url: https://careers.nexergroup.com/
     company_canonical: nexer
-    enabled: true
+    enabled: false  # 2026-12-08: board returns DNS failure; company moved ATS (JobTech still covers it)
     priority: 90
     location_filters:
       - Stockholm
@@ -385,7 +385,7 @@ feeds:
     provider: teamtailor
     slug_or_url: https://career.knowitgroup.com/
     company_canonical: knowit
-    enabled: true
+    enabled: false  # 2026-12-08: board returns DNS failure; company moved ATS (JobTech still covers it)
     priority: 95
     location_filters:
       - Stockholm
@@ -697,7 +697,7 @@ feeds:
     provider: greenhouse
     slug_or_url: volvocars
     company_canonical: volvo cars
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 15
     location_filters:
       - Stockholm
@@ -721,7 +721,7 @@ feeds:
     provider: greenhouse
     slug_or_url: ericsson
     company_canonical: ericsson
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 18
     location_filters:
       - Stockholm
@@ -743,7 +743,7 @@ feeds:
     provider: greenhouse
     slug_or_url: pleo
     company_canonical: pleo
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 38
     location_filters:
       - Stockholm
@@ -764,7 +764,7 @@ feeds:
     provider: greenhouse
     slug_or_url: embarkstudios
     company_canonical: embark studios
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 42
     location_filters:
       - Stockholm
@@ -785,7 +785,7 @@ feeds:
     provider: greenhouse
     slug_or_url: sinch
     company_canonical: sinch
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 48
     location_filters:
       - Stockholm
@@ -805,7 +805,7 @@ feeds:
     provider: lever
     slug_or_url: kry
     company_canonical: kry
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 36
     location_filters:
       - Stockholm
@@ -847,7 +847,7 @@ feeds:
     provider: greenhouse
     slug_or_url: trustly
     company_canonical: trustly
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 46
     location_filters:
       - Stockholm
@@ -867,7 +867,7 @@ feeds:
     provider: greenhouse
     slug_or_url: betssongroup
     company_canonical: betsson
-    enabled: true
+    enabled: false  # 2026-12-08: board returns 404; company moved ATS (JobTech still covers it)
     priority: 52
     location_filters:
       - Stockholm

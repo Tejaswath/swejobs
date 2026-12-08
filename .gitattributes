@@ -1,0 +1,7 @@
+# Same line endings on macOS, Linux and Windows. Shell scripts and CI break with CRLF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.jpg binary
+*.pdf binary
+*.zip binary

@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from .logging_utils import configure_logging
 from .main import build_pipeline
-from .settings import load_settings
+from .settings import load_env_file, load_settings
 from .v3_runtime import recalculate_user_ranking, send_alerts
 
 logger = logging.getLogger(__name__)
@@ -255,6 +255,7 @@ def run_ats_only_forever(
 
 
 def main() -> None:
+    load_env_file()
     settings = load_settings()
     configure_logging(settings.log_level)
     pipeline, _ = build_pipeline()

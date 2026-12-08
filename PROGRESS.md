@@ -2,19 +2,25 @@
 
 Living snapshot of where the work stands. **Read this first every session.**
 
-_Last updated: 2026-06-25 (UX journey revamp)_
+_Last updated: 2026-12-08 (Stage 1 revival)_
 
 ## Current branch
-`feat/ux-journey-revamp` — honest résumé-gated fit, logged-out landing, résumé unlock, teaching empty states.
+`chore/revival-actions-worker` — revival: GitHub Actions worker, storage/egress diet, cross-platform dev, security fixes.
 
 ## Last activity (most recent first)
-- **UX journey revamp (`feat/ux-journey-revamp`)** — one honest fit signal (résumé-gated, Explore only); logged-out landing (How it works + live roles); résumé unlock on Overview/Explore; empty-state copy; deduped fit reasons vs keyword %.
-- **Overview matches + JD jump** — Top matches, `/jobs?selected=` deep-link, Read description scroll (prior branch).
-- **UX contrast/density** — traffic-light FitIndicator, Explore split placeholder (merged on main).
-- **UX clarity** — Overview focal action, FitIndicator, honest Saved Searches copy (merged).
+- **Revival (2026-12-08)** — Azure worker replaced by `.github/workflows/ingest.yml` (every 3 h) + `run-cycle` one-shot command with size guard and job summary; keep-alive workflow.
+  - Storage diet: changed-only writes (unchanged rows skipped), `raw_json` no longer stored, tag diffing, server-side reconcile filter with no `raw_json` download, `MAX_ACTIVE_JOBS` 15000 → 2000.
+  - Migration `20261208120000_retention_and_size_guard.sql`: `retention_policies` table, `run_retention()`, `db_size_report()`, nightly pg_cron job. **Applied to production: pending owner.**
+  - JobTech top-up cursor bug fixed (stale cursor walked September windows after the outage → everything rejected as stale).
+  - supabase-py 2.6.0 → 2.34.1 (accepts `sb_secret_` keys; legacy JWT keys retire early 2027).
+  - Cross-platform: `.env` auto-load, `tzdata`, Node extension build script, `.gitattributes`, UTF-8 curl decoding.
+  - Security: extension toast XSS fixed (`textContent`), no floating button and no recruiter scraping on LinkedIn.
+  - Production: hard cleanup done (owner-approved; backup `swejobs-2026-12-08.dump`): inactive jobs, old applications and dead log tables removed. 18 dead feeds (404/DNS) disabled.
+  - `RUNBOOK.md` added.
+- **UX journey revamp** — merged as PR #26 (2026-06-25).
 
-## Gates (last run on feat/ux-journey-revamp)
-96 Vitest · lint 0 errors · build OK · 88 pytest · security_check OK.
+## Gates (last run on chore/revival-actions-worker, 2026-12-08)
+99 Python tests · 96 Vitest · lint 0 errors (9 warnings) · build OK · extension bundles OK · security_check OK.
 
 ## Shipped surfaces
 - **Chrome extension 1.1.0** — capture, autofill, telemetry (`autofill_events` migration).
@@ -25,12 +31,14 @@ _Last updated: 2026-06-25 (UX journey revamp)_
 - **Overview top matches** — relevance-ranked picks; deep-link into Explore detail panel.
 
 ## In flight / to verify
-- [ ] Merge `feat/ux-journey-revamp` PR → Vercel auto-deploy.
-- [ ] Manual QA: logged-out landing, no fit without résumé, unlock card, empty states.
+- [ ] Owner: apply migration `20261208120000_retention_and_size_guard.sql` (SQL editor or `npx supabase db push`).
+- [ ] Two green **scheduled** `Ingest jobs` runs, then (ask first) remove `azure-worker-deploy.yml`, `pipeline/Dockerfile`, the health server and the poll loop.
+- [ ] Owner: confirm Vercel `VITE_SUPABASE_PUBLISHABLE_KEY` starts with `sb_publishable_`; disable Outreach SMTP secret in Supabase Edge Function env and revoke the Gmail app password.
+- [ ] Re-point dead feeds (Ericsson, Klarna, Volvo Cars, … moved to Workday/other ATS) or leave to JobTech coverage.
 
 ## Next steps
-1. Merge UX journey revamp PR and manual QA on production.
-2. Optional: Phase 5 supply expansion, Phase 6 multi-user hardening (gated).
+1. Finish Stage 1 checklist above.
+2. Stage 2 (apply copilot): capture rebuild, side panel, Today queue — see the revival brief.
 
 ## Out of scope (this cycle)
 First-run walkthrough wizard · email alerts · full JobTech poll.

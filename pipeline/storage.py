@@ -32,6 +32,43 @@ class SupabaseStorage:
     def _execute(self, fn, *, context: str):
         return run_with_backoff(fn, retries=5, context=context)
 
+    @staticmethod
+    def _is_missing_function(exc: Exception) -> bool:
+        text = str(getattr(exc, "code", "") or "") + " " + str(exc)
+        return "PGRST202" in text or "Could not find the function" in text
+
+    def run_retention(self, *, max_rows_per_table: int = 20000) -> dict[str, int] | None:
+        """Call the SQL run_retention() (driven by retention_policies). None if not migrated yet."""
+        try:
+            response = self.client.rpc("run_retention", {"p_max_rows_per_table": int(max_rows_per_table)}).execute()
+        except Exception as exc:  # noqa: BLE001
+            if self._is_missing_function(exc):
+                return None
+            raise
+        return {str(row["table_name"]): int(row["deleted"] or 0) for row in (response.data or [])}
+
+    def db_size_report(self) -> dict[str, Any] | None:
+        """{'database_bytes': int, 'tables': [...]}; None if the migration isn't applied yet."""
+        try:
+            response = self.client.rpc("db_size_report", {}).execute()
+        except Exception as exc:  # noqa: BLE001
+            if self._is_missing_function(exc):
+                return None
+            raise
+        data = response.data
+        if isinstance(data, list):
+            data = data[0] if data else None
+        return data if isinstance(data, dict) else None
+
+    def fetch_retention_policies(self) -> list[dict[str, Any]] | None:
+        try:
+            response = self.client.table("retention_policies").select(
+                "table_name,time_column,keep_days,extra_filter,note"
+            ).order("table_name").execute()
+        except Exception:  # noqa: BLE001
+            return None
+        return list(response.data or [])
+
     def get_ingestion_state(self, keys: list[str] | None = None) -> dict[str, str]:
         query = self.client.table("ingestion_state").select("key,value")
         if keys:
@@ -234,7 +271,7 @@ class SupabaseStorage:
     def fetch_active_jobtech_no_deadline_before(self, *, published_before: str, limit: int = 500) -> list[dict[str, Any]]:
         response = self._execute(
             lambda: self.client.table("jobs")
-            .select("id,published_at,raw_json")
+            .select("id,published_at,payload_hash")
             .eq("is_active", True)
             .eq("source_kind", "jobtech")
             .is_("application_deadline_date", "null")
@@ -314,7 +351,7 @@ class SupabaseStorage:
             return {}
 
         response = self._execute(
-            lambda: self.client.table("jobs").select("id,raw_json,payload_hash,is_active").in_("id", job_ids).execute(),
+            lambda: self.client.table("jobs").select("id,payload_hash,is_active").in_("id", job_ids).execute(),
             context="select existing jobs",
         )
         return {int(row["id"]): row for row in (response.data or [])}
@@ -329,7 +366,7 @@ class SupabaseStorage:
             values = [row["source_url"] for row in chunk]
             response = self._execute(
                 lambda values=values: self.client.table("jobs")
-                .select("id,source_url,raw_json,is_active")
+                .select("id,source_url,is_active")
                 .in_("source_url", values)
                 .execute(),
                 context="select jobs by source_url",
@@ -453,12 +490,19 @@ class SupabaseStorage:
         if not source_provider or not source_company_key:
             return []
 
+        # Filter by company on the server and never download raw_json: this query runs for
+        # every feed on every cycle, so pulling a whole provider's rows was an egress sink.
+        quoted_key = '"' + str(source_company_key).replace('"', "") + '"'
         response = self._execute(
             lambda: self.client.table("jobs")
-            .select("id,source_url,raw_json,source_company_key,company_canonical")
+            .select("id,source_url,payload_hash,source_company_key,company_canonical")
             .eq("is_active", True)
             .eq("source_provider", source_provider)
-            .limit(10000)
+            .or_(
+                f"source_company_key.eq.{quoted_key},"
+                f"and(source_company_key.is.null,company_canonical.eq.{quoted_key})"
+            )
+            .limit(2000)
             .execute(),
             context="fetch active jobs for company source",
         )
@@ -498,16 +542,36 @@ class SupabaseStorage:
         if not tags_by_job_id:
             return
 
+        # Diff instead of delete-and-reinsert: only touch tags that actually changed.
         job_ids = [int(job_id) for job_id in tags_by_job_id.keys()]
-        self._execute(
-            lambda: self.client.table("job_tags").delete().in_("job_id", job_ids).execute(),
-            context="delete old job tags",
-        )
+        current: dict[int, set[str]] = {job_id: set() for job_id in job_ids}
+        for chunk_ids in (job_ids[i : i + 200] for i in range(0, len(job_ids), 200)):
+            response = self._execute(
+                lambda chunk_ids=chunk_ids: self.client.table("job_tags")
+                .select("job_id,tag")
+                .in_("job_id", chunk_ids)
+                .execute(),
+                context="select current job tags",
+            )
+            for row in response.data or []:
+                current.setdefault(int(row["job_id"]), set()).add(str(row["tag"]))
 
         rows: list[dict[str, Any]] = []
         for job_id, tags in tags_by_job_id.items():
-            for tag in sorted(set(tags)):
-                rows.append({"job_id": int(job_id), "tag": tag})
+            job_id = int(job_id)
+            wanted = set(tags)
+            stale = sorted(current.get(job_id, set()) - wanted)
+            if stale:
+                self._execute(
+                    lambda job_id=job_id, stale=stale: self.client.table("job_tags")
+                    .delete()
+                    .eq("job_id", job_id)
+                    .in_("tag", stale)
+                    .execute(),
+                    context="delete stale job tags",
+                )
+            for tag in sorted(wanted - current.get(job_id, set())):
+                rows.append({"job_id": job_id, "tag": tag})
 
         for chunk in self._chunked(rows):
             self._execute(

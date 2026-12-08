@@ -9,10 +9,16 @@ This worker ingests JobTech data into Supabase with a usefulness layer.
 
 ## Setup
 
-1. Create a virtual environment.
+Works the same on macOS, Linux and Windows (Python 3.11+). Run from the repo root.
+
+1. Create a virtual environment:
+   - macOS/Linux: `python3 -m venv .venv && source .venv/bin/activate`
+   - Windows (PowerShell): `python -m venv .venv; .venv\Scripts\Activate.ps1`
 2. Install dependencies:
    - `pip install -r pipeline/requirements.txt`
-3. Copy `.env.example` to `.env` and fill pipeline variables.
+3. Copy `.env.example` to `.env` and fill pipeline variables. The CLI and worker load
+   the repo-root `.env` automatically; variables already set in the shell or in GitHub
+   Actions secrets take precedence, so no `export`/`source` step is needed.
 
 ## Commands
 

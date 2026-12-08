@@ -373,52 +373,8 @@ async function captureJobPage() {
 }
 
 function extractRecruiterFromLinkedIn() {
-  if (!location.href.includes("linkedin.com")) return null;
-
-  const hiringTeamSection =
-    document.querySelector("[class*='hiring-team']") ??
-    document.querySelector("[class*='hirer-card']") ??
-    document.querySelector("[data-test-id='hirer-card']");
-
-  if (hiringTeamSection) {
-    const nameEl = hiringTeamSection.querySelector("h3, [class*='name'], a[class*='app-aware-link']");
-    const titleEl = hiringTeamSection.querySelector("[class*='headline'], [class*='title'], p");
-    const profileLink = hiringTeamSection.querySelector("a[href*='linkedin.com/in/']");
-    const name = cleanText(nameEl?.textContent ?? "");
-    const title = cleanText(titleEl?.textContent ?? "");
-    if (name && name.length > 2 && name.length < 80) {
-      return {
-        name,
-        title: title || "",
-        company: "",
-        email: "",
-        linkedin_url: profileLink?.href ?? "",
-      };
-    }
-  }
-
-  if (location.href.includes("linkedin.com/in/")) {
-    const profileName = cleanText(
-      document.querySelector("h1.text-heading-xlarge")?.textContent ??
-        document.querySelector("h1[class*='inline']")?.textContent ??
-        "",
-    );
-    const profileTitle = cleanText(
-      document.querySelector("[data-field='headline']")?.textContent ??
-        document.querySelector(".text-body-medium")?.textContent ??
-        "",
-    );
-    if (profileName && profileName.length > 2) {
-      return {
-        name: profileName,
-        title: profileTitle || "",
-        company: "",
-        email: "",
-        linkedin_url: location.href.split("?")[0],
-      };
-    }
-  }
-
+  // Disabled: scraping LinkedIn hiring-team cards conflicts with LinkedIn's User Agreement.
+  // Contacts will be added explicitly by the user (Stage 2 "Add as contact"), never scraped.
   return null;
 }
 
@@ -536,7 +492,13 @@ function countApplicationLikeFields() {
   return score;
 }
 
+function isLinkedInPage() {
+  return /(^|\.)linkedin\.com$/i.test(location.hostname);
+}
+
 function shouldMountCaptureFab() {
+  // No injected overlays on LinkedIn (User Agreement); use the extension popup there.
+  if (isLinkedInPage()) return false;
   if (shouldShowCaptureFab(location.href)) return true;
   return countApplicationLikeFields() >= 2;
 }
@@ -606,7 +568,10 @@ function installCaptureFab() {
   async function showCaptureToast(result) {
     const company = String(result?.company_hint ?? "").trim() || "Role";
     const title = String(result?.role_title ?? "").trim() || "Captured";
-    toast.innerHTML = `<strong>${company}</strong>${title}<br>Open SweJobs to save.`;
+    // Scraped page text must never be parsed as HTML (XSS): build nodes and use textContent.
+    const strong = document.createElement("strong");
+    strong.textContent = company;
+    toast.replaceChildren(strong, document.createTextNode(title), document.createElement("br"), document.createTextNode("Open SweJobs to save."));
     toast.classList.add("visible");
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("visible"), 5000);

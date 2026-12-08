@@ -6,6 +6,9 @@ from datetime import UTC, datetime, timedelta
 from pipeline.ingest import IngestionPipeline
 from pipeline.target_profile import TargetProfile
 
+# Fixed clock: fixtures publish on 2026-06-15, so tests must not depend on today's date.
+FIXED_NOW = datetime(2026, 6, 16, 2, 0, tzinfo=UTC)
+
 
 class FakeStorage:
     def __init__(self) -> None:
@@ -242,7 +245,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         pipeline.client.events = [{"id": 21}, {"id": 22}]
         pipeline._prepare_records = lambda records: (rows, {21: ["backend"], 22: ["backend"]}, 1)  # type: ignore[method-assign]
 
-        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertEqual(report["status"], "dry_run")
         self.assertEqual(report["would_persist"], 1)
@@ -312,7 +315,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         ]
         pipeline._prepare_records = lambda records: (rows, {31: ["backend"], 32: ["noise"]}, 0)  # type: ignore[method-assign]
 
-        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertEqual(report["status"], "applied")
         self.assertEqual(report["persisted"], 1)
@@ -352,7 +355,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         ]
         pipeline._prepare_records = lambda records: (rows, {41: ["backend"]}, 1)  # type: ignore[method-assign]
 
-        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertEqual(report["duplicates"], 1)
         self.assertEqual(report["persisted"], 0)
@@ -385,7 +388,7 @@ class JobTechGuardrailTests(unittest.TestCase):
             1,
         )
 
-        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertEqual(report["fetched"], 2)
         self.assertEqual(report["unique_fetched"], 1)
@@ -422,7 +425,7 @@ class JobTechGuardrailTests(unittest.TestCase):
 
         pipeline.client.search_jobs = search_jobs  # type: ignore[method-assign]
 
-        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertFalse(report["overflow"])
         self.assertTrue(any(lane["window_splits"] > 0 for lane in report["lanes"]))
@@ -433,7 +436,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         pipeline = make_pipeline(storage)
         pipeline.client.total_override = 2501
 
-        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertTrue(report["overflow"])
         self.assertEqual(report["status"], "applied_with_lane_issues")
@@ -445,7 +448,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         pipeline.client.raise_on_query = "nyexaminerad"
 
         with self.assertRaisesRegex(RuntimeError, "search failed"):
-            pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21)
+            pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertFalse(any(key.startswith("jobtech_search:") for key in storage.state))
         self.assertEqual(storage.persisted_batches, [])
@@ -464,7 +467,7 @@ class JobTechGuardrailTests(unittest.TestCase):
         pipeline.client.events_by_query["junior"] = [{"id": index} for index in range(30)]
         pipeline._prepare_records = lambda records: ([], {}, 0)  # type: ignore[method-assign]
 
-        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         junior_lane = next(row for row in report["lanes"] if row["lane"] == "early_junior")
         self.assertEqual(junior_lane["offset"], 25)
@@ -473,12 +476,52 @@ class JobTechGuardrailTests(unittest.TestCase):
         self.assertEqual(storage.state["jobtech_search:early_junior:offset"], "0")
         self.assertEqual(storage.state["jobtech_search:early_junior:status"], "window_complete")
 
+    def test_jobtech_topup_jumps_ahead_when_completed_cursor_is_older_than_since_days(self) -> None:
+        # Worker was down for months: the saved window ends long before the useful lookback.
+        storage = FakeStorage()
+        storage.state.update(
+            {
+                "jobtech_search:general:window_start": "2026-02-01T00:00:00+00:00",
+                "jobtech_search:general:window_end": "2026-02-02T00:00:00+00:00",
+                "jobtech_search:general:status": "window_complete",
+            }
+        )
+        pipeline = make_pipeline(storage)
+        pipeline._prepare_records = lambda records: ([], {}, 0)  # type: ignore[method-assign]
+
+        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
+
+        general_lane = next(row for row in report["lanes"] if row["lane"] == "general")
+        window_start = datetime.fromisoformat(general_lane["window_start"])
+        self.assertGreaterEqual(window_start, FIXED_NOW - timedelta(days=21))
+
+    def test_jobtech_topup_continues_recent_completed_cursor_with_overlap(self) -> None:
+        storage = FakeStorage()
+        recent_end = FIXED_NOW - timedelta(hours=6)
+        storage.state.update(
+            {
+                "jobtech_search:general:window_start": (recent_end - timedelta(days=1)).isoformat(),
+                "jobtech_search:general:window_end": recent_end.isoformat(),
+                "jobtech_search:general:status": "window_complete",
+            }
+        )
+        pipeline = make_pipeline(storage)
+        pipeline._prepare_records = lambda records: ([], {}, 0)  # type: ignore[method-assign]
+
+        report = pipeline.run_jobtech_topup(limit=100, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
+
+        general_lane = next(row for row in report["lanes"] if row["lane"] == "general")
+        self.assertEqual(
+            datetime.fromisoformat(general_lane["window_start"]),
+            recent_end - timedelta(hours=2),
+        )
+
     def test_jobtech_topup_skips_over_budget(self) -> None:
         storage = FakeStorage()
         storage.active_jobs = 2
         pipeline = make_pipeline(storage)
 
-        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21)
+        report = pipeline.run_jobtech_topup(limit=50, apply=True, since_days=21, max_age_days=21, now=FIXED_NOW)
 
         self.assertEqual(report["status"], "skipped_active_job_budget")
         self.assertEqual(storage.persisted_batches, [])

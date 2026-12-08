@@ -92,7 +92,9 @@ def curl_fetch_text(
             target,
         ]
     )
-    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False
+    )
     if result.returncode != 0:
         error = (result.stderr or result.stdout or "").strip() or f"curl_exit_{result.returncode}"
         raise RuntimeError(error)

@@ -1,12 +1,27 @@
 name: Frontend CI
 
 on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "extension/**"
+      - ".github/workflows/frontend-ci.yml"
+      - "scripts/build-extension.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "extension/vite.config.ts"
+      - "tsconfig*.json"
+      - "eslint.config.js"
+      - "scripts/verify-extension-build.mjs"
+
   push:
     branches: [main]
     paths:
       - "src/**"
       - "extension/**"
       - ".github/workflows/frontend-ci.yml"
+      - "scripts/build-extension.mjs"
       - "package.json"
       - "package-lock.json"
       - "vite.config.ts"

@@ -100,5 +100,18 @@ def run_db_audit(storage: Any, settings: Any) -> dict[str, Any]:
             "weekly_digests_before": digests_cutoff,
             "email_logs_before": email_logs_cutoff,
         },
+        # Source of truth for retention since 20261208120000: the same rows drive SQL run_retention().
+        "retention_policies": _optional(storage, "fetch_retention_policies"),
+        "db_size": _optional(storage, "db_size_report"),
         "errors": errors,
     }
+
+
+def _optional(storage: Any, method: str) -> Any:
+    fn = getattr(storage, method, None)
+    if fn is None:
+        return None
+    try:
+        return fn()
+    except Exception as exc:  # noqa: BLE001
+        return {"error": str(exc)[:200]}
