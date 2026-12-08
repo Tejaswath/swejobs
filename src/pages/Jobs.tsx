@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,6 +16,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResumeUploadDialog } from "@/components/resumes/ResumeUploadDialog";
+import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
+import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import {
   MapPin,
   ChevronLeft,
@@ -334,6 +336,15 @@ function endOfCurrentWeek(date: Date): Date {
   return end;
 }
 
+type TrackTarget = {
+  jobId: number;
+  company: string;
+  title: string;
+  url: string | null;
+  employerName?: string | null;
+  roleFamily?: string | null;
+};
+
 export default function Jobs() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -380,6 +391,17 @@ export default function Jobs() {
       return new Set<number>();
     }
   });
+  const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
+  const hideJobId = useCallback((jobId: number) => {
+    setHiddenJobIds((previous) => {
+      const next = new Set(previous);
+      next.add(jobId);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("swejobs.jobs.hidden-ids", JSON.stringify(Array.from(next)));
+      }
+      return next;
+    });
+  }, []);
   const [tipDismissed, setTipDismissed] = useState(
     () => typeof window !== "undefined" && window.localStorage.getItem("swejobs.explore.tip-dismissed") === "true",
   );
@@ -1346,26 +1368,25 @@ export default function Jobs() {
   }, [selectedId]);
 
   const upsertTracking = useMutation({
-    mutationFn: async (values: { status: string; notes: string }) => {
-      const { error } = await supabase.from("tracked_jobs").upsert(
-        {
-          user_id: user!.id,
-          job_id: selectedId!,
-          status: values.status,
-          notes: values.notes,
-        },
-        { onConflict: "user_id,job_id" },
-      );
+    mutationFn: async (values: { status: string; notes?: string; target: TrackTarget }) => {
+      const { target } = values;
+      const row: { user_id: string; job_id: number; status: string; notes?: string } = {
+        user_id: user!.id,
+        job_id: target.jobId,
+        status: values.status,
+      };
+      if (values.notes !== undefined) row.notes = values.notes;
+      const { error } = await supabase.from("tracked_jobs").upsert(row, { onConflict: "user_id,job_id" });
       if (error) throw error;
 
-      if (values.status === "applied" && detail && selectedId) {
+      if (values.status === "applied") {
         const { error: applicationError } = await supabase.from("applications").upsert(
           buildSweJobsApplication({
             userId: user!.id,
-            jobId: selectedId,
-            company: detail.employer_name ?? "Unknown",
-            jobTitle: detail.headline,
-            jobUrl: detail.source_url,
+            jobId: target.jobId,
+            company: target.company,
+            jobTitle: target.title,
+            jobUrl: target.url,
           }),
           { onConflict: "user_id,request_id" },
         );
@@ -1373,22 +1394,21 @@ export default function Jobs() {
       }
     },
     onSuccess: (_data, values) => {
-      qc.invalidateQueries({ queryKey: ["tracked", selectedId] });
+      const { target } = values;
+      qc.invalidateQueries({ queryKey: ["tracked", target.jobId] });
       qc.invalidateQueries({ queryKey: ["applications", user?.id] });
       qc.invalidateQueries({ queryKey: ["tracked-statuses", user?.id] });
       qc.invalidateQueries({ queryKey: ["applied-job-ids", user?.id] });
       qc.invalidateQueries({ queryKey: ["overview-recent-activity", user?.id] });
-      if (selectedId && detail) {
-        void pushFeedbackEvent({
-          signalType: values.status === "applied" ? "apply" : "save",
-          jobId: selectedId,
-          employerName: detail.company_canonical || detail.employer_name,
-          roleFamily: detail.role_family,
-          sourceUrl: detail.source_url,
-        });
-      }
+      void pushFeedbackEvent({
+        signalType: values.status === "applied" ? "apply" : "save",
+        jobId: target.jobId,
+        employerName: target.employerName ?? target.company,
+        roleFamily: target.roleFamily ?? null,
+        sourceUrl: target.url,
+      });
       if (values.status === "applied") {
-        setAppliedFeedbackJobId(selectedId ?? null);
+        if (target.jobId === selectedId) setAppliedFeedbackJobId(target.jobId);
         toast({ title: "Added to Applications" });
       } else {
         toast({ title: "Saved" });
@@ -1554,6 +1574,49 @@ export default function Jobs() {
   const detailDisplayEmployer = detail
     ? companyDisplayName(detail.company_canonical, detail.employer_name)
     : "";
+  const detailTarget: TrackTarget | null =
+    detail && selectedId
+      ? {
+          jobId: selectedId,
+          company: detail.employer_name ?? "Unknown",
+          title: detail.headline,
+          url: detail.source_url ?? null,
+          employerName: detail.company_canonical || detail.employer_name,
+          roleFamily: detail.role_family,
+        }
+      : null;
+
+  useEffect(() => {
+    if (!user || typeof window === "undefined") return;
+    const checkForPrompt = () => {
+      if (document.visibilityState !== "visible") return;
+      const pending = takeEligiblePrompt(window.sessionStorage, window.localStorage, Date.now());
+      if (pending) setApplyPrompt(pending);
+    };
+    document.addEventListener("visibilitychange", checkForPrompt);
+    window.addEventListener("focus", checkForPrompt);
+    return () => {
+      document.removeEventListener("visibilitychange", checkForPrompt);
+      window.removeEventListener("focus", checkForPrompt);
+    };
+  }, [user]);
+
+  const answerApplyPrompt = (answer: "applied" | "not_for_me" | "later" | "dismiss") => {
+    const pending = applyPrompt;
+    if (!pending) return;
+    if (typeof window !== "undefined") markAsked(window.localStorage, pending.jobId);
+    setApplyPrompt(null);
+    const target: TrackTarget = { jobId: pending.jobId, company: pending.company, title: pending.title, url: pending.url };
+    if (answer === "applied") upsertTracking.mutate({ status: "applied", target });
+    else if (answer === "later") upsertTracking.mutate({ status: "saved", target });
+    else if (answer === "not_for_me") {
+      hideJobId(pending.jobId);
+      if (selectedId === pending.jobId) {
+        setSelectedId(null);
+        setSelectedIdx(-1);
+      }
+    }
+  };
   const detailProviderLabel = detail
     ? providerLabel(detail.source_provider || getCompanyRegistryEntryByCanonical(detail.company_canonical)?.provider)
     : "Unknown";
@@ -2183,9 +2246,9 @@ export default function Jobs() {
                             </span>
                             <span className="line-clamp-1">{displayEmployer}</span>
                             {isNew ? (
-                              <Badge className="ml-auto h-4 shrink-0 border-emerald-500/40 bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-200">
+                              <span className="ml-auto inline-flex h-4 shrink-0 items-center rounded-full border border-emerald-500/40 bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-200">
                                 NEW
-                              </Badge>
+                              </span>
                             ) : ageLabel ? (
                               <span className="ml-auto shrink-0 text-[10px] tabular-nums" title="Time since posted">
                                 {ageLabel}
@@ -2225,14 +2288,7 @@ export default function Jobs() {
                             className="absolute right-2 top-2.5 inline-flex h-6 items-center rounded border border-border/50 bg-background/80 px-1.5 text-[9px] text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
                             aria-label={`Hide ${(job.lang === "sv" ? job.headline_en : null) || job.headline}`}
                             onClick={() => {
-                              setHiddenJobIds((previous) => {
-                                const next = new Set(previous);
-                                next.add(job.id);
-                                if (typeof window !== "undefined") {
-                                  window.localStorage.setItem("swejobs.jobs.hidden-ids", JSON.stringify(Array.from(next)));
-                                }
-                                return next;
-                              });
+                              hideJobId(job.id);
                               void pushFeedbackEvent({
                                 signalType: "hide",
                                 jobId: job.id,
@@ -2392,7 +2448,22 @@ export default function Jobs() {
                     <div className="flex flex-wrap gap-2">
                       {detail.source_url && (
                         <Button asChild variant="default" size="sm" className="h-8 gap-1.5 text-xs">
-                          <a href={detail.source_url} target="_blank" rel="noopener noreferrer">
+                          <a
+                            href={detail.source_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => {
+                              if (!user || !detailTarget || typeof window === "undefined") return;
+                              if (appliedJobIds.has(detailTarget.jobId)) return;
+                              recordPostingOpen(window.sessionStorage, {
+                                jobId: detailTarget.jobId,
+                                title: detailTarget.title,
+                                company: detailDisplayEmployer || detailTarget.company,
+                                url: detailTarget.url,
+                                at: Date.now(),
+                              });
+                            }}
+                          >
                             <ExternalLink className="h-3 w-3" /> View posting
                           </a>
                         </Button>
@@ -2411,7 +2482,7 @@ export default function Jobs() {
                             size="sm"
                             variant={tracking?.status === "saved" ? "secondary" : "outline"}
                             className="h-8 text-xs"
-                            onClick={() => upsertTracking.mutate({ status: "saved", notes })}
+                            onClick={() => detailTarget && upsertTracking.mutate({ status: "saved", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending}
                           >
                             <Bookmark className="mr-1 h-3 w-3" /> Save
@@ -2423,7 +2494,7 @@ export default function Jobs() {
                               "h-8 text-xs",
                               selectedId && appliedJobIds.has(selectedId) && "bg-emerald-600 hover:bg-emerald-600/90",
                             )}
-                            onClick={() => upsertTracking.mutate({ status: "applied", notes })}
+                            onClick={() => detailTarget && upsertTracking.mutate({ status: "applied", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending || (selectedId != null && appliedJobIds.has(selectedId))}
                           >
                             <CheckCircle2 className="mr-1 h-3 w-3" /> I applied
@@ -2441,10 +2512,6 @@ export default function Jobs() {
                         </Button>
                       )}
                     </div>
-
-                    <p className="text-[11px] text-muted-foreground">
-                      Read the posting on the company site first. Use <span className="text-foreground">I applied</span> only after you submit an application.
-                    </p>
 
                     {selectedId && appliedFeedbackJobId === selectedId ? (
                       <p className="text-xs text-emerald-300">
@@ -2719,6 +2786,16 @@ export default function Jobs() {
           </AnimatePresence>
         </div>
       </div>
+      {applyPrompt ? (
+        <ApplyPromptBar
+          pending={applyPrompt}
+          busy={upsertTracking.isPending}
+          onApplied={() => answerApplyPrompt("applied")}
+          onNotForMe={() => answerApplyPrompt("not_for_me")}
+          onLater={() => answerApplyPrompt("later")}
+          onDismiss={() => answerApplyPrompt("dismiss")}
+        />
+      ) : null}
       {user ? (
         <ResumeUploadDialog
           open={resumeUploadOpen}
