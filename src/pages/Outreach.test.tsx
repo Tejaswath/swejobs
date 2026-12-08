@@ -84,6 +84,22 @@ const outreachRows = [
     drafted_at: null,
     open_events: [],
   },
+  {
+    id: "r4",
+    user_id: "user-1",
+    startup_id: "5",
+    company_name: "Epsilon",
+    company_website: "",
+    founder_name: "Noor Ali",
+    founder_title: "CEO",
+    linkedin_url: null,
+    email: "noor@epsilon.dev",
+    email_confidence: "high",
+    score: 4,
+    status: "sent",
+    sent_at: "2026-12-01T09:00:00.000Z",
+    open_events: ["2026-12-01T09:00:30.000Z", "2026-12-01T10:00:00.000Z", "2026-12-02T08:00:00.000Z"],
+  },
 ];
 
 const generate = vi.fn();
@@ -181,5 +197,11 @@ describe("Outreach", () => {
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: /Drafted/ }));
     expect(screen.getByRole("link", { name: /Open draft/ })).toHaveAttribute("href", "https://mail.google.com/mail/u/0/#drafts?compose=18c2f");
+  });
+
+  it("shows approximate opens on sent rows, ignoring your own first look", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("tab", { name: /Sent/ }));
+    expect(screen.getByLabelText("Opened about 2 times")).toHaveTextContent("2");
   });
 });

@@ -31,7 +31,12 @@ Deno.serve(async (request: Request) => {
       const supabase = createClient(supabaseUrl, serviceRoleKey, {
         auth: { persistSession: false, autoRefreshToken: false },
       });
-      await supabase.rpc("increment_email_open", { log_id: logId });
+      if (url.searchParams.get("kind") === "startup") {
+        // Startup outreach drafts (SweJobs → your Gmail): keeps up to 20 open timestamps per row.
+        await supabase.rpc("record_startup_open", { row_id: logId });
+      } else {
+        await supabase.rpc("increment_email_open", { log_id: logId });
+      }
     }
   } catch (_error) {
     // Keep pixel endpoint resilient for email clients.

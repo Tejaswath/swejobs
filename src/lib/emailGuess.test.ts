@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { domainFromWebsite, emailCandidates, guessEmail, hasMx } from "./emailGuess";
+import { domainFromWebsite, emailCandidates, guessEmail, guessFounderEmails, hasMx } from "./emailGuess";
 
 describe("domainFromWebsite", () => {
   it("handles missing scheme, www, paths and case", () => {
@@ -62,5 +62,17 @@ describe("hasMx", () => {
     }) as unknown as typeof fetch;
     expect(await hasMx("acme.dev", broken)).toBe(false);
     expect(await hasMx("", fakeFetch({ Status: 0, Answer: [{ type: 15 }] }))).toBe(false);
+  });
+});
+
+describe("guessFounderEmails", () => {
+  it("gives two founders with the same first name different addresses", () => {
+    const guesses = guessFounderEmails(["Alex Kim", "Alex Berg"], { domain: "x.io", teamSize: 2, hasMx: true });
+    expect(guesses.map((g) => g.email)).toEqual(["alex@x.io", "alex.berg@x.io"]);
+    expect(guesses[1].confidence).toBe("medium");
+  });
+
+  it("keeps empty guesses empty", () => {
+    expect(guessFounderEmails(["", "Ali"], { domain: "x.io", teamSize: 2, hasMx: true }).map((g) => g.email)).toEqual(["", "ali@x.io"]);
   });
 });

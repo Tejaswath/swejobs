@@ -9,6 +9,7 @@ import { getUserProfile } from "@/lib/profile";
 import { isMissingTableError } from "@/lib/outreach";
 import { buildDraft, DEFAULT_TEMPLATE, pickRole } from "@/lib/outreachDraft";
 import { capRemaining, pickRowsToDraft, statusPatch } from "@/lib/outreachGenerate";
+import { startupPixelUrl } from "@/lib/opens";
 import type { YcJob } from "@/lib/startups";
 
 export type OutreachSettings = Tables<"outreach_settings">;
@@ -121,7 +122,7 @@ export function useOutreachGmail(userId: string | undefined, rows: OutreachRow[]
             role: pickRole(startup?.jobs as YcJob[] | null),
           },
           profile: signature,
-          pixelUrl: null,
+          pixelUrl: settings.track_opens && import.meta.env.VITE_SUPABASE_URL ? startupPixelUrl(import.meta.env.VITE_SUPABASE_URL, row.id) : null,
         });
         return { key: row.id, to: row.email, ...draft };
       });

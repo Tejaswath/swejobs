@@ -55,3 +55,24 @@ export async function hasMx(domain: string, fetchImpl: typeof fetch = fetch): Pr
     return false;
   }
 }
+
+/**
+ * Guesses for several founders of one company. Two founders with the same first name would collide on
+ * first@domain, so the second gets the next unused pattern, at most medium confidence.
+ */
+export function guessFounderEmails(
+  names: string[],
+  company: { domain: string; teamSize: number | null; hasMx: boolean },
+): Array<{ email: string; confidence: EmailConfidence }> {
+  const used = new Set<string>();
+  return names.map((fullName) => {
+    const guess = guessEmail({ fullName, ...company });
+    if (!guess.email || !used.has(guess.email)) {
+      if (guess.email) used.add(guess.email);
+      return guess;
+    }
+    const next = emailCandidates(fullName, company.domain).find((email) => !used.has(email)) ?? "";
+    if (next) used.add(next);
+    return { email: next, confidence: next && guess.confidence !== "low" ? "medium" : "low" };
+  });
+}
