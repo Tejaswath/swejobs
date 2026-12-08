@@ -38,7 +38,7 @@ export default function SavedSearches() {
   };
 
   useEffect(() => {
-    document.title = "Saved Searches | SweJobs";
+    document.title = "Saved searches | SweJobs";
   }, []);
 
   const { data: searches } = useQuery({
@@ -214,7 +214,7 @@ export default function SavedSearches() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="font-mono text-2xl font-bold tracking-tight">Saved Searches</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Saved searches</h1>
             <p className="text-sm text-muted-foreground">
               Get notified about new matches
               {unreadAlerts > 0 ? ` · ${unreadAlerts} unread alerts` : ""}
@@ -340,7 +340,7 @@ export default function SavedSearches() {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1">
+                    <div className="flex items-center gap-2 rounded-md border border-border px-2 py-1">
                       {s.alerts_enabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
                       <Switch
                         checked={s.alerts_enabled ?? false}
@@ -425,9 +425,10 @@ export default function SavedSearches() {
           </div>
         )}
 
+        {(searches?.length ?? 0) > 0 || (inAppAlerts ?? []).length > 0 ? (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">In-app Alerts</CardTitle>
+            <CardTitle className="text-sm">Alerts</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {(inAppAlerts ?? []).length === 0 ? (
@@ -440,7 +441,7 @@ export default function SavedSearches() {
               (inAppAlerts ?? []).map((alert) => (
                 <div
                   key={alert.id}
-                  className="flex items-center justify-between gap-3 rounded-md border border-border/60 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="text-xs font-medium">{alert.title}</p>
@@ -474,6 +475,7 @@ export default function SavedSearches() {
             )}
           </CardContent>
         </Card>
+        ) : null}
       </div>
     </AppLayout>
   );

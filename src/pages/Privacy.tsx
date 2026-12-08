@@ -9,13 +9,13 @@ export default function Privacy() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">Privacy Policy</h1>
           <p className="text-sm text-muted-foreground">Last updated: April 12, 2026</p>
         </div>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Scope</CardTitle>
           </CardHeader>
@@ -28,7 +28,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Data We Process</CardTitle>
           </CardHeader>
@@ -48,7 +48,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">How We Use Data</CardTitle>
           </CardHeader>
@@ -64,7 +64,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Chrome Extension Permissions</CardTitle>
           </CardHeader>
@@ -85,7 +85,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Retention and Deletion</CardTitle>
           </CardHeader>
@@ -101,7 +101,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Third-Party Services</CardTitle>
           </CardHeader>
@@ -113,7 +113,7 @@ export default function Privacy() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/50">
+        <Card className="border-border">
           <CardHeader>
             <CardTitle className="text-base">Contact</CardTitle>
           </CardHeader>
