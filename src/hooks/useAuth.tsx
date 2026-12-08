@@ -90,7 +90,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         : `${window.location.pathname}${window.location.search}${window.location.hash}`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}${currentPath || "/"}` },
+      // select_account: Google shows its account chooser instead of reusing whichever account is signed in.
+      options: { redirectTo: `${window.location.origin}${currentPath || "/"}`, queryParams: { prompt: "select_account" } },
     });
     return { error: error as Error | null };
   };
