@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BellRing, CalendarClock, MessagesSquare, Send, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BellRing, CalendarClock, MessagesSquare, Send, Sparkles, TrendingUp } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 
@@ -24,10 +24,12 @@ type TodayJob = {
   company_canonical: string | null;
   application_deadline: string | null;
   published_at: string | null;
+  source_url?: string | null;
 };
 
-const JOB_COLUMNS = "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at";
-const NEW_LIMIT = 6;
+const JOB_COLUMNS = "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url";
+const NEW_LIMIT = 8;
+const FRESH_MS = 72 * 3_600_000;
 
 /** Signed-in home: what needs doing now, in the order you'd do it. */
 export default function Today({ previousVisitIso }: { previousVisitIso: string | null }) {
@@ -74,7 +76,8 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     },
   });
 
-  const since = previousVisitIso ?? new Date(Date.now() - 3 * 86_400_000).toISOString();
+  // Always the last three days: being early matters more than what you saw last time.
+  const since = new Date(Math.floor((Date.now() - FRESH_MS) / 3_600_000) * 3_600_000).toISOString();
   const newJobsQuery = useQuery({
     queryKey: ["today-new", since],
     staleTime: 5 * 60_000,
@@ -127,6 +130,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   const stageCounts = countByStage(applications, savedCountQuery.data ?? 0);
   const closingShown = closing.slice(0, CLOSING_LIMIT);
   const summary = [
+    newJobs.length > 0 ? `${newJobs.length} fresh role${newJobs.length === 1 ? "" : "s"}` : null,
     followUps.length > 0 ? `${followUps.length} follow-up${followUps.length === 1 ? "" : "s"} due` : null,
     closing.length > 0 ? `${closing.length} role${closing.length === 1 ? "" : "s"} closing this week` : null,
   ].filter(Boolean);
@@ -167,6 +171,22 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
           <TodaySection
+            icon={Sparkles}
+            title="Fresh roles"
+            count={newJobs.length}
+            empty="Nothing new in the last 3 days. The feed refreshes every 3 hours."
+            footer={
+              <Link to="/jobs" className="flex items-center justify-center gap-1 px-4 py-2.5 text-sm font-medium text-primary hover:bg-accent/50">
+                All new roles <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          >
+            {newJobs.map((job) => (
+              <FreshJobRow key={job.id} job={job} isNewSinceVisit={!!previousVisitIso && (job.published_at ?? "") > previousVisitIso} />
+            ))}
+          </TodaySection>
+
+          <TodaySection
             icon={BellRing}
             title="Follow-ups due"
             count={followUps.length}
@@ -188,6 +208,9 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
             ))}
           </TodaySection>
 
+        </div>
+
+        <div className="min-w-0 space-y-6">
           <TodaySection
             icon={CalendarClock}
             title="Closing this week"
@@ -219,9 +242,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
               );
             })}
           </TodaySection>
-        </div>
 
-        <div className="min-w-0 space-y-6">
           <section className="rounded-xl border border-border bg-card p-5 shadow-card">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">Your pipeline</h2>
@@ -250,20 +271,6 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
             </ul>
           </section>
 
-          <TodaySection
-            icon={Sparkles}
-            title={previousVisitIso ? "New since your last visit" : "New in the last 3 days"}
-            count={newJobs.length}
-            empty="No new matching roles yet. The job feed refreshes every 3 hours."
-          >
-            {newJobs.map((job) => (
-              <JobRow
-                key={job.id}
-                job={job}
-                meta={postedAgeShort(job.published_at) === "today" ? "Today" : `${postedAgeShort(job.published_at) ?? ""} ago`}
-              />
-            ))}
-          </TodaySection>
         </div>
       </div>
     </div>
@@ -313,6 +320,38 @@ function TodaySection({
       )}
       {footer ? <div className="border-t border-border">{footer}</div> : null}
     </section>
+  );
+}
+
+/** A new role: open it in Explore, or go straight to the company's posting. */
+function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit: boolean }) {
+  const company = companyDisplayName(job.company_canonical, job.employer_name);
+  const age = postedAgeShort(job.published_at);
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/50">
+      <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+        <CompanyAvatar name={company} size="sm" />
+        <div className="min-w-0">
+          <p className="flex items-center gap-1.5 truncate text-sm font-medium">
+            {isNewSinceVisit ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-label="New since your last visit" /> : null}
+            <span className="truncate">{jobDisplayTitle(job)}</span>
+          </p>
+          <p className="truncate text-xs text-muted-foreground">{company}</p>
+        </div>
+      </Link>
+      {age ? <span className="shrink-0 text-xs font-medium tabular-nums text-success">{age}</span> : null}
+      {job.source_url ? (
+        <a
+          href={job.source_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Apply to ${jobDisplayTitle(job)}`}
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+        >
+          Apply <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      ) : null}
+    </div>
   );
 }
 

@@ -2,8 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { domainFromWebsite, guessFounderEmails, hasMx } from "@/lib/emailGuess";
+import { companySiteFromUrl, type FreshRole } from "@/lib/freshRoles";
 import { isMissingTableError } from "@/lib/outreach";
 import type { Founder, Startup } from "@/lib/startups";
 
@@ -75,6 +76,8 @@ export function useStartupOutreach(userId: string | undefined) {
 
 /** Up to two founders per company: the people most likely to read cold email. */
 const MAX_FOUNDERS = 2;
+/** Someone hiring right now: ranks above most Discover scores when drafts are picked. */
+const FRESH_ROLE_SCORE = 8;
 
 export function useOutreachActions(userId: string | undefined) {
   const queryClient = useQueryClient();
@@ -83,43 +86,80 @@ export function useOutreachActions(userId: string | undefined) {
   const onError = (error: unknown) =>
     toast({ title: "Something went wrong", description: error instanceof Error ? error.message : String(error), variant: "destructive" });
 
+  /** Founders from the YC page (cached server-side), best-guess emails, one outreach row each. */
+  const queueStartup = async (startup: Startup, score: number, extra: Array<{ email: string }> = []) => {
+    const { data, error } = await supabase.functions.invoke<{ founders: Founder[] }>("startup-founders", {
+      body: { startup_id: startup.id },
+    });
+    if (error) throw error;
+    const founders = (data?.founders ?? []).slice(0, MAX_FOUNDERS);
+    const domain = startup.domain || domainFromWebsite(startup.website);
+    const mx = await hasMx(domain);
+    const base = {
+      user_id: userId!,
+      startup_id: startup.id,
+      company_name: startup.name,
+      company_website: startup.website,
+      score,
+      status: "queued",
+    };
+    const guesses = guessFounderEmails(
+      founders.map((founder) => founder.name),
+      { domain, teamSize: startup.team_size, hasMx: mx },
+    );
+    const rows: TablesInsert<"startup_outreach">[] = founders.map((founder, index) => ({
+      ...base,
+      founder_name: founder.name,
+      founder_title: founder.title,
+      linkedin_url: founder.linkedin_url,
+      email: guesses[index].email,
+      email_confidence: guesses[index].confidence,
+    }));
+    const known = new Set(rows.map((row) => row.email).filter(Boolean));
+    // An address written in the job post is real: keep it next to the guesses.
+    for (const contact of extra) {
+      if (!known.has(contact.email)) rows.push({ ...base, founder_name: "", email: contact.email, email_confidence: "high" });
+    }
+    if (rows.length === 0) rows.push({ ...base, email_confidence: "low" });
+    const { error: insertError } = await supabase.from("startup_outreach").insert(rows);
+    if (insertError) throw insertError;
+    return rows.length;
+  };
+
   const queue = useMutation({
-    mutationFn: async ({ startup, score }: { startup: Startup; score: number }) => {
-      const { data, error } = await supabase.functions.invoke<{ founders: Founder[] }>("startup-founders", {
-        body: { startup_id: startup.id },
-      });
-      if (error) throw error;
-      const founders = (data?.founders ?? []).slice(0, MAX_FOUNDERS);
-      const domain = startup.domain || domainFromWebsite(startup.website);
-      const mx = await hasMx(domain);
-      const base = {
+    mutationFn: ({ startup, score }: { startup: Startup; score: number }) => queueStartup(startup, score),
+    onSuccess: invalidate,
+    onError,
+  });
+
+  /**
+   * From a fresh role: a YC company gets its founders looked up; anyone else is queued with the email from
+   * the post (or none, to fill in).
+   */
+  const reachOut = useMutation({
+    mutationFn: async (role: FreshRole) => {
+      const { data, error } = await supabase
+        .from("startups")
+        .select(DISCOVER_COLUMNS)
+        .ilike("name", role.company.replace(/[%_\\]/g, (char) => `\\${char}`))
+        .limit(1);
+      if (error && !isMissingTableError(error)) throw error;
+      const extra = role.email ? [{ email: role.email }] : [];
+      const match = data?.[0];
+      if (match) return queueStartup({ ...match, founders: null, jobs: null } as Startup, FRESH_ROLE_SCORE, extra);
+      const { error: insertError } = await supabase.from("startup_outreach").insert({
         user_id: userId!,
-        startup_id: startup.id,
-        company_name: startup.name,
-        company_website: startup.website,
-        score,
+        startup_id: null,
+        company_name: role.company,
+        company_website: companySiteFromUrl(role.url),
+        founder_name: "",
+        email: role.email ?? "",
+        email_confidence: role.email ? "high" : "low",
+        score: FRESH_ROLE_SCORE,
         status: "queued",
-      };
-      const guesses = guessFounderEmails(
-        founders.map((founder) => founder.name),
-        { domain, teamSize: startup.team_size, hasMx: mx },
-      );
-      const rows = founders.length
-        ? founders.map((founder, index) => {
-            const guess = guesses[index];
-            return {
-              ...base,
-              founder_name: founder.name,
-              founder_title: founder.title,
-              linkedin_url: founder.linkedin_url,
-              email: guess.email,
-              email_confidence: guess.confidence,
-            };
-          })
-        : [{ ...base, email_confidence: "low" }];
-      const { error: insertError } = await supabase.from("startup_outreach").insert(rows);
+      });
       if (insertError) throw insertError;
-      return rows.length;
+      return 1;
     },
     onSuccess: invalidate,
     onError,
@@ -191,5 +231,5 @@ export function useOutreachActions(userId: string | undefined) {
     onError,
   });
 
-  return { queue, skip, setStatus, updateContact, remove, addManual };
+  return { queue, reachOut, skip, setStatus, updateContact, remove, addManual };
 }

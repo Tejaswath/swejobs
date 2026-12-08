@@ -3,32 +3,27 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Startup } from "@/lib/startups";
+import type { FreshRole } from "@/lib/freshRoles";
 
-const startup = (overrides: Partial<Startup>): Startup => ({
-  id: "1",
-  slug: "acme",
-  name: "Acme",
-  website: "https://acme.dev",
-  domain: "acme.dev",
-  one_liner: "Developer tools for APIs",
-  batch: "Winter 2026",
-  batch_date: "2026-01-01",
-  team_size: 2,
-  locations: "Remote",
-  regions: ["Remote"],
-  tags: ["Developer Tools", "B2B"],
-  industry: "B2B",
-  is_hiring: true,
-  logo_url: null,
-  founders: null,
-  jobs: null,
+const NOW = Date.now();
+const fresh = (overrides: Partial<FreshRole>): FreshRole => ({
+  id: "hn-1",
+  source: "hn",
+  company: "Acme",
+  role: "Founding Engineer",
+  batch: "W26",
+  location: "Remote (EU)",
+  url: "https://acme.dev/jobs",
+  email: null,
+  postedAt: NOW - 3 * 3_600_000,
+  discussUrl: "https://news.ycombinator.com/item?id=1",
   ...overrides,
 });
 
-const queue = vi.fn();
+const reachOut = vi.fn();
 const actions = {
-  queue: { mutate: queue, isPending: false, variables: undefined },
+  queue: { mutate: vi.fn(), isPending: false, variables: undefined },
+  reachOut: { mutate: reachOut, isPending: false, variables: undefined },
   skip: { mutate: vi.fn(), isPending: false },
   setStatus: { mutate: vi.fn(), isPending: false },
   updateContact: { mutate: vi.fn(), isPending: false },
@@ -107,19 +102,19 @@ const sync = vi.fn();
 let connected = true;
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, loading: false }) }));
-vi.mock("@/hooks/useStartups", () => ({
-  useStartups: () => ({
-    data: {
-      startups: [
-        startup({ id: "old", name: "Oldco", batch: "Winter 2012", batch_date: "2012-01-01", team_size: 400, regions: ["United States of America"], locations: "SF", tags: [], one_liner: "Shops" }),
-        startup({ id: "1", name: "Acme" }),
-        startup({ id: "2", name: "Beta Labs" }),
-      ],
-      tableMissing: false,
-    },
+vi.mock("@/hooks/useFreshRoles", () => ({
+  useFreshRoles: () => ({
+    data: [
+      fresh({ id: "hn-old", company: "Lastweek", role: "Backend Engineer", postedAt: NOW - 4 * 86_400_000 }),
+      fresh({ id: "hn-new", company: "Acme" }),
+      fresh({ id: "wih-sf", company: "Bayco", role: "Engineer", location: "San Francisco", postedAt: NOW - 3_600_000 }),
+      fresh({ id: "wih-beta", company: "Beta Labs", role: "Engineer", postedAt: NOW - 60_000 }),
+    ],
     isLoading: false,
+    isError: false,
   }),
-  useUserSkills: () => ({ data: [] }),
+}));
+vi.mock("@/hooks/useStartups", () => ({
   useStartupOutreach: () => ({ data: { rows: outreachRows, tableMissing: false }, isLoading: false }),
   useOutreachActions: () => actions,
 }));
@@ -152,23 +147,39 @@ function renderPage() {
 
 describe("Outreach", () => {
   beforeEach(() => {
-    queue.mockReset();
+    reachOut.mockReset();
+    window.localStorage.clear();
     generate.mockReset();
     connected = true;
   });
 
-  it("lists hiring startups best fit first and hides ones already in your outreach", () => {
+  it("lists fresh roles newest first, near you, without companies already in your outreach", () => {
     renderPage();
-    const list = screen.getByRole("list", { name: "Startups" });
-    const names = within(list).getAllByRole("heading", { level: 3 }).map((node) => node.textContent);
-    expect(names).toEqual(["Acme", "Oldco"]);
-    expect(within(list).getAllByLabelText(/Fit score/)[0]).toHaveTextContent(/\d+/);
+    const list = screen.getByRole("list", { name: "Fresh roles" });
+    expect(within(list).getAllByRole("heading", { level: 3 }).map((node) => node.textContent)).toEqual(["Founding Engineer", "Backend Engineer"]);
+    expect(within(list).getByText("New today")).toBeInTheDocument();
+    expect(within(list).getByText("This week")).toBeInTheDocument();
+    expect(within(list).getByText("Acme · YC W26 · Remote (EU)")).toBeInTheDocument();
   });
 
-  it("queues a startup with its score", () => {
+  it("shows roles anywhere when Europe & remote is switched off", () => {
     renderPage();
-    fireEvent.click(screen.getAllByRole("button", { name: /Queue Acme/ })[0]);
-    expect(queue).toHaveBeenCalledWith(expect.objectContaining({ startup: expect.objectContaining({ id: "1" }), score: expect.any(Number) }));
+    fireEvent.click(screen.getByRole("button", { name: "Europe & remote" }));
+    expect(screen.getByText("Bayco · YC W26 · San Francisco")).toBeInTheDocument();
+  });
+
+  it("links Apply to the posting and queues on Reach out", () => {
+    renderPage();
+    expect(screen.getByRole("link", { name: "Apply to Acme" })).toHaveAttribute("href", "https://acme.dev/jobs");
+    fireEvent.click(screen.getByRole("button", { name: "Reach out to Acme" }));
+    expect(reachOut).toHaveBeenCalledWith(expect.objectContaining({ id: "hn-new" }), expect.anything());
+  });
+
+  it("remembers skipped roles", () => {
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Skip Acme" }));
+    expect(screen.queryByRole("button", { name: "Reach out to Acme" })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("swejobs.outreach.fresh-dismissed")).toContain("hn-new");
   });
 
   it("shows queued founders with a count and asks for an email when confidence is low", () => {
