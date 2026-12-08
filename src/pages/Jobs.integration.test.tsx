@@ -33,7 +33,7 @@ const supabase = vi.hoisted(() => {
     region: "Stockholm",
     lang: "en",
     remote_flag: false,
-    published_at: "2026-06-15T08:00:00+00:00",
+    published_at: new Date(Date.now() - 2 * 86_400_000).toISOString(),
     application_deadline: null,
     employment_type: "Permanent",
     working_hours: "Full-time",
@@ -124,6 +124,9 @@ const supabase = vi.hoisted(() => {
     setResumeRows: (rows: typeof resumeRows) => {
       resumeRows = rows;
     },
+    setJobPublishedAt: (value: string) => {
+      job.published_at = value;
+    },
   };
 });
 
@@ -141,6 +144,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 describe("Jobs page", () => {
   beforeEach(() => {
+    window.localStorage.clear();
+    supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
     supabase.setResumeRows([
       {
         id: "resume-1",
@@ -276,8 +281,9 @@ describe("Jobs page", () => {
 
     fireEvent.keyDown(openDetails, { key: "Enter" });
     expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
-    const viewPostingLink = screen.getByRole("link", { name: "View posting" });
-    expect(viewPostingLink.querySelector("button")).toBeNull();
+    const applyLink = screen.getByRole("link", { name: "Apply" });
+    expect(applyLink.querySelector("button")).toBeNull();
+    expect(screen.getByText(/Early ·/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close job details" }));
     await waitFor(() => {
@@ -298,7 +304,7 @@ describe("Jobs page", () => {
     );
 
     expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Read description/i })).toBeInTheDocument();
+    expect(screen.getByText("Build reliable backend services.")).toBeInTheDocument();
   });
 
   it("hides fit meter when no résumé is available", async () => {
@@ -320,7 +326,7 @@ describe("Jobs page", () => {
     fireEvent.click(screen.getByText("Backend Engineer"));
     expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
     expect(screen.queryByLabelText(/fit,/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Add résumé to see your fit/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Check your fit/i })).toBeInTheDocument();
   });
 
   it("restores search filters from the URL", async () => {
@@ -354,9 +360,25 @@ describe("Jobs page", () => {
     );
 
     fireEvent.click(await screen.findByText("Backend Engineer"));
-    expect(await screen.findByText("See keyword match details")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Add résumé to see your fit" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Check your fit" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("Add a résumé")).toBeInTheDocument();
+  });
+
+  it("hides roles older than two weeks until you ask for older ones", async () => {
+    supabase.setJobPublishedAt(new Date(Date.now() - 40 * 86_400_000).toISOString());
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Show older roles" }));
+    expect(await screen.findByRole("button", { name: "Open details for Backend Engineer" })).toBeInTheDocument();
   });
 });

@@ -70,17 +70,21 @@ export function JobTimingStrip({
 
   return (
     <div className="space-y-2" data-testid="job-timing-strip">
-      <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <dl className="flex flex-wrap items-center gap-1.5">
         {facts.map((fact) => (
           <div
             key={fact.key}
-            className={cn("relative rounded-lg border px-3 py-2.5", fact.key === "deadline" && "col-span-2 lg:col-span-1", fact.className ?? "border-border bg-muted/40")}
+            title={fact.label}
+            className={cn(
+              "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs",
+              fact.className ?? "border-border bg-muted/40",
+            )}
           >
-            <dt className="flex items-center gap-1.5 text-2xs font-medium uppercase tracking-wide text-muted-foreground">
-              <fact.icon className="h-3 w-3" />
-              {fact.label}
+            <dt className="text-muted-foreground">
+              <fact.icon className="h-3.5 w-3.5" aria-hidden />
+              <span className="sr-only">{fact.label}</span>
             </dt>
-            <dd className={cn("mt-1 text-sm font-medium leading-snug", fact.valueClassName ?? "text-foreground")}>{fact.value}</dd>
+            <dd className={cn("font-medium", fact.valueClassName ?? "text-foreground")}>{fact.value}</dd>
             {fact.key === "deadline" && calendarEvent ? <AddToCalendar event={calendarEvent} /> : null}
           </div>
         ))}
@@ -88,7 +92,7 @@ export function JobTimingStrip({
       {timing.possiblyStale && (
         <p className="flex items-center gap-1.5 text-xs text-warning">
           <AlertTriangle className="h-3.5 w-3.5" />
-          Open for a while with no deadline. Check the posting is still live before tailoring.
+          Old posting. Check it's still open.
         </p>
       )}
     </div>
@@ -101,9 +105,9 @@ function AddToCalendar({ event }: { event: DeadlineEvent }) {
       <DropdownMenuTrigger
         aria-label="Add deadline to calendar (optional)"
         title="Add to calendar"
-        className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground opacity-60 hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-mr-1 rounded-full p-0.5 text-muted-foreground opacity-70 hover:bg-accent hover:text-foreground hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <CalendarPlus className="h-4 w-4" />
+        <CalendarPlus className="h-3.5 w-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-52">
         <DropdownMenuItem asChild>
