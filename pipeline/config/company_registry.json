@@ -2388,6 +2388,30 @@
       "provider": "teamtailor",
       "provider_identifier": "billogram",
       "notes": "Connected via Teamtailor JSON feed (verified 2026-12-08)"
+    },
+    {
+      "company_canonical": "neo4j",
+      "display_name": "Neo4j",
+      "priority_tier": "B",
+      "category": "product",
+      "markets": [
+        "malmo",
+        "sweden"
+      ],
+      "aliases": [],
+      "provider_order": [
+        "greenhouse",
+        "ashby",
+        "lever",
+        "teamtailor",
+        "smartrecruiters",
+        "workday",
+        "html_fallback"
+      ],
+      "status": "connected",
+      "provider": "greenhouse",
+      "provider_identifier": "neo4j",
+      "notes": "Connected via Greenhouse (verified 2026-12-08)"
     }
   ]
 }

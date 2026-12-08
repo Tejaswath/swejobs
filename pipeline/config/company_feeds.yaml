@@ -2879,3 +2879,35 @@ feeds:
       - graduate
       - trainee
       - intern
+
+  - feed_key: neo4j_greenhouse
+    display_name: Neo4j
+    provider: greenhouse
+    slug_or_url: neo4j
+    company_canonical: neo4j
+    enabled: true  # 2026-12-08: engineering hub in Malmö; 15 roles in dry run
+    priority: 95
+    location_filters:
+      - Malmö
+      - Malmo
+      - Lund
+      - Stockholm
+      - Sweden
+    keywords_any:
+      - engineer
+      - engineering
+      - developer
+      - software
+      - backend
+      - frontend
+      - fullstack
+      - full-stack
+      - platform
+      - data
+      - devops
+      - sre
+      - security
+      - cloud
+      - infrastructure
+      - graduate
+      - intern
