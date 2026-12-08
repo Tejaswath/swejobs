@@ -11,6 +11,18 @@ T = TypeVar("T")
 logger = logging.getLogger(__name__)
 
 
+# Postgres error classes that retrying cannot fix: 22 = bad data, 23 = integrity (foreign key, unique, not null).
+_PERMANENT_SQLSTATE_CLASSES = ("22", "23")
+
+
+def is_permanent_db_error(exc: BaseException) -> bool:
+    """True for database errors that will fail the same way on every retry."""
+    code = getattr(exc, "code", None)
+    if not code and exc.args and isinstance(exc.args[0], dict):
+        code = exc.args[0].get("code")
+    return isinstance(code, str) and len(code) == 5 and code[:2] in _PERMANENT_SQLSTATE_CLASSES
+
+
 def run_with_backoff(
     operation: Callable[[], T],
     *,

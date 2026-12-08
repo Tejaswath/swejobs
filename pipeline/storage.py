@@ -9,7 +9,7 @@ from typing import Any
 
 from supabase import Client, create_client
 
-from .retry_utils import run_with_backoff
+from .retry_utils import is_permanent_db_error, run_with_backoff
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ class SupabaseStorage:
             yield rows[i : i + size]
 
     def _execute(self, fn, *, context: str):
-        return run_with_backoff(fn, retries=5, context=context)
+        return run_with_backoff(fn, retries=5, context=context, should_retry=lambda exc: not is_permanent_db_error(exc))
 
     @staticmethod
     def _is_missing_function(exc: Exception) -> bool:

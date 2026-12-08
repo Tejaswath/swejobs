@@ -287,6 +287,30 @@ def lens_matches(
     return _bool(feed.get("enabled")) and _bool(feed.get("high_signal_eligible")) and band in _HIGH_SIGNAL_BANDS
 
 
+def feed_registry_row(feed: Any) -> dict[str, Any]:
+    return {
+        "feed_key": feed.feed_key,
+        "provider": feed.provider,
+        "company_canonical": feed.company_canonical,
+        "enabled": bool(feed.enabled),
+        "high_signal_eligible": bool(feed.enabled),
+        "quality_band": "verified" if bool(feed.enabled) else "candidate",
+    }
+
+
+def register_missing_feeds(storage: Any, feeds: list[Any]) -> int:
+    """Add feeds from the YAML that the DB registry lacks (jobs reference it by foreign key).
+    Existing rows are never touched, so promotions and demotions survive."""
+    keys = [feed.feed_key for feed in feeds]
+    if not keys:
+        return 0
+    known = {str(row.get("feed_key")) for row in storage.fetch_source_feed_registry(feed_keys=keys)}
+    missing = [feed_registry_row(feed) for feed in feeds if feed.feed_key not in known]
+    if not missing:
+        return 0
+    return int(storage.upsert_source_feed_registry_rows(missing))
+
+
 def sync_feed_registry_from_yaml(
     storage: SupabaseStorage,
     *,
