@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deadlineShowsInList, listCareerLabel, listLocationHint } from "@/lib/jobListDisplay";
+import { deadlineShowsInList, jobTimingSummary, listCareerLabel, listLocationHint } from "@/lib/jobListDisplay";
 
 describe("jobListDisplay", () => {
   it("hides unspecified career labels in the default list", () => {
@@ -21,5 +21,34 @@ describe("jobListDisplay", () => {
   it("prefers remote over municipality in the list hint", () => {
     expect(listLocationHint({ municipality: "Stockholm", remote_flag: true })).toBe("Remote");
     expect(listLocationHint({ municipality: "Stockholm", remote_flag: false })).toBe("Stockholm");
+  });
+});
+
+describe("jobTimingSummary", () => {
+  const now = new Date(2026, 11, 8, 10, 0, 0); // Tue 8 Dec 2026, local time
+
+  it("spells out the deadline with days left", () => {
+    const summary = jobTimingSummary("2026-12-10", "2026-12-01T09:00:00Z", now);
+    expect(summary.deadlineLabel).toBe("Apply by Thu 10 Dec · 2 days left");
+    expect(summary.deadlineTone).toBe("soon");
+    expect(summary.postedLabel).toBe("Posted 7 days ago");
+    expect(summary.possiblyStale).toBe(false);
+  });
+
+  it("flags today and tomorrow as urgent", () => {
+    expect(jobTimingSummary("2026-12-08", null, now).deadlineLabel).toBe("Closes today (Tue 8 Dec)");
+    expect(jobTimingSummary("2026-12-09", null, now).deadlineTone).toBe("urgent");
+  });
+
+  it("uses a calm tone for far deadlines", () => {
+    expect(jobTimingSummary("2027-01-15", null, now).deadlineTone).toBe("normal");
+  });
+
+  it("says when no deadline is listed and marks long-open postings", () => {
+    const summary = jobTimingSummary(null, "2026-09-28T10:19:51Z", now);
+    expect(summary.deadlineLabel).toBe("No deadline listed");
+    expect(summary.deadlineTone).toBe("none");
+    expect(summary.postedLabel).toBe("Posted 2 months ago");
+    expect(summary.possiblyStale).toBe(true);
   });
 });
