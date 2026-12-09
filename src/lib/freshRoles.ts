@@ -134,12 +134,27 @@ export function companySiteFromUrl(url: string | null): string {
 
 const key = (role: FreshRole) => `${role.company.toLowerCase()}|${role.role.toLowerCase()}`;
 
-/** Newest first, last 30 days, one per company and role, minus companies you already reached. */
+const SENIOR_WORDS = /\b(senior|sr\.?|staff|principal|lead|head of|director|vp|vice president)\b/i;
+const JUNIOR_WORDS = /\b(junior|jr\.?|graduate|new grad|entry[- ]level|intern(ship)?|early[- ]career|associate)\b/i;
+const YEARS = /(\d{1,2})\s*\+?\s*(?:yrs?|years?)\b/gi;
+
+/** Posts for senior people only: a senior title without a junior one, or asking for 5+ years. */
+export function isSeniorOnly(text: string): boolean {
+  if (JUNIOR_WORDS.test(text)) return false;
+  if (SENIOR_WORDS.test(text)) return true;
+  for (const match of text.matchAll(YEARS)) {
+    if (Number(match[1]) >= 5) return true;
+  }
+  return false;
+}
+
+/** Newest first, last 30 days, one per company and role, minus companies you already reached and senior-only posts. */
 export function mergeFreshRoles(roles: FreshRole[], options: { now: number; exclude?: Set<string> }): FreshRole[] {
   const cutoff = options.now - MAX_AGE_DAYS * DAY;
   const seen = new Set<string>();
   return [...roles]
     .filter((role) => role.postedAt >= cutoff && role.company && !options.exclude?.has(role.company.toLowerCase()))
+    .filter((role) => !isSeniorOnly(role.role))
     .sort((a, b) => b.postedAt - a.postedAt)
     .filter((role) => {
       const id = key(role);

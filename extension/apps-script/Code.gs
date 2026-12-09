@@ -61,12 +61,14 @@ function createDrafts_(drafts) {
   return drafts.slice(0, MAX_DRAFTS).map(function (draft) {
     try {
       if (!draft.to || String(draft.to).indexOf("@") < 1) throw new Error("Invalid email");
-      var created = GmailApp.createDraft(String(draft.to), String(draft.subject || ""), String(draft.text || ""), {
-        htmlBody: String(draft.html || ""),
-      });
+      var attachments = attachments_(draft.attachments);
+      var options = { htmlBody: String(draft.html || "") };
+      if (attachments.length) options.attachments = attachments;
+      var created = GmailApp.createDraft(String(draft.to), String(draft.subject || ""), String(draft.text || ""), options);
       var message = created.getMessage();
       return {
         key: draft.key,
+        attached: attachments.length,
         draftId: created.getId(),
         messageId: message.getId(),
         threadId: message.getThread().getId(),
@@ -74,6 +76,16 @@ function createDrafts_(drafts) {
     } catch (err) {
       return { key: draft.key, error: String(err && err.message ? err.message : err) };
     }
+  });
+}
+
+// Files sent by SweJobs (your CV) as base64 in the request body. At most 2 files, 5 MB each.
+function attachments_(list) {
+  if (!list || !list.length) return [];
+  return list.slice(0, 2).map(function (file) {
+    var bytes = Utilities.base64Decode(String(file.base64 || ""));
+    if (bytes.length > 5 * 1024 * 1024) throw new Error("Attachment too large");
+    return Utilities.newBlob(bytes, String(file.mimeType || "application/pdf"), String(file.name || "CV.pdf"));
   });
 }
 

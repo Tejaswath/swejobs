@@ -16,6 +16,13 @@ describe("Apps Script (Code.gs)", () => {
     expect(executable).toMatch(/MAX_DRAFTS\s*=\s*25/);
   });
 
+  it("attaches files from the request body, at most 2 of 5 MB each, and reports how many", () => {
+    expect(executable).toMatch(/Utilities\.base64Decode\(/);
+    expect(executable).toMatch(/slice\(0,\s*2\)/);
+    expect(executable).toMatch(/5 \* 1024 \* 1024/);
+    expect(executable).toContain("attached: attachments.length");
+  });
+
   it("has a runnable authorizeGmail function that asks for Gmail access", () => {
     expect(executable).toMatch(/function authorizeGmail\(\)\s*\{[^}]*GmailApp\.getDrafts\(/);
   });

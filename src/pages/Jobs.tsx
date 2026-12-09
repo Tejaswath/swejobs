@@ -69,6 +69,7 @@ import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, ta
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { compareForOwner } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
+import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -396,6 +397,7 @@ export default function Jobs() {
     }
   });
   const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
+  const [reachNudgeId, setReachNudgeId] = useState<number | null>(null);
   const hideJobId = useCallback((jobId: number) => {
     setHiddenJobIds((previous) => {
       const next = new Set(previous);
@@ -2436,6 +2438,7 @@ export default function Jobs() {
                             rel="noopener noreferrer"
                             onClick={() => {
                               if (!detailTarget) return;
+                              setReachNudgeId(detailTarget.jobId);
                               notePostingOpened({
                                 jobId: detailTarget.jobId,
                                 title: detailTarget.title,
@@ -2643,6 +2646,17 @@ export default function Jobs() {
                         </div>
                       </Collapsible>
                     ) : null}
+
+                    <ReachHumanCard
+                      key={detail.id}
+                      jobId={detail.id}
+                      sourceName={(detail as { source_name?: string | null }).source_name ?? null}
+                      description={detail.description}
+                      company={detailDisplayEmployer || detail.employer_name || ""}
+                      role={jobDisplayTitle(detail)}
+                      userId={user?.id}
+                      nudge={reachNudgeId === detail.id || appliedJobIds.has(detail.id)}
+                    />
 
                     <section ref={descriptionRef} className="scroll-mt-4 space-y-3 border-t border-border pt-5" aria-label="Job description">
                       <h3 className="text-heading">About the role</h3>

@@ -140,6 +140,22 @@ describe("mergeFreshRoles", () => {
     expect(merged.map((item) => item.id)).toEqual(["c", "b"]);
   });
 
+  it("leaves out senior-only posts and ones asking for 5+ years, but keeps junior-or-senior posts", () => {
+    const merged = mergeFreshRoles(
+      [
+        role({ id: "a", company: "A", role: "Async-first Python / Data Engineer (10+ yrs)." }),
+        role({ id: "b", company: "B", role: "Two roles: Senior Mobile Engineer + Senior Backend Engineer" }),
+        role({ id: "c", company: "C", role: "Staff Engineer" }),
+        role({ id: "d", company: "D", role: "Full Stack Engineer" }),
+        role({ id: "e", company: "E", role: "Junior or Senior Backend Engineer" }),
+        role({ id: "f", company: "F", role: "Engineering Lead, 5+ years" }),
+        role({ id: "g", company: "G", role: "Founding Engineer (2+ years)" }),
+      ],
+      { now },
+    );
+    expect(merged.map((item) => item.id).sort()).toEqual(["d", "e", "g"]);
+  });
+
   it("leaves out companies already in your outreach", () => {
     const merged = mergeFreshRoles([role({ id: "a", company: "Acme" }), role({ id: "b", company: "Beta" })], { now, exclude: new Set(["acme"]) });
     expect(merged.map((item) => item.id)).toEqual(["b"]);
