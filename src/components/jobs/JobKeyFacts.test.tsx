@@ -21,6 +21,11 @@ describe("JobKeyFacts", () => {
     stack: ["python", "react", "aws"],
   };
 
+  it("shows which public board a job came from, linked", () => {
+    render(<JobKeyFacts {...base} via={{ label: "Arbeitnow", href: "https://www.arbeitnow.com/jobs/x" }} />);
+    expect(screen.getByRole("link", { name: "Arbeitnow" })).toHaveAttribute("href", "https://www.arbeitnow.com/jobs/x");
+  });
+
   it("lays out the facts a junior scans first as a definition list", () => {
     render(<JobKeyFacts {...base} />);
     const facts = screen.getByRole("list", { name: "Key facts" });
