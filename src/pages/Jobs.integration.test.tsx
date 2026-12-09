@@ -263,7 +263,8 @@ describe("Jobs page", () => {
 
     expect(await screen.findByRole("button", { name: "Show keyword analysis" })).toBeInTheDocument();
     expect(screen.getByText("Keyword match")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Job description" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Job description" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Key facts" })).toBeInTheDocument();
     expect(screen.getByText("Build reliable backend services.")).toBeInTheDocument();
   });
 
@@ -287,7 +288,7 @@ describe("Jobs page", () => {
     expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
     const applyLink = screen.getByRole("link", { name: "Apply" });
     expect(applyLink.querySelector("button")).toBeNull();
-    expect(screen.getByText(/Early ·/)).toBeInTheDocument();
+    expect(screen.getByTestId("fact-posted")).toHaveTextContent(/early/);
 
     fireEvent.click(screen.getByRole("button", { name: "Close job details" }));
     await waitFor(() => {

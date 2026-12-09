@@ -18,4 +18,15 @@ describe("jobDescription", () => {
     expect(sections.some((section) => section.title === "Key Responsibilities")).toBe(true);
     expect(sections.some((section) => section.title === "What we offer")).toBe(true);
   });
+
+  it("recognises common Swedish headings when they stand on their own line", () => {
+    const raw = "Vi söker en utvecklare.\n\nOm tjänsten\nDu bygger API:er.\n\nVem är du?\nNyfiken.\n\nMeriterande\n• Go";
+    const titles = parseJobDescriptionSections(raw).map((section) => section.title);
+    expect(titles).toEqual([null, "Om tjänsten", "Vem är du?", "Meriterande"]);
+  });
+
+  it("does not split a sentence that merely starts with a heading word", () => {
+    const raw = "Vi söker en utvecklare.\n\nMeriterande är erfarenhet av Go och Kubernetes.";
+    expect(parseJobDescriptionSections(raw).map((section) => section.title)).toEqual([null]);
+  });
 });

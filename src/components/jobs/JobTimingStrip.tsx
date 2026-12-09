@@ -99,7 +99,7 @@ export function JobTimingStrip({
   );
 }
 
-function AddToCalendar({ event }: { event: DeadlineEvent }) {
+export function AddToCalendar({ event }: { event: DeadlineEvent }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

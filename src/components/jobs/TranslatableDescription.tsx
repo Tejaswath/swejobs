@@ -1,11 +1,28 @@
-import { Languages, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
-import { Button } from "@/components/ui/button";
 import { translateText, translatorAvailability, type TranslatorAvailability } from "@/lib/browserTranslate";
+import { cn } from "@/lib/utils";
 
 const TRANSLATABLE = new Set(["sv", "mixed"]);
+const LANG_KEY = "swejobs.descriptionLang";
+
+function readPreference(): "sv" | "en" {
+  try {
+    return localStorage.getItem(LANG_KEY) === "sv" ? "sv" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function writePreference(value: "sv" | "en") {
+  try {
+    localStorage.setItem(LANG_KEY, value);
+  } catch {
+    // Private mode: the toggle still works for this page.
+  }
+}
 
 /** Job description with an English translation for Swedish ads (stored, or made in the browser on click). */
 export function TranslatableDescription({
@@ -20,7 +37,7 @@ export function TranslatableDescription({
   const stored = lang === "sv" && descriptionEn ? descriptionEn : null;
   const [availability, setAvailability] = useState<TranslatorAvailability | null>(null);
   const [translated, setTranslated] = useState<string | null>(stored);
-  const [showOriginal, setShowOriginal] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(() => readPreference() === "sv");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
@@ -28,7 +45,7 @@ export function TranslatableDescription({
 
   useEffect(() => {
     setTranslated(stored);
-    setShowOriginal(false);
+    setShowOriginal(readPreference() === "sv");
     setFailed(false);
     setProgress(null);
   }, [description, stored]);
@@ -51,6 +68,7 @@ export function TranslatableDescription({
     try {
       setTranslated(await translateText(description, "sv", "en", setProgress));
       setShowOriginal(false);
+      writePreference("en");
     } catch {
       setFailed(true);
     } finally {
@@ -60,27 +78,49 @@ export function TranslatableDescription({
   };
 
   const showing = translated && !showOriginal ? translated : description;
+  const canShowEnglish = !!translated || (canTranslate && !!availability && availability !== "unavailable");
+  const englishActive = !!translated && !showOriginal;
+
+  const chooseSwedish = () => {
+    setShowOriginal(true);
+    writePreference("sv");
+  };
+  const chooseEnglish = () => {
+    if (translated) {
+      setShowOriginal(false);
+      writePreference("en");
+    } else {
+      void translate();
+    }
+  };
 
   return (
-    <div className="space-y-3">
-      {translated ? (
-        <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => setShowOriginal((value) => !value)}>
-          <Languages className="h-3.5 w-3.5" />
-          {showOriginal ? "Show English" : "Show original"}
-        </Button>
-      ) : canTranslate && availability && availability !== "unavailable" ? (
-        <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={translate} disabled={busy}>
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
-          {busy
-            ? progress !== null && progress < 1
-              ? `Getting translator ${Math.round(progress * 100)}%`
-              : "Translating…"
-            : "Translate to English"}
-        </Button>
+    <div className="space-y-4">
+      {canTranslate && canShowEnglish ? (
+        <div role="group" aria-label="Reading language" className="inline-flex h-7 items-center rounded-md border border-border p-0.5 text-xs">
+          <button
+            type="button"
+            aria-pressed={!englishActive}
+            onClick={chooseSwedish}
+            className={cn("h-full rounded-[4px] px-2.5 font-medium", !englishActive ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
+          >
+            Svenska
+          </button>
+          <button
+            type="button"
+            aria-pressed={englishActive}
+            onClick={chooseEnglish}
+            disabled={busy}
+            className={cn("inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-medium", englishActive ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground")}
+          >
+            {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+            {busy && progress !== null && progress < 1 ? `English ${Math.round(progress * 100)}%` : "English"}
+          </button>
+        </div>
       ) : canTranslate && availability === "unavailable" ? (
-        <p className="text-xs text-muted-foreground">Swedish ad. To read it in English: right-click → Translate to English.</p>
+        <p className="text-meta text-muted-foreground">Swedish ad. To read it in English: right-click → Translate to English.</p>
       ) : null}
-      {failed ? <p className="text-xs text-destructive">Couldn't translate here. Right-click → Translate to English instead.</p> : null}
+      {failed ? <p className="text-meta text-destructive">Couldn't translate here. Right-click → Translate to English instead.</p> : null}
       <JobDescriptionPanel description={showing} />
     </div>
   );
