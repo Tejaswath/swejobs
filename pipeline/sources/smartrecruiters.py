@@ -60,6 +60,9 @@ def _request_smartrecruiters_json(
         else f"https://api.smartrecruiters.com/v1/companies/{feed.slug_or_url}/postings"
     )
     params: dict[str, Any] = {"limit": min(limit, 100), "offset": max(0, offset)}
+    if any(str(value).strip().lower() in {"sweden", "sverige", "se"} for value in (feed.location_filters or ())):
+        # Global boards list 100s of non-Swedish postings first; filter on the server.
+        params["country"] = "se"
 
     def _do_request() -> requests.Response:
         response = requests.get(endpoint, params=params, timeout=timeout_seconds)

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import parse_qsl, urlsplit
 
 import requests
 
@@ -54,6 +56,63 @@ def normalize_workday_endpoint(url: str | None) -> str | None:
         return None
     tenant, site = parts[0], parts[1]
     return f"{prefix}{marker}{tenant}/{site}/jobs"
+
+
+_POSTED_DAYS_RE = re.compile(r"(\d+)\+?\s*days?\s*ago", re.IGNORECASE)
+
+
+def parse_workday_posted_on(text: Any, *, now: datetime | None = None) -> str | None:
+    """Workday lists "Posted Today", "Posted Yesterday", "Posted 4 Days Ago", "Posted 30+ Days Ago"."""
+    value = str(text or "").strip().lower()
+    if not value:
+        return None
+    current = now or datetime.now(UTC)
+    if "today" in value:
+        days = 0
+    elif "yesterday" in value:
+        days = 1
+    else:
+        match = _POSTED_DAYS_RE.search(value)
+        if not match:
+            return None
+        days = int(match.group(1))
+    return (current - timedelta(days=days)).date().isoformat()
+
+
+def workday_search_options(url: str | None) -> tuple[dict[str, list[str]], str]:
+    """Facets and searchText carried in the feed URL's query string, e.g. ?locationCountry=<id>."""
+    facets: dict[str, list[str]] = {}
+    search_text = ""
+    for key, value in parse_qsl(urlsplit(str(url or "")).query, keep_blank_values=False):
+        if key == "searchText":
+            search_text = value
+        else:
+            facets.setdefault(key, []).append(value)
+    return facets, search_text
+
+
+def workday_public_job_url(endpoint: str, external_path: str) -> str | None:
+    """https://<host>/wday/cxs/<tenant>/<site>/jobs + /job/... -> https://<host>/<site>/job/..."""
+    match = re.match(r"(https?://[^/]+)/wday/(?:cxs|mxs)/[^/]+/([^/]+)/jobs", str(endpoint or ""), re.IGNORECASE)
+    path = str(external_path or "").strip()
+    if not match or not path:
+        return None
+    return f"{match.group(1)}/{match.group(2)}/{path.lstrip('/')}"
+
+
+_REQUISITION_ID_RE = re.compile(r"^(?:REQ|JR|R)?[-_]?\d{4,}$", re.IGNORECASE)
+_LOCATION_COUNT_RE = re.compile(r"^\d+\s+locations?$", re.IGNORECASE)
+
+
+def workday_location_text(locations_text: Any, bullet_fields: list[Any], *, server_filtered: bool) -> str:
+    """locationsText when present, else bulletFields minus requisition IDs; "3 Locations" -> "Sweden"."""
+    text = str(locations_text or "").strip()
+    if not text:
+        parts = [str(value).strip() for value in bullet_fields if value]
+        text = " ".join(part for part in parts if not _REQUISITION_ID_RE.match(part)).strip()
+    if server_filtered and _LOCATION_COUNT_RE.match(text):
+        return "Sweden"
+    return text
 
 
 def discover_workday_endpoint(
@@ -166,10 +225,12 @@ def _request_workday_json(
     else:
         raise RuntimeError("Workday feeds require a verified endpoint URL or career page URL in slug_or_url")
 
+    facets, search_text = workday_search_options(raw_identifier)
     payload = {
         "limit": min(limit, 20),
         "offset": max(0, offset),
-        "searchText": "",
+        "searchText": search_text,
+        "appliedFacets": facets,
     }
     def _do_request() -> requests.Response:
         response = requests.post(endpoint, json=payload, timeout=timeout_seconds, headers=REQUEST_HEADERS)
@@ -212,6 +273,9 @@ def fetch_workday_jobs(
     offset = 0
     provider_status: str | None = None
     provider_rows_before_filters = 0
+    facets, _ = workday_search_options(feed.slug_or_url)
+    # A country facet means Workday already filtered to Sweden; multi-site rows say "3 Locations".
+    server_filtered_location = bool(facets)
 
     while http_requests < max_http and len(rows) < max_rows:
         try:
@@ -268,34 +332,34 @@ def fetch_workday_jobs(
             if not isinstance(job, dict):
                 continue
             bulletin = job.get("bulletFields") if isinstance(job.get("bulletFields"), list) else []
-            location = " ".join(str(value).strip() for value in bulletin if value).strip()
+            location = workday_location_text(job.get("locationsText"), bulletin, server_filtered=server_filtered_location)
             headline = str(_pick(job, "title", "name") or "").strip()
-            description = str(_pick(job, "externalPath", "description") or "").strip()
-
-            if not matches_location(location, feed.location_filters):
-                continue
-            if not matches_any_keyword(f"{headline} {description}", feed.keywords_any):
-                continue
-
             external_path = str(job.get("externalPath") or "").strip()
-            posting_id = str(job.get("bulletFields") or job.get("title") or external_path).strip()
+
+            if not server_filtered_location and not matches_location(location, feed.location_filters):
+                continue
+            if not matches_any_keyword(headline, feed.keywords_any):
+                continue
+
+            posting_id = external_path or headline
             if not posting_id:
                 continue
+            posted = parse_workday_posted_on(job.get("postedOn"))
 
             rows.append(
                 {
                     "id": f"workday:{feed.feed_key}:{posting_id}",
                     "headline": headline,
-                    "description": description,
+                    "description": "",
                     "employer_name": feed.display_name or feed.company_canonical,
                     "workplace_address": {
                         "city": location,
                         "municipality": location,
                         "region": location,
                     },
-                    "source_url": endpoint_url.rstrip("/") + "/" + external_path.lstrip("/") if external_path else None,
-                    "publication_date": job.get("postedOn"),
-                    "updated_at": job.get("postedOn"),
+                    "source_url": workday_public_job_url(endpoint_url or "", external_path),
+                    "publication_date": posted,
+                    "updated_at": posted,
                     "source_name": "workday",
                     "source_provider": "workday",
                     "source_kind": "direct_company_ats",
