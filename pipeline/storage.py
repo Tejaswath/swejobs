@@ -286,7 +286,8 @@ class SupabaseStorage:
             lambda: self.client.table("jobs")
             .select("id,published_at,payload_hash")
             .eq("is_active", True)
-            .eq("source_kind", "jobtech")
+            # Public boards (NAV, Arbeitnow) never say when an ad closes either.
+            .in_("source_kind", ["jobtech", "public_board"])
             .is_("application_deadline_date", "null")
             .lt("published_at", published_before)
             .order("id")

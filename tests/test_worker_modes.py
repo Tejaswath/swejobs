@@ -115,6 +115,13 @@ class WorkerModeTests(unittest.TestCase):
         self.assertEqual(report["nav"]["written"], 2)
         self.assertIn(("nav", 25), pipeline.calls)
 
+    def test_arbeitnow_runs_only_when_enabled(self) -> None:
+        pipeline = FakePipeline()
+        pipeline.run_arbeitnow_once = lambda *, max_keep: {"status": "ok", "written": max_keep}
+        self.assertEqual(run_ats_only_cycle(pipeline, max_rows=20, max_http=3)["arbeitnow"], {"status": "disabled"})
+        report = run_ats_only_cycle(pipeline, max_rows=20, max_http=3, arbeitnow_enabled=True)
+        self.assertEqual(report["arbeitnow"]["written"], 20)
+
     def test_feed_health_separates_failures_from_auto_disabled(self) -> None:
         pipeline = FakePipeline()
         pipeline.storage = FakeStateStorage()

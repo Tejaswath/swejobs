@@ -20,6 +20,7 @@ import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { JobListCard } from "@/components/jobs/JobListCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { JobKeyFacts } from "@/components/jobs/JobKeyFacts";
+import { publicBoardVia } from "@/lib/publicBoards";
 import { AddToCalendar } from "@/components/jobs/JobTimingStrip";
 import { deadlineCalendarEvent } from "@/lib/calendar";
 import { stackFromTags } from "@/lib/jobStack";
@@ -2492,6 +2493,7 @@ export default function Jobs() {
                         language={detail.lang ? languageLabel(detail.lang) : null}
                         experience={experienceLabel(experienceTierFromRow(detail)) ?? null}
                         visa={jobVisa(detail)}
+                        via={publicBoardVia(detail)}
                         employmentType={detail.employment_type}
                         stack={stackFromTags(detailTags ?? [])}
                         deadlineAction={(() => {
