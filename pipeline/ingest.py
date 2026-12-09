@@ -80,13 +80,30 @@ _JOBTECH_DATA_IT_FIELD_ID = "apaJ_2ja_LuF"
 _JOBTECH_SEARCH_OFFSET_LIMIT = 2000
 _JOBTECH_SEARCH_MIN_WINDOW = timedelta(hours=1)
 _JOBTECH_SEARCH_OVERLAP = timedelta(hours=2)
+_JOBTECH_SEARCH_PAGE_MAX = 100  # JobTech returns at most 100 hits per request
 _JOBTECH_SEARCH_LANES: tuple[dict[str, Any], ...] = (
     {
         "lane": "early_junior",
         "lane_group": "early_career",
         "query": "junior",
         "window": timedelta(days=21),
-        "budget_weight": 64,
+        "budget_weight": 50,
+    },
+    {
+        # Junior embedded/test/DevOps roles are often filed under engineering, not Data/IT.
+        "lane": "early_junior_any_field",
+        "lane_group": "early_career",
+        "query": "junior",
+        "any_occupation_field": True,
+        "window": timedelta(days=21),
+        "budget_weight": 10,
+    },
+    {
+        "lane": "early_entry_level",
+        "lane_group": "early_career",
+        "query": "entry level",
+        "window": timedelta(days=21),
+        "budget_weight": 6,
     },
     {
         "lane": "early_nyexaminerad",
@@ -121,7 +138,7 @@ _JOBTECH_SEARCH_LANES: tuple[dict[str, Any], ...] = (
         "lane_group": "early_career",
         "query": "praktik",
         "window": timedelta(days=21),
-        "budget_weight": 4,
+        "budget_weight": 2,
     },
     {
         "lane": "general",
@@ -1139,6 +1156,7 @@ class IngestionPipeline:
         state: dict[str, str],
         now: datetime,
         since_days: int,
+        occupation_field: str | None = _JOBTECH_DATA_IT_FIELD_ID,
     ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, str] | None]:
         window_start, window_end, offset = self._jobtech_search_window(
             lane=lane,
@@ -1156,7 +1174,7 @@ class IngestionPipeline:
                 limit=max(1, int(budget)),
                 offset=offset,
                 q=query,
-                occupation_field=_JOBTECH_DATA_IT_FIELD_ID,
+                occupation_field=occupation_field,
                 region=self.jobtech_search_region,
                 sort="pubdate-desc",
             )
@@ -1287,9 +1305,14 @@ class IngestionPipeline:
         seen_raw_ids: set[str] = set()
         query_duplicate_count = 0
 
+        unused_early_budget = 0
         for spec in _JOBTECH_SEARCH_LANES:
             lane = str(spec["lane"])
             budget = lane_budgets.get(lane, 0)
+            if spec.get("query") is None:
+                # Early-career lanes are usually caught up after a few runs; give what they
+                # didn't use to the general Data/IT sweep so it keeps up with each day's ads.
+                budget = min(_JOBTECH_SEARCH_PAGE_MAX, budget + unused_early_budget)
             if budget <= 0:
                 continue
             lane_report, hits, checkpoint = self._fetch_jobtech_search_lane(
@@ -1300,7 +1323,10 @@ class IngestionPipeline:
                 state=state,
                 now=now,
                 since_days=since_days,
+                occupation_field=None if spec.get("any_occupation_field") else _JOBTECH_DATA_IT_FIELD_ID,
             )
+            if spec.get("query") is not None:
+                unused_early_budget += max(0, budget - len(hits))
             lane_reports.append(lane_report)
             lane_ids: set[int] = set()
             for raw in hits:

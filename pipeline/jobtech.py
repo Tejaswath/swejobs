@@ -207,7 +207,7 @@ class JobTechClient:
         limit: int,
         offset: int = 0,
         q: str | None = None,
-        occupation_field: str = "apaJ_2ja_LuF",
+        occupation_field: str | None = "apaJ_2ja_LuF",
         region: str | None = None,
         sort: str = "pubdate-asc",
     ) -> dict[str, Any]:

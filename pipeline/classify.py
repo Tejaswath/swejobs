@@ -18,6 +18,8 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bsoftware engineer\b",
         r"\bsoftware developer\b",
         r"\bapplication engineer\b",
+        r"\bapplication developer\b",
+        r"\bapplikationsutvecklare\b",
         r"\bsystemutvecklare\b",
         r"\bmjukvaruutvecklare\b",
         r"\bembedded\b",
