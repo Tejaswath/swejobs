@@ -322,8 +322,15 @@ def matches_location(text: str, location_filters: tuple[str, ...]) -> bool:
     return False
 
 
-def country_code_for_job(job: dict[str, Any]) -> str | None:
-    """Country of a normalized job row: JobTech jobs are always Swedish; company jobs use their location."""
+def country_code_for_job(job: dict[str, Any], feed_filters: tuple[str, ...] | None = None) -> str | None:
+    """Country of a normalized job row.
+
+    JobTech jobs are always Swedish. Company jobs use their location. A feed that only keeps Swedish
+    places can only hold Swedish jobs, so a town missing from our lists ("Tranås", "Bromma") is SE.
+    """
     if str(job.get("source_kind") or "").strip().lower() == "jobtech":
         return "SE"
-    return country_of_location(" ".join(str(job.get(key) or "") for key in ("municipality", "region")))
+    code = country_of_location(" ".join(str(job.get(key) or "") for key in ("municipality", "region")))
+    if code == "XX" and feed_filters and all(country_of_location(place) == "SE" for place in feed_filters):
+        return "SE"
+    return code
