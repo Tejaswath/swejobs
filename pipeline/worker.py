@@ -1,50 +1,14 @@
+"""One bounded worker cycle. GitHub Actions (ingest.yml) runs it via `python -m pipeline.main run-cycle`."""
+
 from __future__ import annotations
 
-import json
 import logging
-import os
-import threading
-import time
 from datetime import UTC, datetime, timedelta
-from typing import Any, Callable
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any
 
-from .logging_utils import configure_logging
-from .main import build_pipeline
-from .settings import load_env_file, load_settings
 from .v3_runtime import recalculate_user_ranking, send_alerts
 
 logger = logging.getLogger(__name__)
-
-
-class _HealthHandler(BaseHTTPRequestHandler):
-    def do_GET(self) -> None:  # noqa: N802
-        if self.path not in {"/health", "/"}:
-            self.send_response(404)
-            self.end_headers()
-            return
-
-        payload = {
-            "status": "ok",
-            "service": "swejobs-pipeline-worker",
-            "timestamp": time.time(),
-        }
-        data = json.dumps(payload).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        self.end_headers()
-        self.wfile.write(data)
-
-    def log_message(self, format: str, *args) -> None:  # noqa: A003
-        return
-
-
-def start_health_server(port: int) -> HTTPServer:
-    server = HTTPServer(("0.0.0.0", port), _HealthHandler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    return server
 
 
 def _parse_state_datetime(raw_value: str | None) -> datetime | None:
@@ -223,69 +187,3 @@ def run_ats_only_cycle(
             logger.exception("ATS worker %s unexpectedly failed: %s", report_key, exc)
 
     return report
-
-
-def run_ats_only_forever(
-    pipeline: Any,
-    *,
-    interval_seconds: int,
-    max_rows: int,
-    max_http: int,
-    jobtech_topup_enabled: bool = False,
-    jobtech_topup_limit: int = 100,
-    jobtech_topup_interval_cycles: int = 6,
-    jobtech_topup_since_days: int = 21,
-    jobtech_topup_max_age_days: int = 21,
-    sleep: Callable[[float], None] = time.sleep,
-) -> None:
-    while True:
-        started_at = time.monotonic()
-        run_ats_only_cycle(
-            pipeline,
-            max_rows=max_rows,
-            max_http=max_http,
-            jobtech_topup_enabled=jobtech_topup_enabled,
-            jobtech_topup_limit=jobtech_topup_limit,
-            jobtech_topup_interval_cycles=jobtech_topup_interval_cycles,
-            jobtech_topup_since_days=jobtech_topup_since_days,
-            jobtech_topup_max_age_days=jobtech_topup_max_age_days,
-        )
-        elapsed = time.monotonic() - started_at
-        sleep(max(0, interval_seconds - elapsed))
-
-
-def main() -> None:
-    load_env_file()
-    settings = load_settings()
-    configure_logging(settings.log_level)
-    pipeline, _ = build_pipeline()
-
-    try:
-        # Respect App Service port env if set.
-        port = int(os.getenv("WEBSITES_PORT", os.getenv("PORT", "8000")))
-    except ValueError:
-        port = 8000
-
-    start_health_server(port)
-    logger.info("Starting worker mode=%s", settings.worker_mode)
-    if settings.worker_mode == "ats_only":
-        if not settings.enable_company_feeds:
-            raise RuntimeError("ATS-only worker requires ENABLE_COMPANY_FEEDS=true")
-        run_ats_only_forever(
-            pipeline,
-            interval_seconds=settings.ats_sync_interval_seconds,
-            max_rows=settings.ats_sync_row_budget,
-            max_http=settings.ats_sync_http_budget,
-            jobtech_topup_enabled=settings.jobtech_topup_enabled,
-            jobtech_topup_limit=settings.jobtech_topup_limit,
-            jobtech_topup_interval_cycles=settings.jobtech_topup_interval_cycles,
-            jobtech_topup_since_days=settings.jobtech_topup_since_days,
-            jobtech_topup_max_age_days=settings.jobtech_topup_max_age_days,
-        )
-        return
-
-    pipeline.run_poll_forever()
-
-
-if __name__ == "__main__":
-    main()

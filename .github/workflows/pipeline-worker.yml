@@ -31,11 +31,3 @@ jobs:
         run: python -m pipeline.main state || true
       - name: Run pipeline tests
         run: python -m unittest discover -s tests -v
-
-  build-image:
-    runs-on: ubuntu-latest
-    needs: lint-and-smoke
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build pipeline Docker image
-        run: docker build -f pipeline/Dockerfile -t swejobs-pipeline:${{ github.sha }} .
