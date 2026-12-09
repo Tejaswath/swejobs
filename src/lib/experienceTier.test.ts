@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+
+import { compareByExperience, experienceLabel, experienceTier } from "./experienceTier";
+
+describe("experienceTier", () => {
+  it("puts no-experience and graduate roles first", () => {
+    expect(experienceTier({ years_required_min: 0 })).toBe(0);
+    expect(experienceTier({ career_stage: "graduate" })).toBe(0);
+    expect(experienceTier({ career_stage: "trainee" })).toBe(0);
+    expect(experienceTier({ is_grad_program: true })).toBe(0);
+  });
+
+  it("puts junior and 1-2 year roles next", () => {
+    expect(experienceTier({ career_stage: "junior" })).toBe(1);
+    expect(experienceTier({ years_required_min: 1 })).toBe(1);
+    expect(experienceTier({ years_required_min: 2, career_stage: "unknown" })).toBe(1);
+  });
+
+  it("keeps roles that don't say in the middle", () => {
+    expect(experienceTier({ career_stage: "unknown", years_required_min: null })).toBe(2);
+    expect(experienceTier({})).toBe(2);
+  });
+
+  it("marks senior, mid-level and 3+ year roles as not junior", () => {
+    expect(experienceTier({ career_stage: "senior" })).toBe(3);
+    expect(experienceTier({ career_stage: "mid" })).toBe(3);
+    expect(experienceTier({ career_stage: "junior", years_required_min: 3 })).toBe(3);
+    expect(experienceTier({ headline: "Senior Software Engineer", career_stage: "unknown" })).toBe(3);
+  });
+});
+
+describe("experienceLabel", () => {
+  it("names the junior tiers only", () => {
+    expect(experienceLabel(0)).toBe("No experience");
+    expect(experienceLabel(1)).toBe("0–2 yrs");
+    expect(experienceLabel(2)).toBeNull();
+    expect(experienceLabel(3)).toBeNull();
+  });
+});
+
+describe("compareByExperience", () => {
+  it("orders tiers ascending", () => {
+    const rows = [{ career_stage: "unknown" }, { years_required_min: 0 }, { career_stage: "junior" }];
+    expect(rows.sort(compareByExperience).map((row) => experienceTier(row))).toEqual([0, 1, 2]);
+  });
+});
