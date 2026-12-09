@@ -85,6 +85,13 @@ _JOBTECH_SEARCH_PAGE_MAX = 100  # JobTech returns at most 100 hits per request
 PER_FEED_HTTP_CAP = 3
 WORKDAY_FEED_HTTP_CAP = 6  # Workday pages hold 20 rows
 PER_FEED_ROW_CAP = 150
+# Cloudflare in front of Workday lets a cloud runner make only a few quick calls per IP,
+# so each run fetches just the Workday feeds that went longest without a success.
+WORKDAY_FEEDS_PER_RUN = 3
+
+
+def _is_rate_limited(fetch_result: FeedFetchResult) -> bool:
+    return fetch_result.http_status == 429 or "status 429" in str(fetch_result.error or "")
 _JOBTECH_SEARCH_LANES: tuple[dict[str, Any], ...] = (
     {
         "lane": "early_junior",
@@ -464,6 +471,24 @@ class IngestionPipeline:
                 }
             )
         return events
+
+    def _workday_feeds_for_this_run(
+        self,
+        feeds: list[CompanyFeed],
+        state: dict[str, str],
+        *,
+        explicit: bool,
+    ) -> list[str] | None:
+        """The enabled Workday feeds to fetch this run, stalest first; None means no rotation."""
+        if explicit:
+            return None
+        workday = [feed for feed in feeds if feed.enabled and feed.provider == "workday"]
+        if len(workday) <= WORKDAY_FEEDS_PER_RUN:
+            return None
+        def last_success(feed: CompanyFeed) -> str:
+            return str(state.get(self._feed_state_key(feed.feed_key, "last_success_at")) or "")
+        ordered = sorted(workday, key=last_success)  # never succeeded ("") sorts first
+        return [feed.feed_key for feed in ordered[:WORKDAY_FEEDS_PER_RUN]]
 
     @staticmethod
     def _company_feed_fetch_succeeded(fetch_result: FeedFetchResult, *, persist_error: str | None) -> bool:
@@ -1949,6 +1974,11 @@ class IngestionPipeline:
             self.storage.upsert_ingestion_state(reset_updates)
             state.update(reset_updates)
 
+        workday_turn = self._workday_feeds_for_this_run(feeds, state, explicit=bool(selected_keys))
+        if workday_turn is not None:
+            # Stalest first, so a feed that was rate-limited last time gets the fresh allowance.
+            feeds = sorted(feeds, key=lambda feed: (feed.feed_key not in workday_turn, workday_turn.index(feed.feed_key) if feed.feed_key in workday_turn else 0))
+
         remaining_rows = max(0, int(max_rows))
         remaining_http = max(0, int(max_http))
         processed_rows = 0
@@ -1960,6 +1990,11 @@ class IngestionPipeline:
 
         for feed in feeds:
             if not feed.enabled:
+                continue
+            if workday_turn is not None and feed.provider == "workday" and feed.feed_key not in workday_turn:
+                feed_results.append(
+                    {"feed_key": feed.feed_key, "provider": feed.provider, "status": "skipped_workday_rotation"}
+                )
                 continue
             if remaining_rows <= 0 or remaining_http <= 0:
                 feed_results.append(
@@ -2046,6 +2081,9 @@ class IngestionPipeline:
                 updates[self._company_state_key(feed.company_canonical, "last_seen_at")] = now_iso
                 updates[self._company_state_key(feed.company_canonical, "last_rows_seen")] = str(persisted_rows)
                 updates[self._company_state_key(feed.company_canonical, "last_status")] = "ok"
+            elif _is_rate_limited(fetch_result):
+                # The provider throttled this runner; the feed itself is fine. Try again next run.
+                updates[self._company_state_key(feed.company_canonical, "last_status")] = "rate_limited"
             else:
                 previous_miss = int(str(state.get(miss_key, "0")) or "0")
                 next_miss = previous_miss + 1
@@ -2060,6 +2098,8 @@ class IngestionPipeline:
             status = "ok"
             if persist_error:
                 status = "persist_error"
+            elif _is_rate_limited(fetch_result):
+                status = "rate_limited"
             elif fetch_result.error:
                 status = "error"
             elif fetch_result.http_status and fetch_result.http_status >= 400:
