@@ -107,6 +107,14 @@ class WorkerModeTests(unittest.TestCase):
         self.assertIn(("jobtech_topup", 50, True, 21, 21), pipeline.calls)
         self.assertEqual(report["jobtech_topup"]["persisted"], 3)
 
+    def test_nav_runs_only_when_enabled(self) -> None:
+        pipeline = FakePipeline()
+        pipeline.run_nav_once = lambda *, max_http: (pipeline.calls.append(("nav", max_http)) or {"status": "ok", "written": 2})
+        self.assertEqual(run_ats_only_cycle(pipeline, max_rows=20, max_http=3)["nav"], {"status": "disabled"})
+        report = run_ats_only_cycle(pipeline, max_rows=20, max_http=3, nav_enabled=True, nav_http_budget=25)
+        self.assertEqual(report["nav"]["written"], 2)
+        self.assertIn(("nav", 25), pipeline.calls)
+
     def test_feed_health_separates_failures_from_auto_disabled(self) -> None:
         pipeline = FakePipeline()
         pipeline.storage = FakeStateStorage()

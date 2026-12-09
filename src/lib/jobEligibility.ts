@@ -105,7 +105,9 @@ export function jobPassesLens(
   if (lens === "graduate_trainee") return relevance >= 15 && isGraduateTraineeCandidate(job);
   if (!boolValue(job.is_target_role) || relevance < 30) return false;
 
-  if (String(job.source_kind || "").toLowerCase() === "jobtech") return includeJobtechInHighSignal;
+  // Public boards (JobTech, NAV) are discovery sources: shown when "include JobTech" is on.
+  const kind = String(job.source_kind || "").toLowerCase();
+  if (kind === "jobtech" || kind === "public_board") return includeJobtechInHighSignal;
   const quality = String(feed?.quality_band || "unrated").toLowerCase();
   return (
     boolValue(feed?.enabled) &&

@@ -18,6 +18,7 @@ from .sources.greenhouse import fetch_greenhouse_jobs
 from .sources.jobs2web import fetch_jobs2web_jobs
 from .sources.html_fallback import fetch_html_fallback_jobs
 from .sources.lever import fetch_lever_jobs
+from .sources.nav import fetch_nav_jobs
 from .sources.simple_boards import fetch_personio_jobs, fetch_recruitee_jobs, fetch_workable_jobs
 from .sources.smartrecruiters import fetch_smartrecruiters_jobs
 from .sources.teamtailor import fetch_teamtailor_jobs
@@ -1303,6 +1304,47 @@ class IngestionPipeline:
             if self._has_explicit_early_career_signal(job):
                 count += 1
         return count
+
+    def run_nav_once(self, *, max_http: int) -> dict[str, Any]:
+        """One pass over NAV's Norway feed: English building roles only. Never auto-disables anything."""
+        state = self.storage.get_ingestion_state(["nav:page_id", "nav:item_index"])
+        page_id = str(state.get("nav:page_id") or "").strip() or None
+        item_index = _to_int(state.get("nav:item_index"), 0)
+
+        def title_ok(title: str) -> bool:
+            result = classify_job({"headline": title, "description": "", "source_name": "nav"}, self.profile)
+            return result.role_family != "noise"
+
+        result = fetch_nav_jobs(
+            page_id=page_id,
+            item_index=item_index,
+            title_ok=title_ok,
+            max_http=max_http,
+            timeout_seconds=self.request_timeout_seconds,
+        )
+        jobs, tags_by_job_id, _ = self._prepare_records(result.rows)
+        kept = [
+            job
+            for job in jobs
+            if job.get("lang") == "en"
+            and not job.get("is_noise")
+            and str(job.get("role_family") or "noise") != "noise"
+            and not self._has_market_restriction(job)
+            and not self._has_senior_role_signal(job)
+        ]
+        if kept:
+            kept_ids = {int(job["id"]) for job in kept}
+            self._persist_changed(jobs=kept, tags_by_job_id={key: value for key, value in tags_by_job_id.items() if key in kept_ids})
+        if result.page_id:
+            self.storage.upsert_ingestion_state({"nav:page_id": result.page_id, "nav:item_index": str(result.item_index)})
+        return {
+            "status": "error" if result.error else "ok",
+            "error": result.error,
+            "http_requests": result.http_requests,
+            "candidates": result.candidates,
+            "it_ads": len(result.rows),
+            "written": len(kept),
+        }
 
     def run_jobtech_topup(
         self,
