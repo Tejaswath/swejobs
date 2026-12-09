@@ -38,6 +38,26 @@ class CompanySourceVerificationTests(unittest.TestCase):
                 self.assertIn(feed_key, feeds)
                 self.assertTrue(feeds[feed_key].enabled, f"{feed_key} should be enabled for Phase 5 supply")
 
+    def test_feeds_verified_on_2026_12_10_are_enabled(self) -> None:
+        feeds = {feed.feed_key: feed for feed in load_company_feeds("pipeline/config/company_feeds.yaml")}
+        expected = {
+            "databricks_greenhouse": ("greenhouse", "databricks"),
+            "solita_greenhouse": ("greenhouse", "solita"),
+            "validio_ashby": ("ashby", "validio"),
+            "mapbox_ashby": ("ashby", "mapbox"),
+            "trustpilot_greenhouse": ("greenhouse", "trustpilot"),
+            "sierra_ashby": ("ashby", "sierra"),
+            "helsing_greenhouse": ("greenhouse", "helsing"),
+            "avalanche_lever": ("lever", "avalanchestudios"),
+            "bannerflow_teamtailor": ("teamtailor", "https://career.bannerflow.com/"),
+            "modularfinance_teamtailor": ("teamtailor", "https://career.modularfinance.com/"),
+        }
+        for feed_key, (provider, slug) in expected.items():
+            with self.subTest(feed_key=feed_key):
+                self.assertIn(feed_key, feeds)
+                self.assertTrue(feeds[feed_key].enabled)
+                self.assertEqual((feeds[feed_key].provider, feeds[feed_key].slug_or_url), (provider, slug))
+
     def test_boards_verified_dead_on_2026_12_08_stay_disabled(self) -> None:
         # These Greenhouse/Lever boards returned 404 in a live probe on 2026-12-08 (companies
         # moved ATS). Re-enable one only after pointing it at a working source.

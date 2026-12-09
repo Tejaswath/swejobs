@@ -4025,3 +4025,104 @@ feeds:
     priority: 150
     location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
     keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  # 2026-12-10: boards verified by a read-only probe of public ATS APIs (Nordic engineering roles found).
+  - feed_key: databricks_greenhouse
+    display_name: Databricks
+    provider: greenhouse
+    slug_or_url: databricks
+    company_canonical: databricks
+    enabled: true  # Stockholm (forward deployed) + Aarhus (new grad 2027)
+    priority: 60
+    location_filters: [Sweden, Stockholm, Denmark, Aarhus, Copenhagen, Norway, Oslo, Finland, Helsinki]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: solita_greenhouse
+    display_name: Solita
+    provider: greenhouse
+    slug_or_url: solita
+    company_canonical: solita
+    enabled: true  # Nordic data/AI consultancy, Stockholm + Finland
+    priority: 70
+    location_filters: [Stockholm, Sweden, Helsinki, Tampere, Turku, Oulu, Finland, Denmark, Copenhagen]
+    keywords_any: [engineer, developer, software, data, machine learning, graduate, junior]
+
+  - feed_key: validio_ashby
+    display_name: Validio
+    provider: ashby
+    slug_or_url: validio
+    company_canonical: validio
+    enabled: true  # data quality startup, Stockholm
+    priority: 80
+    location_filters: [Stockholm, Sweden]
+    keywords_any: [engineer, developer, software, data scientist, forward deployed]
+
+  - feed_key: mapbox_ashby
+    display_name: Mapbox
+    provider: ashby
+    slug_or_url: mapbox
+    company_canonical: mapbox
+    enabled: true  # Helsinki office
+    priority: 100
+    location_filters: [Helsinki, Finland, Sweden, Stockholm]
+    keywords_any: [engineer, developer, software, machine learning]
+
+  - feed_key: trustpilot_greenhouse
+    display_name: Trustpilot
+    provider: greenhouse
+    slug_or_url: trustpilot
+    company_canonical: trustpilot
+    enabled: true  # Copenhagen HQ
+    priority: 100
+    location_filters: [Copenhagen, Denmark]
+    keywords_any: [engineer, developer, software, machine learning, graduate, junior]
+
+  - feed_key: sierra_ashby
+    display_name: Sierra
+    provider: ashby
+    slug_or_url: sierra
+    company_canonical: sierra
+    enabled: true  # AI agents, Stockholm hub
+    priority: 90
+    location_filters: [Stockholm, Sweden, Denmark, Norway, Finland]
+    keywords_any: [engineer, developer, software, forward deployed, agent]
+
+  - feed_key: helsing_greenhouse
+    display_name: Helsing
+    provider: greenhouse
+    slug_or_url: helsing
+    company_canonical: helsing
+    enabled: true  # defence AI, Stockholm office
+    priority: 110
+    location_filters: [Stockholm, Sweden]
+    keywords_any: [engineer, developer, software, machine learning, graduate, junior]
+
+  - feed_key: avalanche_lever
+    display_name: Avalanche Studios
+    provider: lever
+    slug_or_url: avalanchestudios
+    company_canonical: avalanche studios
+    enabled: true  # games, Stockholm + Malmö
+    priority: 110
+    location_filters: [Stockholm, Malmö, Malmo, Sweden]
+    keywords_any: [engineer, developer, programmer, software, graduate, junior]
+
+  - feed_key: bannerflow_teamtailor
+    display_name: Bannerflow
+    provider: teamtailor
+    slug_or_url: https://career.bannerflow.com/
+    company_canonical: bannerflow
+    enabled: true  # adtech scaleup, Stockholm
+    priority: 110
+    location_filters: [Stockholm, Sweden]
+    keywords_any: [engineer, developer, software, data]
+
+  - feed_key: modularfinance_teamtailor
+    display_name: Modular Finance
+    provider: teamtailor
+    slug_or_url: https://career.modularfinance.com/
+    company_canonical: modular finance
+    enabled: true  # fintech, Stockholm
+    priority: 110
+    location_filters: [Stockholm, Sweden]
+    keywords_any: [engineer, developer, utvecklare, software]

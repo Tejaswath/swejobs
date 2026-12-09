@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark, ExternalLink } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
 import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
+import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,7 @@ type JobRecord = {
   occupation_label: string | null;
   source_url: string | null;
   application_deadline: string | null;
+  source_name?: string | null;
 };
 
 /** "software_engineering" → "Software engineering". */
@@ -65,6 +67,12 @@ export default function JobDetail() {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [showOriginal, setShowOriginal] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const reachRef = useRef<HTMLElement>(null);
+  const onApply = () => {
+    setApplied(true);
+    window.setTimeout(() => reachRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+  };
 
   const { data: job, isLoading } = useQuery({
     queryKey: ["job", id],
@@ -73,7 +81,7 @@ export default function JobDetail() {
         .from("jobs")
         .select(
           "id, headline, headline_en, description, description_en, employer_name, company_canonical, municipality, region, lang, " +
-            "published_at, remote_flag, employment_type, working_hours, occupation_label, source_url, application_deadline",
+            "published_at, remote_flag, employment_type, working_hours, occupation_label, source_url, application_deadline, source_name",
         )
         .eq("id", Number(id))
         .maybeSingle();
@@ -243,11 +251,22 @@ export default function JobDetail() {
           <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             {job.source_url ? (
               <Button asChild size="lg" className="hidden w-full gap-2 lg:inline-flex">
-                <a href={job.source_url} target="_blank" rel="noopener noreferrer">
+                <a href={job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
                   Apply on employer site <ExternalLink className="h-4 w-4" />
                 </a>
               </Button>
             ) : null}
+
+            <ReachHumanCard
+              ref={reachRef}
+              jobId={job.id}
+              sourceName={job.source_name ?? null}
+              description={job.description}
+              company={company}
+              role={jobDisplayTitle(job)}
+              userId={user?.id}
+              nudge={applied}
+            />
 
             <section className="rounded-xl border border-border bg-card p-5 shadow-card">
               <h2 className="flex items-center gap-2 font-semibold">
@@ -304,7 +323,7 @@ export default function JobDetail() {
       {job.source_url ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
           <Button asChild size="lg" className="w-full gap-2">
-            <a href={job.source_url} target="_blank" rel="noopener noreferrer">
+            <a href={job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
               Apply on employer site <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
