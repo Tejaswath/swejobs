@@ -61,6 +61,7 @@ import {
 } from "@/lib/companyRegistry";
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
 import { experienceLabel, experienceTierFromRow } from "@/lib/experienceTier";
+import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
@@ -94,7 +95,6 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
 const LIST_FETCH_LIMIT = 300;
-const REFRESH_MS = 600_000;
 
 type Lens = "high_signal" | "broad" | "graduate_trainee";
 type JobSort = "relevance" | "deadline" | "newest" | "ats_desc";
@@ -668,10 +668,8 @@ export default function Jobs() {
     refetch: refetchJobs,
   } = useQuery({
     queryKey: ["jobs-v3", lens, includeJobtechInHighSignal, debouncedSearch, lang, remoteOnly, deadlineFocus],
-    staleTime: 300_000,
+    staleTime: JOBS_LIST_STALE_MS,
     placeholderData: (previous) => previous,
-    refetchInterval: REFRESH_MS,
-    refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
     queryFn: async () => {
       const normalizedSearchTerm = debouncedSearch.trim();
@@ -685,12 +683,7 @@ export default function Jobs() {
       let query = supabase
         .from("jobs")
         .select(
-          "id, is_active, headline, headline_en, description, employer_name, company_canonical, company_tier, municipality, region, lang, remote_flag, " +
-          "published_at, application_deadline, employment_type, working_hours, occupation_label, source_url, " +
-            "relevance_score, role_family, role_family_confidence, career_stage, career_stage_confidence, is_grad_program, years_required_min, " +
-            "swedish_required, consultancy_flag, citizenship_required, security_clearance_required, reason_codes, " +
-            "source_provider, source_kind, source_feed_key, is_direct_company_source, is_target_role, is_noise, " +
-            feedSelect,
+          `${JOBS_LIST_COLUMNS}, ${feedSelect}`,
         )
         .eq("is_active", true)
         .limit(LIST_FETCH_LIMIT);
@@ -1005,8 +998,6 @@ export default function Jobs() {
     enabled: rankedJobIds.length > 0,
     staleTime: 300_000,
     placeholderData: (previous) => previous,
-    refetchInterval: REFRESH_MS,
-    refetchIntervalInBackground: false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("job_tags")
@@ -1410,11 +1401,7 @@ export default function Jobs() {
       const { data, error } = await supabase
         .from("jobs")
         .select(
-          "id, headline, headline_en, description, description_en, employer_name, company_canonical, company_tier, municipality, region, lang, " +
-          "remote_flag, published_at, application_deadline, employment_type, working_hours, occupation_label, source_url, " +
-          "relevance_score, role_family, career_stage, career_stage_confidence, is_grad_program, years_required_min, " +
-          "swedish_required, consultancy_flag, citizenship_required, security_clearance_required, reason_codes, source_provider, source_kind, " +
-          "is_direct_company_source, is_target_role",
+          JOBS_DETAIL_COLUMNS,
         )
         .eq("id", selectedId!)
         .single();
@@ -1633,15 +1620,12 @@ export default function Jobs() {
     const parsedText = activeAtsResume?.parsed_text;
     if (!detail || !parsedText) return null;
 
-    if (detail.id != null && atsByJobId[detail.id]) {
-      return atsByJobId[detail.id];
-    }
-
+    // List scores use title + tags only (no descriptions in list queries); the opened job uses its full text.
     return matchResumeToJob(jobRecordToAtsKeywordInput(detail, detailTags ?? []), {
       resumeText: parsedText,
       trackedSkills: userSkills ?? [],
     });
-  }, [activeAtsResume?.parsed_text, atsByJobId, detail, detailTags, userSkills]);
+  }, [activeAtsResume?.parsed_text, detail, detailTags, userSkills]);
   const visibleMatchedKeywords = detailAtsResult?.matchedKeywords.slice(0, 6) ?? [];
   const visibleMissingKeywords = detailAtsResult?.missingKeywords.slice(0, 6) ?? [];
   const previewMissingKeywords = detailAtsResult?.missingKeywords.slice(0, 3) ?? [];

@@ -452,6 +452,7 @@ export default function Applications() {
   const jobsQuery = useQuery({
     queryKey: ["application-jobs", jobIds.join(",")],
     enabled: jobIds.length > 0,
+    staleTime: 30 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("jobs")
