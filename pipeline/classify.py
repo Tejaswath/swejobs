@@ -83,6 +83,11 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bmaskininlärning\w*",
         r"\bdatorseende\b",
         r"\bai-ingenjör\w*",
+        r"\bforward[- ]deployed\b",
+        r"\bapplied ai\b",
+        r"\bai (?:developer|utvecklare)\b",
+        r"\bai-utvecklare\b",
+        r"\bagent(?:ic)? engineer\b",
     ),
     "data_engineering": (
         r"\bdata engineer\b",
@@ -127,6 +132,7 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
 SOFTWARE_GENERIC_FALLBACK_PATTERNS: tuple[str, ...] = (
     r"\bsoftware engineer\b",
     r"\bsoftware developer\b",
+    r"\bsoftware (?:engineering|development) (?:intern|trainee|graduate)",
     r"\bapplication engineer\b",
     r"\bsystemutvecklare\b",
     r"\bmjukvaruutvecklare\b",
@@ -182,6 +188,38 @@ JUNIOR_PATTERNS: tuple[str, ...] = (
     r"\bnew grad\b",
     r"\bfirst job\b",
     r"\bförsta jobb\w*\b",
+)
+
+# Jobs only for people still enrolled at a university. The owner has graduated, so these are hidden.
+STUDENT_ONLY_TITLE_PATTERNS: tuple[str, ...] = (
+    r"\bstudent assistants?\b",
+    r"\bworking students?\b",
+    r"\bwerkstudent\w*",
+    r"\bstudent jobs?\b",
+    r"\bstudentmedarbetare\b",
+    r"\bstudentjobb\w*",
+    r"\bstudentassistent\w*",
+)
+STUDENT_ONLY_TEXT_PATTERNS: tuple[str, ...] = (
+    r"\bmust be (?:a )?(?:currently )?(?:enrolled|registered)\b",
+    r"\bcurrently enrolled (?:in|at)\b",
+    r"\bmust (?:still )?be (?:a )?student\b",
+    r"\bduring (?:your|the) studies\b",
+    r"\bvid sidan av (?:dina )?studier\w*",
+)
+GRADUATES_WELCOME_PATTERNS: tuple[str, ...] = (
+    r"\brecent(?:ly)? graduat\w*",
+    r"\bnyexaminerad\w*",
+    r"\bnyutexaminerad\w*",
+    r"\bgraduated within\b",
+)
+INTERNSHIP_TITLE_PATTERNS: tuple[str, ...] = (
+    r"\bintern\b",
+    r"\binterns\b",
+    r"\binternships?\b",
+    r"\bpraktik\w*",
+    r"\bsommarjobb\w*",
+    r"\bsummer (?:job|worker)s?\b",
 )
 
 # "No experience needed" in the ad text: years_required_min becomes 0.
@@ -578,9 +616,18 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         profile.software_evidence_description_terms,
     )
     ambiguous_without_software = ambiguous_title and not has_software_evidence
-    has_exclusion = excluded_title or grad_without_cs or ambiguous_without_software
+    lowered_headline = headline.lower()
+    graduates_welcome = _matches(GRADUATES_WELCOME_PATTERNS, text) > 0
+    student_only = _matches(STUDENT_ONLY_TITLE_PATTERNS, lowered_headline) > 0 or (
+        _matches(STUDENT_ONLY_TEXT_PATTERNS, text) > 0 and not graduates_welcome
+    )
+    if not student_only and _matches(INTERNSHIP_TITLE_PATTERNS, lowered_headline) > 0:
+        _add_reason(reason_codes, "intern:check")
+    has_exclusion = excluded_title or grad_without_cs or ambiguous_without_software or student_only
     if has_exclusion:
-        if ambiguous_without_software:
+        if student_only:
+            _add_reason(reason_codes, "student_only")
+        elif ambiguous_without_software:
             _add_reason(reason_codes, "ambiguous_title_without_software_evidence")
         elif grad_without_cs:
             _add_reason(reason_codes, "non_cs_grad_program")

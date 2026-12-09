@@ -61,7 +61,7 @@ import {
   providerLabel,
 } from "@/lib/companyRegistry";
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
-import { experienceLabel, experienceTierFromRow } from "@/lib/experienceTier";
+import { eligibilityNote, experienceLabel, experienceTierFromRow, joinLabels } from "@/lib/experienceTier";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -2216,7 +2216,7 @@ export default function Jobs() {
                             notePostingOpened({ jobId: Number(textField(job, "id")), title: textField(job, "headline") ?? "", company: employer, url: applyUrl })
                           }
                           displayEmployer={employer}
-                          careerLabel={experienceLabel(experienceTierFromRow(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage)}
+                          careerLabel={joinLabels(experienceLabel(experienceTierFromRow(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage), eligibilityNote(job))}
                           isSelected={job.id === selectedId}
                           isSeen={seenJobIds.has(job.id)}
                           isApplied={appliedJobIds.has(job.id)}
