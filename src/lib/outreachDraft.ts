@@ -24,6 +24,33 @@ export const DEFAULT_TEMPLATE = {
   ].join("\n"),
 };
 
+/**
+ * Intro to a consultancy's recruiters. `{one_liner}` carries the whole
+ * "why you" sentence (a role, their programme, or an open application), so
+ * no parentheses dangle when there is nothing specific to say.
+ */
+export const CONSULTANCY_TEMPLATE = {
+  subject: "Junior developer interested in {company}",
+  body: [
+    "Hi,",
+    "",
+    "I'm a junior software engineer in Sweden and I'd like to start my consulting career at {company}. {one_liner}",
+    "",
+    "My CV and work are linked below. Would you have 15 minutes for a call, or could you point me to the right recruiter?",
+    "",
+    "Thanks,",
+  ].join("\n"),
+};
+
+export function consultancyDraftVars(firm: { name: string; pitch?: string }, bestRoleTitle: string | null): DraftVars {
+  const oneLiner = bestRoleTitle
+    ? `I saw your ${bestRoleTitle} role and would love to be considered for it, or for other junior roles.`
+    : firm.pitch
+      ? `I'm interested in your junior openings, especially ${firm.pitch}.`
+      : "I'm open to junior or graduate consultant roles and would like to send an open application.";
+  return { first_name: "", company: firm.name, one_liner: oneLiner, role: bestRoleTitle ?? "junior consultant" };
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
