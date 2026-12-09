@@ -3,7 +3,10 @@ import type { KeyboardEvent } from "react";
 
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
+import { StatusDot } from "@/components/ui/status-dot";
+import { Badge } from "@/components/ui/badge";
 import {
+  deadlineShowsInList,
   deadlineUrgencyClass,
   formatDeadlineDisplay,
   isNewPosting,
@@ -44,8 +47,6 @@ export type JobListCardProps = {
   onHide(): void;
 };
 
-const FRESH_HOURS = 72;
-
 export function JobListCard({
   job,
   displayEmployer,
@@ -64,21 +65,20 @@ export function JobListCard({
   const title = jobDisplayTitle(job);
   const locationHint = listLocationHint(job);
   const deadlineClass = deadlineUrgencyClass(job.application_deadline);
+  const showDeadline = deadlineShowsInList(job.application_deadline);
   const ageLabel = postedAgeShort(job.published_at);
   const isNew = isNewPosting(job.published_at);
-  const publishedMs = job.published_at ? Date.parse(job.published_at) : NaN;
-  const isFresh = Number.isFinite(publishedMs) && Date.now() - publishedMs < FRESH_HOURS * 3_600_000;
 
   const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
   if (isApplied) {
     statusIcons.push({ key: "applied", node: <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-label="Applied" /> });
   } else if (trackedStatus === "saved") {
-    statusIcons.push({ key: "saved", node: <Bookmark className="h-3.5 w-3.5 fill-primary/20 text-primary" aria-label="Saved" /> });
+    statusIcons.push({ key: "saved", node: <Bookmark className="h-3.5 w-3.5 fill-foreground/10 text-foreground/70" aria-label="Saved" /> });
   }
   if (watched && statusIcons.length < 2) {
     statusIcons.push({
       key: "following",
-      node: <Star className="h-3.5 w-3.5 fill-warning/20 text-warning" aria-label="Following company" />,
+      node: <Star className="h-3.5 w-3.5 fill-foreground/10 text-foreground/70" aria-label="Following company" />,
     });
   }
 
@@ -100,21 +100,22 @@ export function JobListCard({
         onClick={onOpen}
         onKeyDown={handleKeyDown}
         className={cn(
-          "relative flex cursor-pointer gap-3 border-b border-border/60 px-4 py-3.5 transition-colors duration-150 focus:outline-none focus-visible:bg-accent/60",
+          "relative flex cursor-pointer gap-3 border-b border-border px-4 py-3 transition-colors duration-150 focus:outline-none focus-visible:bg-accent/60",
           isSelected
-            ? "bg-brand-soft before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary"
-            : "hover:bg-accent/50",
+            ? "bg-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary"
+            : "hover:bg-accent/60",
         )}
       >
-        <CompanyAvatar name={displayEmployer || "?"} className="mt-0.5" />
+        <CompanyAvatar name={displayEmployer || "?"} size="sm" className="mt-0.5" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
             <h3
               className={cn(
-                "min-w-0 flex-1 text-sm font-semibold leading-snug line-clamp-2",
+                "min-w-0 flex-1 text-row leading-snug line-clamp-2",
                 !isSelected && isSeen ? "text-muted-foreground" : "text-foreground",
               )}
             >
+              {isNew ? <StatusDot tone="primary" label="New today" className="mb-0.5 mr-1.5 align-middle" /> : null}
               {title}
             </h3>
             {fit || statusIcons.length > 0 ? (
@@ -127,37 +128,24 @@ export function JobListCard({
             ) : null}
           </div>
 
-          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-meta text-muted-foreground">
             <span className="truncate">{displayEmployer}</span>
             {locationHint ? (
               <>
-                <span aria-hidden className="text-border">•</span>
-                <span className={cn("shrink-0", job.remote_flag && "text-success")}>{locationHint}</span>
+                <span aria-hidden className="text-muted-foreground/60">·</span>
+                <span className="shrink-0">{locationHint}</span>
               </>
             ) : null}
           </p>
 
           <div className="mt-2 flex min-h-5 items-center gap-1.5">
-            {deadlineClass ? (
-              <span className={cn("inline-flex h-5 items-center rounded-full border px-2 text-2xs font-medium", deadlineClass)}>
-                {formatDeadlineDisplay(job.application_deadline)}
-              </span>
-            ) : null}
-            {careerLabel ? (
-              <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-2xs font-medium text-muted-foreground">
-                {careerLabel}
-              </span>
+            {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
+            {showDeadline ? (
+              <Badge variant={deadlineClass ? "danger" : "neutral"}>{formatDeadlineDisplay(job.application_deadline)}</Badge>
             ) : null}
             <span className="ml-auto flex items-center transition-opacity group-focus-within:opacity-0 group-hover:opacity-0">
-              {isNew ? (
-                <span className="inline-flex h-5 items-center rounded-full bg-success-soft px-2 text-2xs font-semibold text-success">
-                  NEW
-                </span>
-              ) : ageLabel ? (
-                <span
-                  className={cn("text-xs tabular-nums", isFresh ? "font-medium text-success" : "text-muted-foreground")}
-                  title="Time since posted"
-                >
+              {ageLabel ? (
+                <span className="text-meta tabular-nums text-muted-foreground" title="Time since posted">
                   {ageLabel}
                 </span>
               ) : null}
@@ -169,7 +157,7 @@ export function JobListCard({
         <button
           type="button"
           title="Hide this role"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground shadow-sm hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Hide ${title}`}
           onClick={onHide}
         >
@@ -185,7 +173,7 @@ export function JobListCard({
               event.stopPropagation();
               onApply?.();
             }}
-            className="inline-flex h-7 items-center gap-1 rounded-md bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium text-foreground hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Apply <ArrowUpRight className="h-3.5 w-3.5" />
           </a>

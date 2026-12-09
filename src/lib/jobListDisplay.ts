@@ -46,8 +46,9 @@ export function deadlineUrgencyClass(deadline: string | null | undefined): strin
   const today = startOfLocalDay(new Date());
   const targetDay = startOfLocalDay(parsed);
   const diffDays = Math.floor((targetDay.getTime() - today.getTime()) / 86_400_000);
-  if (diffDays <= 0) return "border-danger/30 bg-danger-soft text-danger";
-  return "border-warning/30 bg-warning-soft text-warning";
+  // Red only when it is genuinely urgent (today, tomorrow, the day after); otherwise plain text.
+  if (diffDays <= 2) return "border-danger/30 text-danger";
+  return null;
 }
 
 export type DeadlineTone = "urgent" | "soon" | "normal" | "none";
@@ -108,7 +109,7 @@ export function jobTimingSummary(
       deadlineTone = "urgent";
     } else {
       deadlineLabel = `Apply by ${dateText} · ${left} days left`;
-      deadlineTone = left <= 7 ? "soon" : "normal";
+      deadlineTone = left <= 2 ? "urgent" : left <= 7 ? "soon" : "normal";
     }
   }
 
