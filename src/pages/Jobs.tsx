@@ -2366,11 +2366,11 @@ export default function Jobs() {
                       <CompanyAvatar name={detailDisplayEmployer || detail.headline} size="md" className="hidden sm:flex" />
                       <div className="min-w-0 flex-1">
                         <h2 className="text-title">
-                          {(detail.lang === "sv" ? detail.headline_en : null) || detail.headline}
+                          {jobDisplayTitle(detail)}
                         </h2>
                         <p className="mt-1 text-meta text-muted-foreground">
                           {detailDisplayEmployer ? <span className="font-medium text-foreground/80">{detailDisplayEmployer}</span> : null}
-                          {detail.lang === "sv" && detail.headline_en ? (
+                          {jobDisplayTitle(detail) !== detail.headline ? (
                             <span title="Original title">
                               <span aria-hidden className="text-muted-foreground/60"> · </span>
                               {detail.headline}

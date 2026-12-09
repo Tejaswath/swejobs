@@ -1,3 +1,5 @@
+import { glossTitle } from "./titleGlossary";
+
 const EARLY_CAREER_LABELS = {
   confirmed_graduate: "confirmed graduate",
   junior: "junior",
@@ -201,5 +203,6 @@ export function formatDeadlineDisplay(deadline: string | null | undefined): stri
 
 /** English headline for Swedish-language postings when we have one. */
 export function jobDisplayTitle(job: { headline: string; headline_en?: string | null; lang?: string | null }): string {
-  return (job.lang === "sv" ? job.headline_en : null) || job.headline;
+  if (job.lang !== "sv") return job.headline;
+  return job.headline_en || glossTitle(job.headline) || job.headline;
 }
