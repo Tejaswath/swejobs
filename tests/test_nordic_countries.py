@@ -67,6 +67,41 @@ class JobCountryCodeTests(unittest.TestCase):
         self.assertEqual(country_code_for_job({"source_kind": "direct_company_ats", "region": "London"}), "XX")
         self.assertIsNone(country_code_for_job({"source_kind": "direct_company_ats"}))
 
+    def test_unknown_swedish_town_from_a_sweden_only_feed_is_swedish(self) -> None:
+        from pipeline.sources.base import country_code_for_job
+
+        job = {"source_kind": "direct_company_ats", "municipality": "Bromma - Gustavslundsvägen 42"}
+        self.assertEqual(country_code_for_job(job, feed_filters=("Stockholm", "Sweden")), "SE")
+        self.assertEqual(country_code_for_job({**job, "municipality": "Tranås"}, feed_filters=("Sweden",)), "SE")
+
+    def test_nordic_feed_keeps_the_location_country(self) -> None:
+        from pipeline.sources.base import country_code_for_job
+
+        nordic = ("Sweden", "Denmark", "Norway", "Finland")
+        self.assertEqual(country_code_for_job({"source_kind": "direct_company_ats", "municipality": "Oslo"}, feed_filters=nordic), "NO")
+        self.assertEqual(country_code_for_job({"source_kind": "direct_company_ats", "municipality": "Paris"}, feed_filters=nordic), "XX")
+
+    def test_classified_feed_rows_use_their_feed_filters(self) -> None:
+        from pipeline.ingest import IngestionPipeline
+        from tests.test_junior_first import _profile
+
+        pipeline = IngestionPipeline.__new__(IngestionPipeline)
+        pipeline.profile = _profile()
+        pipeline.store_raw_json = False
+        pipeline._feed_filter_cache = {"bosch_workday": ("Sweden",)}
+        row, _tags = pipeline._classify_and_prepare(
+            {
+                "id": "x2",
+                "headline": "Software Developer",
+                "description": "C++",
+                "source_name": "workday",
+                "source_feed_key": "bosch_workday",
+                "workplace_address": {"municipality": "Tranås"},
+                "employer": {"name": "Bosch"},
+            }
+        )
+        self.assertIn("country:SE", row["reason_codes"])
+
     def test_classified_rows_carry_the_country_code(self) -> None:
         from pipeline.ingest import IngestionPipeline
 
