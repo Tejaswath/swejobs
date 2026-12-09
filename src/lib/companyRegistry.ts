@@ -60,6 +60,8 @@ const PROVIDER_LABELS: Record<string, string> = {
   recruitee: "Recruitee",
   personio: "Personio",
   workable: "Workable",
+  nav: "NAV",
+  arbeitnow: "Arbeitnow",
 };
 
 type CompanyRegistryDocument = {

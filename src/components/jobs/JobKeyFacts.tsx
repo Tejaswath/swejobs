@@ -15,6 +15,7 @@ export function JobKeyFacts({
   experience,
   employmentType,
   visa,
+  via,
   stack,
   deadlineAction,
 }: {
@@ -27,6 +28,8 @@ export function JobKeyFacts({
   employmentType?: string | null;
   /** The visa badge's label and why; only shown when known. */
   visa?: { label: string | null; reason: string | null; sourceUrl?: string } | null;
+  /** The public board (Arbeitnow, NAV) a job came from, linked back to its ad. */
+  via?: { label: string; href?: string } | null;
   stack: string[];
   /** Optional control next to the deadline value, e.g. add-to-calendar. */
   deadlineAction?: React.ReactNode;
@@ -49,6 +52,7 @@ export function JobKeyFacts({
   if (language) facts.push({ key: "language", label: "Language", value: language });
   if (experience) facts.push({ key: "experience", label: "Experience", value: experience });
   if (employmentType) facts.push({ key: "type", label: "Type", value: employmentType });
+  if (via) facts.push({ key: "via", label: "Via", value: via.label, href: via.href });
   if (visa?.label) facts.push({ key: "visa", label: "Visa", value: visa.label, title: visa.reason ?? undefined, href: visa.sourceUrl });
 
   return (

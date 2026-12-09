@@ -59,6 +59,7 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
             jobtech_topup_max_age_days=settings.jobtech_topup_max_age_days,
             nav_enabled=getattr(settings, "nav_enabled", False),
             nav_http_budget=getattr(settings, "nav_http_budget", 25),
+            arbeitnow_enabled=getattr(settings, "arbeitnow_enabled", False),
         )
 
     retention = _safe(lambda: storage.run_retention(), report, "retention")
@@ -89,6 +90,10 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
         "status": topup.get("status"),
         "fetched": topup.get("fetched"),
         "written": topup.get("written_rows", topup.get("persisted")),
+    }
+    arbeitnow_report = cycle.get("arbeitnow") or {}
+    report["arbeitnow"] = {
+        key: arbeitnow_report.get(key) for key in ("status", "error", "ads", "written") if key in arbeitnow_report
     }
     nav_report = cycle.get("nav") or {}
     report["nav"] = {key: nav_report.get(key) for key in ("status", "error", "http_requests", "written") if key in nav_report}
