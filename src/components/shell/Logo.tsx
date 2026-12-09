@@ -1,19 +1,18 @@
 import { cn } from "@/lib/utils";
 
-/** SweJobs mark: a blue tile with a rising path and a small yellow sun. */
+/** SweJobs mark: a tile with a rising path. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("h-8 w-8", className)}>
-      <rect width="32" height="32" rx="9" className="fill-primary" />
+      <rect width="32" height="32" rx="8" className="fill-foreground" />
       <path
         d="M8 21.5 13.5 16l3.5 3.5L24 12.5"
         fill="none"
-        className="stroke-primary-foreground"
+        className="stroke-background"
         strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="24" cy="9" r="2.6" className="fill-sun" />
     </svg>
   );
 }

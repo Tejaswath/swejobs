@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   deadlineShowsInList,
+  deadlineUrgencyClass,
   freshnessGroup,
   formatDeadlineDisplay,
   isNewPosting,
@@ -28,6 +29,18 @@ describe("jobListDisplay", () => {
     expect(deadlineShowsInList(null)).toBe(false);
   });
 
+  it("colours a list deadline red only when 2 days or fewer remain", () => {
+    const inDays = (n: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    expect(deadlineUrgencyClass(inDays(0))).toContain("text-danger");
+    expect(deadlineUrgencyClass(inDays(2))).toContain("text-danger");
+    expect(deadlineUrgencyClass(inDays(3))).toBeNull();
+    expect(deadlineUrgencyClass(inDays(6))).toBeNull();
+  });
+
   it("prefers remote over municipality in the list hint", () => {
     expect(listLocationHint({ municipality: "Stockholm", remote_flag: true })).toBe("Remote");
     expect(listLocationHint({ municipality: "Stockholm", remote_flag: false })).toBe("Stockholm");
@@ -40,7 +53,8 @@ describe("jobTimingSummary", () => {
   it("spells out the deadline with days left", () => {
     const summary = jobTimingSummary("2026-12-10", "2026-12-01T09:00:00Z", now);
     expect(summary.deadlineLabel).toBe("Apply by Thu 10 Dec · 2 days left");
-    expect(summary.deadlineTone).toBe("soon");
+    expect(summary.deadlineTone).toBe("urgent"); // red only at 2 days or fewer
+    expect(jobTimingSummary("2026-12-11", null, now).deadlineTone).toBe("soon");
     expect(summary.postedLabel).toBe("Posted 7 days ago");
     expect(summary.possiblyStale).toBe(false);
   });
