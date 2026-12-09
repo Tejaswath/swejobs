@@ -6,45 +6,26 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe Workday from a GitHub runner
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r pipeline/requirements.txt
+      - name: Fetch every enabled Workday feed with the pipeline code (no database)
         run: |
-          python3 - <<'PY'
-          import json, time, urllib.request, http.cookiejar
-          eps = {
-            "axis": ("https://axis.wd3.myworkdayjobs.com", "axis", "External_Career_Site"),
-            "telia": ("https://teliacompany.wd3.myworkdayjobs.com", "teliacompany", "Telia_careers"),
-            "saab": ("https://saabgroup.wd116.myworkdayjobs.com", "saabgroup", "Saab_careers"),
-          }
-          chrome = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-          def post(url, headers, opener=None):
-              req = urllib.request.Request(url, data=json.dumps({"limit": 20, "offset": 0, "searchText": "", "appliedFacets": {}}).encode(), headers=headers, method="POST")
-              try:
-                  r = (opener or urllib.request.build_opener()).open(req, timeout=20)
-                  return r.status, dict(r.headers), r.read()[:80]
-              except urllib.error.HTTPError as e:
-                  return e.code, dict(e.headers), e.read()[:300]
-          for name, (host, tenant, site) in eps.items():
-              api = f"{host}/wday/cxs/{tenant}/{site}/jobs"
-              base = {"Content-Type": "application/json", "Accept": "application/json"}
-              variants = {
-                "chrome_ua": {**base, "User-Agent": chrome, "Accept-Language": "en-US,en;q=0.9"},
-                "plain_ua": {**base, "User-Agent": "swejobs-ingest/1.0"},
-                "chrome_ua_origin": {**base, "User-Agent": chrome, "Origin": host, "Referer": f"{host}/{site}"},
-              }
-              for vname, h in variants.items():
-                  s, hd, body = post(api, h)
-                  print(name, vname, s, {k: v for k, v in hd.items() if k.lower() in ("retry-after", "server", "x-ratelimit-limit", "x-ratelimit-remaining", "cf-ray", "x-cache")}, body if s != 200 else "")
-                  time.sleep(2)
-              cj = http.cookiejar.CookieJar()
-              op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-              try:
-                  op.open(urllib.request.Request(f"{host}/{site}", headers={"User-Agent": chrome, "Accept": "text/html"}), timeout=20).read()
-              except Exception as e:
-                  print(name, "page error", e)
-              csrf = next((c.value for c in cj if c.name.upper() == "CALYPSO_CSRF_TOKEN"), "")
-              h = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": chrome, "Origin": host, "Referer": f"{host}/{site}"}
-              if csrf: h["X-CALYPSO-CSRF-TOKEN"] = csrf
-              s, hd, body = post(api, h, op)
-              print(name, "session_cookies", s, [c.name for c in cj], hd.get("Retry-After"), body if s != 200 else "")
-              time.sleep(3)
+          python - <<'PY'
+          import logging, time, yaml
+          logging.basicConfig(level=logging.WARNING)
+          from pipeline.sources.base import CompanyFeed
+          from pipeline.sources.workday import fetch_workday_jobs
+          feeds = yaml.safe_load(open("pipeline/config/company_feeds.yaml"))["feeds"]
+          started = time.monotonic()
+          for f in feeds:
+              if f["provider"] != "workday" or not f.get("enabled"):
+                  continue
+              feed = CompanyFeed(feed_key=f["feed_key"], provider="workday", slug_or_url=f["slug_or_url"], company_canonical=f["company_canonical"], display_name=f.get("display_name"), enabled=True, priority=f.get("priority", 50), location_filters=tuple(f.get("location_filters") or ()), keywords_any=tuple(f.get("keywords_any") or ()))
+              t = time.monotonic()
+              r = fetch_workday_jobs(feed, timeout_seconds=20, max_rows=120, max_http=6)
+              print(f"RESULT {f['feed_key']:20} rows={len(r.rows):3} http={r.http_requests} status={r.http_status} error={r.error} secs={time.monotonic()-t:.1f}")
+          print(f"TOTAL secs={time.monotonic()-started:.1f}")
           PY
