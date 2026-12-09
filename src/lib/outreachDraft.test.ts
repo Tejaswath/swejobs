@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildDraft, DEFAULT_TEMPLATE, pickRole } from "./outreachDraft";
+import { buildDraft, consultancyDraftVars, CONSULTANCY_TEMPLATE, DEFAULT_TEMPLATE, pickRole } from "./outreachDraft";
 
 const profile = {
   full_name: "Sam Lee",
@@ -60,5 +60,23 @@ describe("pickRole", () => {
     expect(pickRole([{ title: "Head of Sales", location: "", url: "" }, { title: "Founding Engineer (Remote)", location: "", url: "" }])).toBe("Founding Engineer");
     expect(pickRole([{ title: "Designer", location: "", url: "" }])).toBe("Software Engineer");
     expect(pickRole(null)).toBe("Software Engineer");
+  });
+});
+
+describe("consultancy intro", () => {
+  it("names the best open role when there is one", () => {
+    const vars = consultancyDraftVars({ name: "HiQ", pitch: "HiQ Leap for new graduates" }, "Junior .NET developer");
+    const draft = buildDraft({ ...CONSULTANCY_TEMPLATE, vars, profile, pixelUrl: null });
+    expect(draft.subject).toBe("Junior developer interested in HiQ");
+    expect(draft.text).toContain("I saw your Junior .NET developer role");
+    expect(draft.text).not.toContain("()");
+  });
+
+  it("falls back to the firm's programme, then to an open application", () => {
+    const withPitch = buildDraft({ ...CONSULTANCY_TEMPLATE, vars: consultancyDraftVars({ name: "Tieto", pitch: "the graduate programme" }, null), profile, pixelUrl: null });
+    expect(withPitch.text).toContain("especially the graduate programme");
+    const bare = buildDraft({ ...CONSULTANCY_TEMPLATE, vars: consultancyDraftVars({ name: "CGI" }, null), profile, pixelUrl: null });
+    expect(bare.text).toContain("junior or graduate consultant roles");
+    expect(bare.text).not.toMatch(/undefined|\{|\}/);
   });
 });
