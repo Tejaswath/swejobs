@@ -13,8 +13,8 @@ This is the operating contract for any agent changing or operating SweJobs. Read
 5. Never expose `SUPABASE_SERVICE_ROLE_KEY` to Vite, Vercel client variables, browser code, or the extension.
 6. Never delete jobs referenced by `tracked_jobs` or `applications`.
 7. Storage maintenance is dry-run first. Mutation requires the explicit `--confirm` form.
-8. Since 2026-12-08 the worker runs as the scheduled GitHub Actions workflow `Ingest jobs` (`.github/workflows/ingest.yml`) from `main`: merging pipeline changes to `main` deploys them on the next 3-hourly run. The Azure App Service is retired (see RUNBOOK.md).
-9. Frontend changes on `main` deploy through Vercel. Confirm whether a change is frontend-only before touching Azure.
+8. Since 2026-12-08 the worker runs as the scheduled GitHub Actions workflow `Ingest jobs` (`.github/workflows/ingest.yml`) from `main`: merging pipeline changes to `main` deploys them on the next 3-hourly run. The Azure App Service and its deploy files were removed on 2026-12-09.
+9. Frontend changes on `main` deploy through Vercel. Pipeline changes deploy on the next `Ingest jobs` run.
 10. Preserve unrelated dirty files. Stage named files only. Do not commit `.env`, reports containing production data, local archives, or extension ZIPs unless the task is an intentional extension release.
 
 ## 2. Architecture and deployment ownership
@@ -26,19 +26,7 @@ This is the operating contract for any agent changing or operating SweJobs. Read
 | Database, Auth, Storage, Edge Functions | Supabase | Migrations/functions are deployed separately |
 | Chrome extension | Local/store release artifact | Build separately; a ZIP is not a frontend deployment |
 
-The Azure workflow is:
-
-`Build and deploy container app to Azure Web App - swejobs-worker-tejas-sec`
-
-It runs tests, builds the worker image, pushes immutable `${github.sha}` and mutable `latest` tags, then deploys the SHA tag. Treat the deployed SHA tag as the source of truth.
-
-Current Azure resource identities must not be casually renamed:
-
-- Web App: `swejobs-worker-tejas-sec`
-- App Service plan: `asp-swejobs-prod-b1-sec`
-- Resource group: `rg-swejobs-prod-sec`
-- Registry: `acrswejobsprodtejas01.azurecr.io`
-- Image: `swejobs-worker`
+The Azure App Service, its deploy workflow, the Dockerfile and the health server were removed on 2026-12-09. The worker's source of truth is the `Ingest jobs` run log in GitHub Actions.
 
 ## 3. Job capacity: what “15,000 jobs” actually means
 
@@ -211,52 +199,25 @@ Rules:
 - Classifier changes require rejected and preserved regression fixtures.
 - After classifier changes, reclassify active rows and report actual before/after lens counts, especially Graduate.
 
-## 9. Azure worker constraints and known failure modes
+## 9. Worker constraints and known failure modes
 
-Current hosting facts:
-
-- Linux custom container on Azure App Service.
-- B1 Basic plan, capacity 1.
-- `alwaysOn=true`.
-- Health path is `/health`.
-- The worker listens on `0.0.0.0:$WEBSITES_PORT`, with port 8000 as the code fallback.
-- Only `/` and `/health` return worker health.
-
-Operational implications:
-
-- A single B1 instance has no application-level redundancy. Deploys, restarts, or an unhealthy instance can interrupt processing.
-- Azure Health Check does not make a single instance highly available. Microsoft documents that a continuously unhealthy single instance can take an hour before replacement.
-- A green `/health` proves only that the process and HTTP thread are alive. It does not prove feeds are succeeding or data is fresh.
-- Always verify `worker:last_success_at`, feed failure state, top-up state, and recent rows in addition to HTTP 200.
-- App Service assumes port 80 unless `WEBSITES_PORT` is configured for a different port. Do not remove or mismatch this setting.
-- Keep the image small enough to pull and start within the configured startup window.
-- The health server starts before the worker loop. A later configuration failure can still terminate the container.
-- `WORKER_MODE=ats_only` with `ENABLE_COMPANY_FEEDS=false` intentionally fails startup.
+- The worker is one bounded GitHub Actions run (job timeout 15 min). Nothing runs between runs.
+- A green run proves only that the run finished. Always verify `worker:last_success_at`, feed failure state, top-up state, and recent rows.
+- `WORKER_MODE=ats_only` with `ENABLE_COMPANY_FEEDS=false` intentionally fails.
 - Per-feed failures should be contained; do not make one provider exception terminate the entire cycle.
-- Do not use the container filesystem as the system of record. State belongs in Supabase.
-- Files outside `/home` are not durable across restarts. The pipeline must not depend on local checkpoints.
-- Do not casually rotate/remove ACR credentials, Azure OIDC secrets, app settings, resource names, health settings, or registry access.
-- Microsoft recommends managed identity for ACR pulls. Migrating the existing credential setup is a separate infrastructure change, not an opportunistic cleanup.
+- State belongs in Supabase; the runner's filesystem is thrown away after each run.
 
-Official references:
-
-- [Azure custom-container configuration, ports, registry access, and storage](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container?pivots=container-linux)
-- [Azure App Service Health Check behavior and limitations](https://learn.microsoft.com/en-us/azure/app-service/monitor-instances-health-check)
-
-## 10. Azure deployment checklist
+## 10. Worker deployment checklist
 
 For any worker/pipeline change:
 
 1. Run Python tests locally.
 2. Run relevant bounded dry-runs.
-3. Commit and merge the pipeline change to `main`.
-4. Manually start the Azure workflow named above.
-5. Wait for test, build, and deploy jobs to succeed.
-6. Confirm the Web App is running the expected commit SHA image, not merely `latest`.
-7. Confirm `/health` returns HTTP 200.
-8. Confirm `worker:last_success_at` advances.
-9. Inspect feed failure and auto-disabled counts.
-10. If normalization/classification changed, run the bounded re-ingest or reclassification required by that change.
+3. Merge the pipeline change to `main`; the next scheduled `Ingest jobs` run picks it up.
+4. Optionally start `Ingest jobs` by hand (workflow_dispatch) and watch it finish.
+5. Confirm `worker:last_success_at` advances.
+6. Inspect feed failure and auto-disabled counts.
+7. If normalization/classification changed, run the bounded re-ingest or reclassification required by that change.
 11. Run `launch-gate` and `db-audit`.
 12. Report before/after counts and any remaining failures.
 
@@ -342,17 +303,14 @@ The launch-gate defaults are:
 3. Check auto-disabled feeds separately.
 4. Check active-job budget.
 5. Check JobTech top-up cycle and last-run timestamp.
-6. Inspect Azure logs for startup/config/network errors.
-7. Confirm the deployed image SHA.
+6. Read the latest `Ingest jobs` run log in GitHub Actions.
 
-### Worker deployment fails
+### Worker run fails
 
-1. Identify whether test, registry build/push, Azure login, or Web App deployment failed.
-2. Do not repeatedly redeploy unchanged code.
-3. Confirm ACR credentials/OIDC secrets by name without printing values.
-4. Confirm image SHA exists in ACR.
-5. Confirm `WEBSITES_PORT`, health path, worker mode, and required app settings.
-6. Roll forward with a tested fix. Do not replace production mode with legacy polling to make the container appear busy.
+1. Open the failed `Ingest jobs` run and find the failing step.
+2. Do not re-run unchanged code repeatedly.
+3. Confirm the GitHub secrets it needs exist, by name, without printing values.
+4. Roll forward with a tested fix. Never switch to continuous polling to make the worker look busy.
 
 ### Relevance regression
 
