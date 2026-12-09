@@ -23,6 +23,22 @@ describe("early-career buckets", () => {
   });
 });
 
+describe("public boards", () => {
+  it("treats NAV (public_board) like JobTech: shown only when discovery is on", () => {
+    const job = {
+      is_active: true,
+      is_noise: false,
+      is_target_role: true,
+      relevance_score: 80,
+      headline: "Software Engineer",
+      career_stage: "junior",
+      source_kind: "public_board",
+    };
+    expect(jobPassesLens(job, "high_signal", null, true)).toBe(true);
+    expect(jobPassesLens(job, "high_signal", null, false)).toBe(false);
+  });
+});
+
 describe("For You lens eligibility", () => {
   it("excludes explicit senior Swedish title variants", () => {
     const job = {
