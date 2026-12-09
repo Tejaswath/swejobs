@@ -3384,13 +3384,9 @@ feeds:
     provider: ashby
     slug_or_url: mistral.ai
     company_canonical: mistral
-    enabled: true  # AI lab, Nordic roles only here
+    enabled: true  # AI lab; abroad roles pass the strict early-career gate
     priority: 97
-    location_filters:
-      - Sweden
-      - Denmark
-      - Norway
-      - Finland
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
     keywords_any:
       - engineer
       - developer
@@ -3406,13 +3402,9 @@ feeds:
     provider: ashby
     slug_or_url: elevenlabs
     company_canonical: elevenlabs
-    enabled: true  # AI audio, Nordic roles only here
+    enabled: true  # AI audio; abroad roles pass the strict early-career gate
     priority: 98
-    location_filters:
-      - Sweden
-      - Denmark
-      - Norway
-      - Finland
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
     keywords_any:
       - engineer
       - developer
@@ -3972,3 +3964,64 @@ feeds:
       - utvecklare
       - programmer
       - forward deployed
+
+  # Abroad high-value lane: outside the Nordics only graduate/junior English building roles are saved.
+  - feed_key: synthesia_ashby
+    display_name: Synthesia
+    provider: ashby
+    slug_or_url: synthesia
+    company_canonical: synthesia
+    enabled: true  # AI video, London
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: deepl_ashby
+    display_name: DeepL
+    provider: ashby
+    slug_or_url: DeepL
+    company_canonical: deepl
+    enabled: true  # AI translation, Cologne/London
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: langdock_ashby
+    display_name: Langdock
+    provider: ashby
+    slug_or_url: langdock
+    company_canonical: langdock
+    enabled: true  # AI platform, Berlin
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: n8n_ashby
+    display_name: n8n
+    provider: ashby
+    slug_or_url: n8n
+    company_canonical: n8n
+    enabled: true  # AI automation, Berlin
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: huggingface_workable
+    display_name: Hugging Face
+    provider: workable
+    slug_or_url: huggingface
+    company_canonical: hugging face
+    enabled: true  # AI lab
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]
+
+  - feed_key: audif1_personio
+    display_name: Audi F1
+    provider: personio
+    slug_or_url: audif1
+    company_canonical: audi f1
+    enabled: true  # F1 team, Neuburg/Hinwil
+    priority: 150
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, graduate, new grad, junior, forward deployed]

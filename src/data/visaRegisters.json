@@ -14,12 +14,12 @@
     "NL": {
       "url": "https://ind.nl/en/public-register-recognised-sponsors/public-register-regular-labour-and-highly-skilled-migrants",
       "entries": 13129,
-      "matched": 19
+      "matched": 20
     },
     "GB": {
       "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
       "entries": 142654,
-      "matched": 29
+      "matched": 31
     }
   },
   "matches": [
@@ -169,6 +169,11 @@
       "register_name": "Spotify Netherlands B.V."
     },
     {
+      "company": "synthesia",
+      "country": "NL",
+      "register_name": "Synthesia B.V."
+    },
+    {
       "company": "tibber",
       "country": "NL",
       "register_name": "Tibber Netherlands B.V."
@@ -192,6 +197,11 @@
       "company": "axis",
       "country": "GB",
       "register_name": "Axis Communications UK Limited"
+    },
+    {
+      "company": "deepl",
+      "country": "GB",
+      "register_name": "DeepL UK Limited"
     },
     {
       "company": "devoteam",
@@ -307,6 +317,11 @@
       "company": "supercell",
       "country": "GB",
       "register_name": "Supercell UK Ltd"
+    },
+    {
+      "company": "synthesia",
+      "country": "GB",
+      "register_name": "Synthesia Limited"
     },
     {
       "company": "too good to go",
