@@ -62,6 +62,8 @@ import {
 } from "@/lib/companyRegistry";
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
 import { eligibilityNote, experienceLabel, experienceTierFromRow, joinLabels } from "@/lib/experienceTier";
+import { CountryChips } from "@/components/jobs/CountryChips";
+import { countryRank, jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -351,6 +353,14 @@ export default function Jobs() {
   const [sortBy, setSortBy] = useState<JobSort>((savedPrefs.sortBy as JobSort | undefined) ?? (DEFAULT_VIEW_PREFS.sortBy as JobSort));
   const [postedWithin, setPostedWithin] = useState<PostedWithin>(savedPrefs.postedWithin ?? DEFAULT_VIEW_PREFS.postedWithin);
   const [hideSeen, setHideSeen] = useState(savedPrefs.hideSeen ?? false);
+  const [countries, setCountries] = useState<CountryCode[]>(() =>
+    typeof window === "undefined" ? ["SE", "DK", "NO", "FI"] : loadCountries(window.localStorage),
+  );
+  const changeCountries = useCallback((next: CountryCode[]) => {
+    setCountries(next);
+    setPage(0);
+    if (typeof window !== "undefined") saveCountries(window.localStorage, next);
+  }, []);
   const [seenJobIds, setSeenJobIds] = useState<Set<number>>(() =>
     typeof window === "undefined" ? new Set() : loadSeen(window.localStorage),
   );
@@ -978,9 +988,10 @@ export default function Jobs() {
       rankedJobsView.rows.filter(
         (job) =>
           (postedWithin === "any" || passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)) &&
-          (!hideSeen || !seenSnapshot.has(job.id)),
+          (!hideSeen || !seenSnapshot.has(job.id)) &&
+          countries.includes(jobCountry(job)),
       ),
-    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot],
+    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot, countries],
   );
   const searchFallbackMode = rankedJobsView.fallbackMode;
   const rankedJobIds = useMemo(() => rankAndFilterJobs.map((job) => job.id), [rankAndFilterJobs]);
@@ -1169,6 +1180,8 @@ export default function Jobs() {
       return rows.sort((a, b) => {
         const tierDiff = experienceTierFromRow(a) - experienceTierFromRow(b);
         if (tierDiff !== 0) return tierDiff;
+        const countryDiff = countryRank(a) - countryRank(b);
+        if (countryDiff !== 0) return countryDiff;
         const diff = (suitabilityByJobId[b.id]?.score ?? 0) - (suitabilityByJobId[a.id]?.score ?? 0);
         if (diff !== 0) return diff;
         return recommendationTieBreak(a, b);
@@ -1183,6 +1196,8 @@ export default function Jobs() {
         if (groupDiff !== 0) return groupDiff;
         const tierDiff = experienceTierFromRow(a) - experienceTierFromRow(b);
         if (tierDiff !== 0) return tierDiff;
+        const countryDiff = countryRank(a) - countryRank(b);
+        if (countryDiff !== 0) return countryDiff;
         const diff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
         if (diff !== 0) return diff;
         return baseOrderDiff(a.id, b.id);
@@ -1983,6 +1998,8 @@ export default function Jobs() {
             </Button>
           ) : null}
         </div>
+
+        <CountryChips selected={countries} onChange={changeCountries} />
 
         {hasActiveFilters && (
           <div className="-mt-1 flex flex-wrap items-center gap-1.5">

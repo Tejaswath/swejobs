@@ -11,7 +11,7 @@ from .classify import classify_job
 from .jobtech import JobTechClient
 from .normalize import normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
-from .sources.base import CompanyFeed, FeedFetchResult, load_company_feeds
+from .sources.base import CompanyFeed, FeedFetchResult, country_code_for_job, load_company_feeds
 from .v3_runtime import register_missing_feeds
 from .sources.ashby import fetch_ashby_jobs
 from .sources.greenhouse import fetch_greenhouse_jobs
@@ -328,6 +328,9 @@ class IngestionPipeline:
             # Storing the full blob is what filled the free-tier database before, so it is
             # off unless STORE_RAW_JSON=true. Reclassify falls back to normalized columns.
             job_row["raw_json"] = None
+        country = country_code_for_job(job_row)
+        if country:
+            job_row["reason_codes"] = [*job_row["reason_codes"], f"country:{country}"]
         if classification.role_family != "noise":
             tags = sorted(set(tags + [classification.role_family]))
         return job_row, tags
