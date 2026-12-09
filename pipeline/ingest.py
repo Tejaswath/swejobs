@@ -633,6 +633,23 @@ class IngestionPipeline:
             return "career_stage_senior" in reasons or "years_required_3plus" in reasons
         return False
 
+    @classmethod
+    def _passes_abroad_gate(cls, job: dict[str, Any]) -> bool:
+        """Jobs outside the Nordics are kept only when the owner would surely qualify: English, a building
+        role, unrestricted, no "no sponsorship" signal, and explicitly graduate/junior (experience tier 0-1)."""
+        reasons = {str(value) for value in (job.get("reason_codes") or [])}
+        if "country:XX" not in reasons:
+            return True
+        return (
+            job.get("lang") == "en"
+            and not job.get("is_noise")
+            and str(job.get("role_family") or "noise") != "noise"
+            and "visa:no" not in reasons
+            and not cls._has_market_restriction(job)
+            and not cls._has_senior_role_signal(job)
+            and cls._has_explicit_early_career_signal(job)
+        )
+
     @staticmethod
     def _has_market_restriction(job: dict[str, Any]) -> bool:
         return (
@@ -2107,6 +2124,12 @@ class IngestionPipeline:
 
             enriched_rows = self._with_feed_metadata(feed, fetch_result.rows)
             prepared_jobs, prepared_tags, prepared_target_count = self._prepare_records(enriched_rows)
+            abroad_kept = [job for job in prepared_jobs if self._passes_abroad_gate(job)]
+            if len(abroad_kept) != len(prepared_jobs):
+                kept_ids = {int(job["id"]) for job in abroad_kept}
+                prepared_tags = {key: value for key, value in prepared_tags.items() if key in kept_ids}
+                prepared_target_count = sum(1 for job in abroad_kept if job.get("is_target_role"))
+                prepared_jobs = abroad_kept
             persisted_rows = 0
             persisted_target_count = 0
             persist_error: str | None = None

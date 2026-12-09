@@ -93,3 +93,11 @@ describe("company scope filter", () => {
     expect(loadCompanyScope(kv)).toEqual({ mine: false, sectors: ["ai"] });
   });
 });
+
+describe("abroad lane companies", () => {
+  it("labels the European AI labs and Audi F1 by sector", () => {
+    expect(targetCompanyFor({ company_canonical: "deepl" })?.sectors).toEqual(["ai"]);
+    expect(targetCompanyFor({ company_canonical: "hugging face" })?.name).toBe("Hugging Face");
+    expect(targetCompanyFor({ company_canonical: "audi f1" })?.sectors).toEqual(["sports_motorsport"]);
+  });
+});
