@@ -254,21 +254,24 @@ class JobTechGuardrailTests(unittest.TestCase):
         self.assertEqual(storage.persisted_batches, [])
         self.assertFalse(any(key.startswith("jobtech_search:") for key in storage.state))
         self.assertEqual(report["limits"]["lane_budgets"], {
-            "early_junior": 64,
+            "early_junior": 50,
+            "early_junior_any_field": 10,
+            "early_entry_level": 6,
             "early_nyexaminerad": 7,
             "early_graduate": 2,
             "early_trainee": 2,
             "early_examensjobb": 1,
-            "early_praktik": 4,
+            "early_praktik": 2,
             "general": 20,
         })
         self.assertEqual(pipeline.client.calls[0]["occupation_field"], "apaJ_2ja_LuF")
         self.assertIsNone(pipeline.client.calls[0]["region"])
         self.assertEqual(pipeline.client.calls[0]["sort"], "pubdate-desc")
-        self.assertEqual(report["lane_totals"]["early_career"]["accepted"], 1)
+        # Per-lane sum: both "junior" lanes accept the same job (it is persisted once; would_persist is 1).
+        self.assertEqual(report["lane_totals"]["early_career"]["accepted"], 2)
         self.assertEqual(
             {call["query"] for call in pipeline.client.calls},
-            {"junior", "nyexaminerad", "graduate", "trainee", "examensjobb", "praktik", None},
+            {"junior", "entry level", "nyexaminerad", "graduate", "trainee", "examensjobb", "praktik", None},
         )
 
     def test_jobtech_topup_rejects_sr_title_as_senior(self) -> None:
@@ -390,9 +393,10 @@ class JobTechGuardrailTests(unittest.TestCase):
 
         report = pipeline.run_jobtech_topup(limit=100, apply=False, since_days=21, max_age_days=21, now=FIXED_NOW)
 
-        self.assertEqual(report["fetched"], 2)
+        # "junior" runs twice (Data/IT and every field), plus "nyexaminerad": three hits, one unique job.
+        self.assertEqual(report["fetched"], 3)
         self.assertEqual(report["unique_fetched"], 1)
-        self.assertEqual(report["query_duplicates"], 1)
+        self.assertEqual(report["query_duplicates"], 2)
         self.assertEqual(report["would_persist"], 1)
 
     def test_general_lane_starts_with_most_recent_one_day_window(self) -> None:
