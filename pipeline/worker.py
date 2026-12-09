@@ -105,6 +105,8 @@ def run_ats_only_cycle(
     jobtech_topup_interval_cycles: int = 6,
     jobtech_topup_since_days: int = 21,
     jobtech_topup_max_age_days: int = 21,
+    nav_enabled: bool = False,
+    nav_http_budget: int = 25,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {}
     cycle_count = _next_worker_cycle(pipeline)
@@ -153,6 +155,18 @@ def run_ats_only_cycle(
     except Exception as exc:  # noqa: BLE001
         report["company_feeds_error"] = str(exc)
         logger.exception("ATS sync unexpectedly failed: %s", exc)
+
+    # NAV (Norway) has its own small request budget and never counts toward feed auto-disable.
+    if not nav_enabled:
+        report["nav"] = {"status": "disabled"}
+    elif bool(getattr(pipeline, "over_storage_budget", lambda: False)()):
+        report["nav"] = {"status": "skipped_active_job_budget"}
+    else:
+        try:
+            report["nav"] = pipeline.run_nav_once(max_http=max(2, int(nav_http_budget)))
+        except Exception as exc:  # noqa: BLE001
+            report["nav_error"] = str(exc)
+            logger.exception("ATS worker nav unexpectedly failed: %s", exc)
 
     if jobtech_topup_enabled:
         interval = max(1, int(jobtech_topup_interval_cycles))

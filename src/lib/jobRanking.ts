@@ -103,7 +103,7 @@ export function suitabilityScore(job: RankingJob, context: RankingContext = {}):
   }
   if (quality === "trusted") score += 6;
   else if (quality === "verified") score += 4;
-  else if (String(job.source_kind || "") === "jobtech") score += 1;
+  else if (["jobtech", "public_board"].includes(String(job.source_kind || ""))) score += 1;
 
   const fresh = freshnessScore(job.published_at, context.now ?? new Date());
   score += fresh;
