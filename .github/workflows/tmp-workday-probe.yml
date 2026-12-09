@@ -21,7 +21,7 @@ jobs:
           feeds = yaml.safe_load(open("pipeline/config/company_feeds.yaml"))["feeds"]
           started = time.monotonic()
           for f in feeds:
-              if f["provider"] != "workday" or not f.get("enabled"):
+              if f["feed_key"] not in ("accenture_workday", "husqvarna_workday", "elekta_workday", "sandvik_workday"):
                   continue
               feed = CompanyFeed(feed_key=f["feed_key"], provider="workday", slug_or_url=f["slug_or_url"], company_canonical=f["company_canonical"], display_name=f.get("display_name"), enabled=True, priority=f.get("priority", 50), location_filters=tuple(f.get("location_filters") or ()), keywords_any=tuple(f.get("keywords_any") or ()))
               t = time.monotonic()
