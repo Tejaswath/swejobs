@@ -20,6 +20,13 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bapplication engineer\b",
         r"\bsystemutvecklare\b",
         r"\bmjukvaruutvecklare\b",
+        r"\bembedded\b",
+        r"\bembeddedutvecklare\b",
+        r"\bfirmware\b",
+        r"\binbyggda? (?:system|mjukvar\w*)\b",
+        r"\b(?:java|python|c#|c\+\+|golang|go|rust|php|kotlin|scala|ruby|dotnet|node|webb?|app)-?utvecklare\b",
+        r"\.net-?utvecklare\b",
+        r"\butvecklare inom (?:embedded|mjukvara|java|\.net|c\+\+|c#|python|webb?|backend|frontend|inbyggda)\b",
     ),
     "backend": (
         r"\bbackend\b",
@@ -95,6 +102,9 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\btest engineer\b",
         r"\btestledare\b",
         r"\bautomation test\b",
+        r"\btest automation\b",
+        r"\btestautomatis\w*",
+        r"\btestare\b",
         r"\bsdet\b",
         r"\bquality assurance\b",
     ),
@@ -120,7 +130,7 @@ CLINICAL_DBT_TITLE_PATTERNS: tuple[str, ...] = (
 )
 
 AMBIGUOUS_ENGINEERING_TITLE_PATTERNS: tuple[str, ...] = (
-    r"\bautomation(?:\s+\w+){0,2}\s+engineer\b",
+    r"\b(?<!test )automation(?:\s+\w+){0,2}\s+engineer\b",
     r"\bautomations?ingenj[oö]r\b",
     r"\bscada\b.*\b(?:engineer|integrator|integrat[oö]r|specialist|ingenj[oö]r)\b",
     r"\b(?:engineer|integrator|integrat[oö]r|specialist|ingenj[oö]r)\b.*\bscada\b",
@@ -134,6 +144,8 @@ GRAD_PROGRAM_PATTERNS: tuple[str, ...] = (
     r"\bearly career\b",
     r"\byoung talent\b",
     r"\bnyexaminerad\b",
+    r"\bnyutexaminerad\w*\b",
+    r"\brecent graduates?\b",
     r"\bentry level\b",
 )
 
@@ -147,10 +159,23 @@ TRAINEE_PROGRAM_PATTERNS: tuple[str, ...] = (
 
 JUNIOR_PATTERNS: tuple[str, ...] = (
     r"\bjunior\b",
+    r"\bjuniora?\b",
     r"\bentry[- ]?level\b",
     r"\bassociate\b",
     r"\bnyexaminerad\b",
+    r"\bnyutexaminerad\w*\b",
     r"\bintern\b",
+    r"\bnew grad\b",
+    r"\bfirst job\b",
+    r"\bförsta jobb\w*\b",
+)
+
+# "No experience needed" in the ad text: years_required_min becomes 0.
+NO_EXPERIENCE_PATTERNS: tuple[str, ...] = (
+    r"\bno (?:prior |previous |professional )?(?:work )?experience (?:is )?(?:required|needed|necessary)\b",
+    r"\bno experience required\b",
+    r"\bingen (?:tidigare )?(?:arbetslivs)?erfarenhet (?:krävs|behövs|är nödvändig)\b",
+    r"\berfarenhet (?:är )?inte (?:ett )?krav\b",
 )
 
 MID_PATTERNS: tuple[str, ...] = (
@@ -158,8 +183,11 @@ MID_PATTERNS: tuple[str, ...] = (
     r"\bintermediate\b",
 )
 
+# Seniority words in the TITLE. Words like "lead", "expert" and "erfarna" also appear in junior ads' text
+# ("learn from experienced engineers"; "erfarenhet av Java" just means "experience with Java").
 SENIOR_PATTERNS: tuple[str, ...] = (
     r"\bsenior\b",
+    r"\bsr\.?\b",
     r"\blead\b",
     r"\bprincipal\b",
     r"\bstaff engineer\b",
@@ -167,7 +195,9 @@ SENIOR_PATTERNS: tuple[str, ...] = (
     r"\bexperienced\b",
     r"\bexpert\b",
     r"\bseasoned\b",
-    r"\berfaren(?:het)?\b",
+    r"\bmanager\b",
+    r"\bhead of\b",
+    r"\berfaren\b",
     r"\berfarna\b",
     r"\berfaret\b",
     r"\bflerårig\b",
@@ -175,6 +205,17 @@ SENIOR_PATTERNS: tuple[str, ...] = (
     r"\bflerarig\b",
     r"\bflerariga\b",
     r"\bgedigen erfarenhet\b",
+)
+
+# Seniority in the ad TEXT: only explicit asks for a senior person or long experience.
+SENIOR_TEXT_PATTERNS: tuple[str, ...] = (
+    r"\b(?:a|an|as|som) senior\b",
+    r"\bsenior (?:software |backend |frontend |full[- ]?stack |data |cloud )?(?:engineer|developer|utvecklare|level|role|position|profile|profil)\b",
+    r"\bflerårig erfarenhet\b",
+    r"\bgedigen erfarenhet\b",
+    r"\blång erfarenhet\b",
+    r"\bextensive (?:professional )?experience\b",
+    r"\bmany years of (?:professional )?experience\b",
 )
 
 CONSULTANCY_PATTERNS: tuple[str, ...] = (
@@ -329,6 +370,8 @@ def _freshness_days(published_at: Any) -> int | None:
 
 
 def _extract_years_required(text: str) -> int | None:
+    if _matches(NO_EXPERIENCE_PATTERNS, text) > 0:
+        return 0
     years: list[int] = []
     for pattern in YEARS_PATTERNS:
         for match in pattern.finditer(text):
@@ -339,7 +382,7 @@ def _extract_years_required(text: str) -> int | None:
                     parsed = int(group)
                 except ValueError:
                     continue
-                if 0 < parsed < 40:
+                if 0 <= parsed < 40:
                     years.append(parsed)
     if not years:
         return None
@@ -356,7 +399,7 @@ def _detect_career_stage(
 ) -> tuple[str, float]:
     senior_headline_hits = _matches(SENIOR_PATTERNS, headline)
     junior_headline_hits = _matches(JUNIOR_PATTERNS, headline)
-    senior_text_hits = _matches(SENIOR_PATTERNS, text)
+    senior_text_hits = _matches(SENIOR_TEXT_PATTERNS, text)
     junior_text_hits = _matches(JUNIOR_PATTERNS, text)
 
     if senior_headline_hits > 0 and junior_headline_hits == 0:
