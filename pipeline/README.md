@@ -28,8 +28,8 @@ Works the same on macOS, Linux and Windows (Python 3.11+). Run from the repo roo
   - `python -m pipeline.main snapshot`
 - Poll stream once:
   - `python -m pipeline.main poll-once`
-- Continuous polling:
-  - `python -m pipeline.main poll`
+- One bounded worker cycle (what GitHub Actions `ingest.yml` runs every 3 h):
+  - `python -m pipeline.main run-cycle`
 - Run one ATS feed pass:
   - `python -m pipeline.main sync-company-feeds --max-rows 40 --max-http 3`
 - Verify provider order for target companies:
@@ -106,39 +106,14 @@ Trust rules implemented:
 - Direct ATS rows default away from the `Consultancy` label unless recruiter/staffing evidence is explicit.
 - Coverage expansion uses structured endpoints first; HTML fallback is allowed only for explicitly marked Tier A companies.
 
-## Azure Web App
+## Where the worker runs
 
-Build and run container:
+The worker is the GitHub Actions workflow `ingest.yml`: one bounded `run-cycle` every 3 hours,
+started by Supabase pg_cron. There is no container, no health endpoint and no endless loop;
+the Azure App Service, its Dockerfile and the continuous `poll` command were removed on 2026-12-09.
 
-- `docker build -f pipeline/Dockerfile -t swejobs-pipeline .`
-- `docker run --env-file .env -p 8000:8000 swejobs-pipeline`
-
-Health endpoint:
-
-### Worker modes
-
-The production-safe default is `WORKER_MODE=ats_only`. It refreshes enabled direct-company
-ATS feeds, expires deadlines, and runs bounded compaction without polling JobTech.
-
-- `WORKER_MODE=ats_only`
-  - Requires `ENABLE_COMPANY_FEEDS=true`.
-  - Runs a full enabled-feed refresh every `ATS_SYNC_INTERVAL_SECONDS`.
-  - Uses `ATS_SYNC_HTTP_BUDGET` and `ATS_SYNC_ROW_BUDGET` per refresh.
-- `WORKER_MODE=jobtech_poll`
-  - Explicit legacy mode that continuously polls JobTech and periodically rotates through ATS feeds.
-  - Do not use this mode for the curated production catalogue.
-
-Recommended production settings:
-
-```text
-WORKER_MODE=ats_only
-ENABLE_COMPANY_FEEDS=true
-ATS_SYNC_INTERVAL_SECONDS=3600
-ATS_SYNC_HTTP_BUDGET=100
-ATS_SYNC_ROW_BUDGET=2000
-```
-
-- `GET /health`
+A cycle refreshes enabled direct-company ATS feeds within `ATS_SYNC_HTTP_BUDGET` and
+`ATS_SYNC_ROW_BUDGET`, runs the bounded JobTech top-up, expires deadlines and compacts storage.
 
 ## Launch Workflow Notes
 

@@ -8,7 +8,7 @@ SweJobs is a curated Swedish technology-job discovery and application-tracking a
 - Supabase authentication, Postgres, storage, row-level security, and Edge Functions.
 - Python ingestion worker for JobTech and verified company ATS feeds.
 - Chrome extension for capturing external job applications.
-- Vercel frontend deployment and Azure worker deployment.
+- Vercel frontend deployment; the worker runs as a GitHub Actions job every 3 hours.
 
 ## Local setup
 

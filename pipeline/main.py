@@ -119,8 +119,6 @@ def parse_args() -> argparse.Namespace:
     mode.add_argument("--dry-run", action="store_true", help="Report candidates without persisting or advancing cursor")
     mode.add_argument("--apply", action="store_true", help="Persist useful rows and advance the top-up cursor")
 
-    sub.add_parser("poll", help="Run continuous stream polling")
-
     smoke = sub.add_parser("smoke", help="Run one-row live smoke ingestion")
     smoke.add_argument("--limit", type=int, default=1)
 
@@ -330,10 +328,6 @@ def main() -> None:
             max_age_days=args.max_age_days if args.max_age_days is not None else settings.jobtech_topup_max_age_days,
         )
         print(json.dumps(report, indent=2))
-        return
-
-    if args.command == "poll":
-        pipeline.run_poll_forever()
         return
 
     if args.command == "smoke":

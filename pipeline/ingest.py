@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-import time
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -2424,67 +2423,6 @@ class IngestionPipeline:
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=UTC)
         return dt.astimezone(UTC)
-
-    def run_poll_forever(self) -> None:
-        try:
-            report = self.maybe_expire_jobs_past_deadline()
-            logger.info(
-                "Deadline expiry check complete. status=%s expired_rows=%s deadline_before=%s",
-                report.get("status"),
-                report.get("expired_rows", 0),
-                report.get("deadline_before"),
-            )
-        except Exception as exc:  # noqa: BLE001
-            logger.exception("Startup deadline expiry unexpectedly failed: %s", exc)
-        try:
-            self.maybe_run_compaction()
-        except Exception as exc:  # noqa: BLE001
-            logger.exception("Startup compaction unexpectedly failed: %s", exc)
-
-        while True:
-            started_at = time.monotonic()
-            try:
-                over_budget = self.over_storage_budget()
-                if over_budget:
-                    logger.warning("Skipping JobTech poll because active-job budget is already reached")
-                else:
-                    self.run_stream_once(limit=self.batch_size)
-                self._poll_counter += 1
-
-                if self.enable_company_feeds and not over_budget and (self._poll_counter % self.feed_interval_polls == 0):
-                    feed_report = self.run_company_feed_cycle()
-                    logger.info(
-                        "Company feed sync complete. processed_rows=%s target_rows=%s http_requests=%s cursor=%s",
-                        feed_report.get("processed_rows", 0),
-                        feed_report.get("target_rows", 0),
-                        feed_report.get("http_requests", 0),
-                        feed_report.get("last_company_feed_cursor"),
-                    )
-            except Exception as exc:  # noqa: BLE001
-                logger.exception("Stream poll failed: %s", exc)
-            else:
-                try:
-                    self.maybe_translate_jobs()
-                except Exception as exc:  # noqa: BLE001
-                    logger.exception("Post-poll translation unexpectedly failed: %s", exc)
-                try:
-                    report = self.maybe_expire_jobs_past_deadline()
-                    logger.info(
-                        "Deadline expiry check complete. status=%s expired_rows=%s deadline_before=%s",
-                        report.get("status"),
-                        report.get("expired_rows", 0),
-                        report.get("deadline_before"),
-                    )
-                except Exception as exc:  # noqa: BLE001
-                    logger.exception("Post-poll deadline expiry unexpectedly failed: %s", exc)
-                try:
-                    self.maybe_run_compaction()
-                except Exception as exc:  # noqa: BLE001
-                    logger.exception("Post-poll compaction unexpectedly failed: %s", exc)
-
-            elapsed = time.monotonic() - started_at
-            sleep_seconds = max(0, self.poll_seconds - int(elapsed))
-            time.sleep(sleep_seconds)
 
     def dump_state(self) -> str:
         state = self.storage.get_ingestion_state()
