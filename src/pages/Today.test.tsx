@@ -50,7 +50,9 @@ describe("Today", () => {
     );
 
     expect(await screen.findAllByText("Backend Engineer")).not.toHaveLength(0);
-    expect(screen.getAllByText(/Apply by .* 2 days left/)).toHaveLength(1);
+    // Compact deadline in rows; 2 days or fewer is the only red.
+    const closingIn2 = screen.getByText(/^Closes (?!today|tomorrow)/);
+    expect(closingIn2.className).toContain("text-danger");
     expect(screen.queryByText(/Closes tomorrow/)).not.toBeInTheDocument(); // King role already applied to
     expect(screen.getByText("Platform Engineer")).toBeInTheDocument();
     expect(screen.getByText("No reply in 9 days")).toBeInTheDocument();
