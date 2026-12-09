@@ -79,6 +79,10 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bcomputer vision\b",
         r"\bdeep learning\b",
         r"\bnlp\b",
+        r"\bdata scientists?\b",
+        r"\bmaskininlärning\w*",
+        r"\bdatorseende\b",
+        r"\bai-ingenjör\w*",
     ),
     "data_engineering": (
         r"\bdata engineer\b",
@@ -109,6 +113,14 @@ ROLE_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\btestare\b",
         r"\bsdet\b",
         r"\bquality assurance\b",
+        # Swedish occupation labels are compounds: Systemtestare/Funktionstestare, Mjukvarutestare.
+        r"\b(?:system|funktions|mjukvaru|programvaru|spel|app)testare\b",
+        r"\btestutvecklare\b",
+        r"\btestingenjör\w*",
+        r"\bsystem testers?\b",
+        r"\bverification engineers?\b",
+        r"\btest (?:&|and|och) verification\b",
+        r"\bverifieringsingenjör\w*",
     ),
 }
 
