@@ -1,0 +1,332 @@
+{
+  "fetched_at": "2026-12-09",
+  "sources": {
+    "DK": {
+      "url": "https://nyidanmark.dk/en-GB/Words-and-concepts/SIRI/Certified-companies",
+      "entries": 992,
+      "matched": 12
+    },
+    "FI": {
+      "url": "https://migri.fi/en/employers/certified-employers",
+      "entries": 68,
+      "matched": 1
+    },
+    "NL": {
+      "url": "https://ind.nl/en/public-register-recognised-sponsors/public-register-regular-labour-and-highly-skilled-migrants",
+      "entries": 13129,
+      "matched": 19
+    },
+    "GB": {
+      "url": "https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers",
+      "entries": 142654,
+      "matched": 29
+    }
+  },
+  "matches": [
+    {
+      "company": "accenture",
+      "country": "DK",
+      "register_name": "Accenture A/S"
+    },
+    {
+      "company": "afry",
+      "country": "DK",
+      "register_name": "AFRY Denmark A/S"
+    },
+    {
+      "company": "corti",
+      "country": "DK",
+      "register_name": "Corti ApS"
+    },
+    {
+      "company": "kahoot",
+      "country": "DK",
+      "register_name": "Kahoot!"
+    },
+    {
+      "company": "kambi",
+      "country": "DK",
+      "register_name": "Kambi Denmark ApS"
+    },
+    {
+      "company": "monta",
+      "country": "DK",
+      "register_name": "Monta ApS"
+    },
+    {
+      "company": "nvidia",
+      "country": "DK",
+      "register_name": "NVIDIA Denmark ApS"
+    },
+    {
+      "company": "templafy",
+      "country": "DK",
+      "register_name": "Templafy ApS"
+    },
+    {
+      "company": "too good to go",
+      "country": "DK",
+      "register_name": "Too Good To Go ApS"
+    },
+    {
+      "company": "trackman",
+      "country": "DK",
+      "register_name": "Trackman A/S"
+    },
+    {
+      "company": "vattenfall",
+      "country": "DK",
+      "register_name": "Vattenfall A/S"
+    },
+    {
+      "company": "veo",
+      "country": "DK",
+      "register_name": "Veo Technologies ApS"
+    },
+    {
+      "company": "supercell",
+      "country": "FI",
+      "register_name": "Supercell Oy"
+    },
+    {
+      "company": "accenture",
+      "country": "NL",
+      "register_name": "Accenture B.V."
+    },
+    {
+      "company": "adyen",
+      "country": "NL",
+      "register_name": "Adyen N.V."
+    },
+    {
+      "company": "afry",
+      "country": "NL",
+      "register_name": "AFRY Netherlands B.V."
+    },
+    {
+      "company": "axis",
+      "country": "NL",
+      "register_name": "Axis Communications B.V."
+    },
+    {
+      "company": "dustin",
+      "country": "NL",
+      "register_name": "Dustin Netherlands B.V."
+    },
+    {
+      "company": "easee",
+      "country": "NL",
+      "register_name": "Easee B.V."
+    },
+    {
+      "company": "electronic arts",
+      "country": "NL",
+      "register_name": "Electronic Arts Nederland B.V."
+    },
+    {
+      "company": "elekta",
+      "country": "NL",
+      "register_name": "Elekta B.V."
+    },
+    {
+      "company": "evolution",
+      "country": "NL",
+      "register_name": "Evolution Netherlands B.V."
+    },
+    {
+      "company": "husqvarna",
+      "country": "NL",
+      "register_name": "Husqvarna Nederland B.V."
+    },
+    {
+      "company": "iceye",
+      "country": "NL",
+      "register_name": "ICEYE Netherlands B.V."
+    },
+    {
+      "company": "klarna",
+      "country": "NL",
+      "register_name": "Klarna B.V."
+    },
+    {
+      "company": "quinyx",
+      "country": "NL",
+      "register_name": "Quinyx Netherlands B.V."
+    },
+    {
+      "company": "reaktor",
+      "country": "NL",
+      "register_name": "Reaktor B.V."
+    },
+    {
+      "company": "sopra steria",
+      "country": "NL",
+      "register_name": "Sopra Steria Nederland B.V."
+    },
+    {
+      "company": "spotify",
+      "country": "NL",
+      "register_name": "Spotify Netherlands B.V."
+    },
+    {
+      "company": "tibber",
+      "country": "NL",
+      "register_name": "Tibber Netherlands B.V."
+    },
+    {
+      "company": "vattenfall",
+      "country": "NL",
+      "register_name": "Vattenfall N.V."
+    },
+    {
+      "company": "wartsila",
+      "country": "NL",
+      "register_name": "Wärtsilä Netherlands"
+    },
+    {
+      "company": "accenture",
+      "country": "GB",
+      "register_name": "Accenture (UK) Limited"
+    },
+    {
+      "company": "axis",
+      "country": "GB",
+      "register_name": "Axis Communications UK Limited"
+    },
+    {
+      "company": "devoteam",
+      "country": "GB",
+      "register_name": "Devoteam UK Ltd"
+    },
+    {
+      "company": "easee",
+      "country": "GB",
+      "register_name": "Easee UK LTD"
+    },
+    {
+      "company": "electronic arts",
+      "country": "GB",
+      "register_name": "Electronic Arts Limited"
+    },
+    {
+      "company": "elekta",
+      "country": "GB",
+      "register_name": "Elekta Limited"
+    },
+    {
+      "company": "ericsson",
+      "country": "GB",
+      "register_name": "Ericsson Limited"
+    },
+    {
+      "company": "futurice",
+      "country": "GB",
+      "register_name": "Futurice Ltd."
+    },
+    {
+      "company": "husqvarna",
+      "country": "GB",
+      "register_name": "Husqvarna UK Ltd"
+    },
+    {
+      "company": "mistral",
+      "country": "GB",
+      "register_name": "Mistral AI UK Limited"
+    },
+    {
+      "company": "neko_health",
+      "country": "GB",
+      "register_name": "Neko Health UK Limited"
+    },
+    {
+      "company": "neo4j",
+      "country": "GB",
+      "register_name": "NEO4J UK LIMITED"
+    },
+    {
+      "company": "nordicsemi",
+      "country": "GB",
+      "register_name": "Nordic Semiconductor UK Ltd"
+    },
+    {
+      "company": "nvidia",
+      "country": "GB",
+      "register_name": "NVIDIA Ltd"
+    },
+    {
+      "company": "otovo",
+      "country": "GB",
+      "register_name": "OTOVO LIMITED"
+    },
+    {
+      "company": "planhat",
+      "country": "GB",
+      "register_name": "Planhat Ltd"
+    },
+    {
+      "company": "quinyx",
+      "country": "GB",
+      "register_name": "Quinyx UK Limited"
+    },
+    {
+      "company": "recorded_future",
+      "country": "GB",
+      "register_name": "Recorded Future UK Limited"
+    },
+    {
+      "company": "saab",
+      "country": "GB",
+      "register_name": "SAAB UK LIMITED"
+    },
+    {
+      "company": "sanity",
+      "country": "GB",
+      "register_name": "Sanity UK Inc Ltd"
+    },
+    {
+      "company": "sectra",
+      "country": "GB",
+      "register_name": "Sectra Ltd"
+    },
+    {
+      "company": "sinch",
+      "country": "GB",
+      "register_name": "Sinch UK Ltd"
+    },
+    {
+      "company": "sopra steria",
+      "country": "GB",
+      "register_name": "Sopra Steria Limited"
+    },
+    {
+      "company": "spotify",
+      "country": "GB",
+      "register_name": "Spotify Limited"
+    },
+    {
+      "company": "supercell",
+      "country": "GB",
+      "register_name": "Supercell UK Ltd"
+    },
+    {
+      "company": "too good to go",
+      "country": "GB",
+      "register_name": "Too Good To Go Ltd"
+    },
+    {
+      "company": "trustly",
+      "country": "GB",
+      "register_name": "Trustly UK Limited"
+    },
+    {
+      "company": "voi_technology",
+      "country": "GB",
+      "register_name": "Voi Technology UK Ltd"
+    },
+    {
+      "company": "wartsila",
+      "country": "GB",
+      "register_name": "Wartsila UK Ltd"
+    }
+  ]
+}
