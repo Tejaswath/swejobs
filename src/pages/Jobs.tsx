@@ -19,7 +19,10 @@ import { ResumeUploadDialog } from "@/components/resumes/ResumeUploadDialog";
 import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { JobListCard } from "@/components/jobs/JobListCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
-import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
+import { JobKeyFacts } from "@/components/jobs/JobKeyFacts";
+import { AddToCalendar } from "@/components/jobs/JobTimingStrip";
+import { deadlineCalendarEvent } from "@/lib/calendar";
+import { stackFromTags } from "@/lib/jobStack";
 import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import {
   DEFAULT_VIEW_PREFS,
@@ -47,7 +50,6 @@ import {
   FileUp,
   RotateCcw,
   FileText,
-  Zap,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -55,7 +57,6 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   companyDisplayName,
   findCompanyRegistryEntry,
-  getCompanyRegistryEntryByCanonical,
   normalizeCompanyKey,
   providerLabel,
 } from "@/lib/companyRegistry";
@@ -67,8 +68,6 @@ import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
 import {
   POSTED_WITHIN_OPTIONS,
-  deadlineUrgencyClass,
-  formatDeadlineDisplay,
   jobDisplayTitle,
   listCareerLabel,
   freshnessGroup,
@@ -286,13 +285,6 @@ function languageLabel(value: string | null | undefined): string {
   if (value === "sv") return "Swedish";
   if (value === "mixed") return "English & Swedish";
   return "Language not listed";
-}
-
-function languageBadgeClass(value: string | null | undefined): string {
-  if (value === "en") return "border-info/30 bg-info-soft text-info";
-  if (value === "sv") return "border-warning/30 bg-warning-soft text-warning";
-  if (value === "mixed") return "border-info/30 bg-info-soft text-info";
-  return "border-border/50 bg-muted/30 text-muted-foreground";
 }
 
 function pluralizeJobs(count: number): string {
@@ -1438,9 +1430,7 @@ export default function Jobs() {
   const [notes, setNotes] = useState("");
   const [appliedFeedbackJobId, setAppliedFeedbackJobId] = useState<number | null>(null);
   const [showAtsDetails, setShowAtsDetails] = useState(false);
-  const [showRoleTags, setShowRoleTags] = useState(false);
-  const [showJobMetadata, setShowJobMetadata] = useState(false);
-  const [showFullDescription, setShowFullDescription] = useState(true);
+  const [showNotes, setShowNotes] = useState(false);
 
   useEffect(() => {
     if (tracking) {
@@ -1453,9 +1443,7 @@ export default function Jobs() {
   useEffect(() => {
     setAppliedFeedbackJobId(null);
     setShowAtsDetails(false);
-    setShowRoleTags(false);
-    setShowJobMetadata(false);
-    setShowFullDescription(true);
+    setShowNotes(false);
   }, [selectedId]);
 
   const upsertTracking = useMutation({
@@ -1711,9 +1699,6 @@ export default function Jobs() {
       }
     }
   };
-  const detailProviderLabel = detail
-    ? providerLabel(detail.source_provider || getCompanyRegistryEntryByCanonical(detail.company_canonical)?.provider)
-    : "Unknown";
 
   return (
     <AppLayout>
@@ -2378,26 +2363,20 @@ export default function Jobs() {
                 <ScrollArea className="h-full">
                   <div className="space-y-6 p-5 sm:p-7">
                     <div className="flex items-start gap-4">
-                      <CompanyAvatar name={detailDisplayEmployer || detail.headline} size="lg" className="hidden sm:flex" />
+                      <CompanyAvatar name={detailDisplayEmployer || detail.headline} size="md" className="hidden sm:flex" />
                       <div className="min-w-0 flex-1">
-                        <h2 className="text-xl font-semibold leading-tight tracking-tight">
+                        <h2 className="text-title">
                           {(detail.lang === "sv" ? detail.headline_en : null) || detail.headline}
                         </h2>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                          {detailDisplayEmployer && <span className="font-medium text-foreground/80">{detailDisplayEmployer}</span>}
-                          {effectiveCareerStage(detail.career_stage, detail.career_stage_confidence) !== "unknown" && (
-                            <>
-                              <span aria-hidden className="text-border">•</span>
-                              <span className="capitalize">{effectiveCareerStage(detail.career_stage, detail.career_stage_confidence)}</span>
-                            </>
-                          )}
-                          {detail.remote_flag ? (
-                            <>
-                              <span aria-hidden className="text-border">•</span>
-                              <span className="text-success">Remote</span>
-                            </>
+                        <p className="mt-1 text-meta text-muted-foreground">
+                          {detailDisplayEmployer ? <span className="font-medium text-foreground/80">{detailDisplayEmployer}</span> : null}
+                          {detail.lang === "sv" && detail.headline_en ? (
+                            <span title="Original title">
+                              <span aria-hidden className="text-muted-foreground/60"> · </span>
+                              {detail.headline}
+                            </span>
                           ) : null}
-                        </div>
+                        </p>
                       </div>
                       <Button
                         variant="ghost"
@@ -2413,21 +2392,9 @@ export default function Jobs() {
                       </Button>
                     </div>
 
-                    <JobTimingStrip
-                      deadline={detail.application_deadline}
-                      publishedAt={detail.published_at}
-                      location={detail.municipality}
-                      language={detail.lang ? languageLabel(detail.lang) : null}
-                      calendar={{
-                        title: `${jobDisplayTitle(detail)}${detailDisplayEmployer ? ` at ${detailDisplayEmployer}` : ""}`,
-                        url: detail.source_url,
-                        uid: `job-${detail.id}`,
-                      }}
-                    />
-
                     <div className="flex flex-wrap items-center gap-2">
                       {detail.source_url && (
-                        <Button asChild variant="default" className="h-10 gap-2 px-6 text-[15px] font-semibold shadow-sm">
+                        <Button asChild variant="default" className="px-5">
                           <a
                             href={detail.source_url}
                             target="_blank"
@@ -2442,39 +2409,26 @@ export default function Jobs() {
                               });
                             }}
                           >
-                            Apply <ExternalLink className="h-4 w-4" />
+                            Apply <ExternalLink />
                           </a>
                         </Button>
                       )}
-                      {detail.source_url && freshnessGroup(textField(detail, "published_at")) !== "earlier" ? (
-                        <span
-                          className="inline-flex h-7 items-center gap-1 rounded-full bg-success-soft px-2.5 text-xs font-semibold text-success"
-                          title="Posted recently: early applicants get read first"
-                        >
-                          <Zap className="h-3.5 w-3.5" /> Early · {postedAgeShort(textField(detail, "published_at"))}
-                        </span>
-                      ) : null}
                       {user && (
                         <>
                           <Button
                             variant={tracking?.status === "saved" ? "secondary" : "outline"}
-                            className="h-10 gap-2"
                             onClick={() => detailTarget && upsertTracking.mutate({ status: "saved", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending}
                           >
-                            <Bookmark className={cn("h-4 w-4", tracking?.status === "saved" && "fill-current")} />
+                            <Bookmark className={cn(tracking?.status === "saved" && "fill-current")} />
                             {tracking?.status === "saved" ? "Saved" : "Save"}
                           </Button>
                           <Button
-                            variant={selectedId && appliedJobIds.has(selectedId) ? "default" : "outline"}
-                            className={cn(
-                              "h-10 gap-2",
-                              selectedId && appliedJobIds.has(selectedId) && "bg-success text-white hover:bg-success/90 dark:text-background",
-                            )}
+                            variant="outline"
                             onClick={() => detailTarget && upsertTracking.mutate({ status: "applied", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending || (selectedId != null && appliedJobIds.has(selectedId))}
                           >
-                            <CheckCircle2 className="h-4 w-4" />
+                            <CheckCircle2 className={cn(selectedId && appliedJobIds.has(selectedId) && "text-success")} />
                             {selectedId && appliedJobIds.has(selectedId) ? "Applied" : "I applied"}
                           </Button>
                         </>
@@ -2486,13 +2440,34 @@ export default function Jobs() {
                             size="icon"
                             title="Follow this company"
                             aria-label={`Follow ${detailDisplayEmployer}`}
-                            className="h-10 w-10 text-muted-foreground"
+                            className="text-muted-foreground"
                             onClick={() => watchCompany.mutate(detail.company_canonical || detailDisplayEmployer)}
                           >
-                            <Star className="h-4 w-4" />
+                            <Star />
                           </Button>
                         )}
                       </div>
+                    </div>
+
+                    <div className="border-t border-border pt-5">
+                      <JobKeyFacts
+                        deadline={detail.application_deadline}
+                        publishedAt={detail.published_at}
+                        location={detail.municipality}
+                        remote={detail.remote_flag}
+                        language={detail.lang ? languageLabel(detail.lang) : null}
+                        experience={experienceLabel(experienceTierFromRow(detail)) ?? null}
+                        employmentType={detail.employment_type}
+                        stack={stackFromTags(detailTags ?? [])}
+                        deadlineAction={(() => {
+                          const event = deadlineCalendarEvent(detail.application_deadline, {
+                            title: `${jobDisplayTitle(detail)}${detailDisplayEmployer ? ` at ${detailDisplayEmployer}` : ""}`,
+                            url: detail.source_url,
+                            uid: `job-${detail.id}`,
+                          });
+                          return event ? <AddToCalendar event={event} /> : null;
+                        })()}
+                      />
                     </div>
 
                     {selectedId && appliedFeedbackJobId === selectedId ? (
@@ -2632,112 +2607,35 @@ export default function Jobs() {
                       </Collapsible>
                     ) : null}
 
-                    {user && (
-                      <Textarea
-                        value={notes}
-                        onChange={(event) => setNotes(event.target.value)}
-                        placeholder="Notes"
-                        aria-label="Your notes"
-                        rows={2}
-                        className="bg-card text-sm"
+                    <section ref={descriptionRef} className="scroll-mt-4 space-y-3 border-t border-border pt-5" aria-label="Job description">
+                      <h3 className="text-heading">About the role</h3>
+                      <TranslatableDescription
+                        description={detail.description}
+                        descriptionEn={detail.description_en}
+                        lang={detail.lang}
                       />
-                    )}
+                    </section>
 
-                    <Collapsible open={showFullDescription} onOpenChange={setShowFullDescription}>
-                      <div
-                        ref={descriptionRef}
-                        className="scroll-mt-4 rounded-lg border border-border"
-                      >
-                        <CollapsibleTrigger asChild>
-                          <Button variant="ghost" className="flex h-12 w-full justify-between rounded-lg px-4 text-[15px] font-semibold text-foreground hover:bg-accent/50">
-                            Job description
-                            <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                    {user ? (
+                      <section className="border-t border-border pt-5">
+                        {showNotes || notes ? (
+                          <Textarea
+                            value={notes}
+                            onChange={(event) => setNotes(event.target.value)}
+                            placeholder="Your notes on this role"
+                            aria-label="Your notes"
+                            rows={3}
+                            className="text-sm"
+                            autoFocus={showNotes && !notes}
+                          />
+                        ) : (
+                          <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={() => setShowNotes(true)}>
+                            Add note
                           </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="border-t border-border px-4 pb-6 pt-5 sm:px-6">
-                          <div className="max-w-[68ch]">
-                            <TranslatableDescription
-                              description={detail.description}
-                              descriptionEn={detail.description_en}
-                              lang={detail.lang}
-                            />
-                          </div>
-                        </CollapsibleContent>
-                      </div>
-                    </Collapsible>
-
-                    <div className="-mx-2 flex flex-wrap items-start gap-x-2">
-                    <Collapsible open={showJobMetadata} onOpenChange={setShowJobMetadata}>
-                      <CollapsibleTrigger asChild>
-                        <Button variant="ghost" size="sm" className="h-8 px-2 text-sm text-muted-foreground hover:text-foreground">
-                          {showJobMetadata ? "Hide role details" : "Show role details"}
-                          <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
-                        </Button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
-                        {detail.remote_flag ? (
-                          <Badge variant="outline" className="border-success/30 bg-success-soft text-xs font-normal text-success">
-                            Remote
-                          </Badge>
-                        ) : null}
-                        {detail.municipality ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.municipality}
-                          </Badge>
-                        ) : null}
-                        {detail.lang ? (
-                          <Badge variant="outline" className={cn("text-xs font-normal", languageBadgeClass(detail.lang))}>
-                            {languageLabel(detail.lang)}
-                          </Badge>
-                        ) : null}
-                        {detail.is_direct_company_source ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detailProviderLabel}
-                          </Badge>
-                        ) : null}
-                        {detail.employment_type ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.employment_type}
-                          </Badge>
-                        ) : null}
-                        {detail.working_hours ? (
-                          <Badge variant="outline" className="text-xs font-normal text-muted-foreground">
-                            {detail.working_hours}
-                          </Badge>
-                        ) : null}
-                        {detail.application_deadline ? (
-                          <Badge
-                            variant="outline"
-                            className={cn(
-                              "text-xs font-normal",
-                              deadlineUrgencyClass(detail.application_deadline) ?? "text-muted-foreground",
-                            )}
-                          >
-                            {formatDeadlineDisplay(detail.application_deadline)}
-                          </Badge>
-                        ) : null}
-                      </CollapsibleContent>
-                    </Collapsible>
-
-                    {(detailTags ?? []).length > 0 ? (
-                      <Collapsible open={showRoleTags} onOpenChange={setShowRoleTags}>
-                        <CollapsibleTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-8 px-2 text-sm text-muted-foreground hover:text-foreground">
-                            {showRoleTags ? "Hide role tags" : `Show role tags (${(detailTags ?? []).length})`}
-                            <ChevronsUpDown className="ml-1 h-3.5 w-3.5" />
-                          </Button>
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="flex flex-wrap gap-1.5 pt-2">
-                          {(detailTags ?? []).map((tag) => (
-                            <Badge key={tag} variant="outline" className="text-[10px] font-normal">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </CollapsibleContent>
-                      </Collapsible>
+                        )}
+                      </section>
                     ) : null}
 
-                    </div>
                   </div>
                 </ScrollArea>
               </motion.div>
