@@ -36,6 +36,8 @@ export type JobListCardProps = {
   careerLabel: string | null;
   /** The field of a target company ("Health", "Climate"), when the job is at one. */
   sectorLabel?: string | null;
+  /** Sponsors / Likely sponsors / No sponsorship; nothing when unknown. */
+  visa?: { tier: string; label: string | null; reason: string | null } | null;
   isSelected: boolean;
   isSeen: boolean;
   isApplied: boolean;
@@ -54,6 +56,7 @@ export function JobListCard({
   displayEmployer,
   careerLabel,
   sectorLabel,
+  visa,
   isSelected,
   isSeen,
   isApplied,
@@ -144,6 +147,15 @@ export function JobListCard({
           <div className="mt-2 flex min-h-5 items-center gap-1.5">
             {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
             {sectorLabel ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
+            {visa?.label ? (
+              <Badge
+                variant="neutral"
+                title={visa.reason ?? undefined}
+                className={visa.tier === "no" ? "text-muted-foreground line-through decoration-muted-foreground/50" : visa.tier === "likely" ? "text-muted-foreground" : undefined}
+              >
+                {visa.label}
+              </Badge>
+            ) : null}
             {showDeadline ? (
               <Badge variant={deadlineClass ? "danger" : "neutral"}>{formatDeadlineDisplay(job.application_deadline)}</Badge>
             ) : null}

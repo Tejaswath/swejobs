@@ -310,6 +310,34 @@ SWEDISH_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bmåste tala svenska\b",
 )
 
+# Visa signals from the ad itself (src/lib/visaTier.ts turns them into the Sponsors / Likely / No badge).
+VISA_SPONSOR_PATTERNS: tuple[str, ...] = (
+    r"\bvisa sponsorship (?:is )?(?:available|provided|offered|possible)\b",
+    r"\b(?:we|will|can) (?:offer|provide|support|sponsor) (?:a )?(?:visa|work permit)",
+    r"\b(?:visa|work permit) (?:support|assistance|sponsorship) (?:is )?(?:available|provided|included|offered)\b",
+    r"\bhelp (?:you )?with (?:your |the )?(?:visa|work permit)",
+    r"\bsupport (?:you )?with (?:your |the )?(?:visa|work permit)",
+    r"\bwe sponsor (?:visas|work permits)\b",
+    r"\bhjälper (?:dig )?med (?:ditt )?arbetstillstånd\b",
+)
+VISA_RELOCATION_PATTERNS: tuple[str, ...] = (
+    r"\brelocation (?:support|package|assistance|bonus|budget)\b",
+    r"\brelocation (?:is )?(?:offered|provided|available|covered)\b",
+    r"\bhelp (?:you )?(?:with )?relocat",
+    r"\bwe (?:offer|provide|support) relocation\b",
+    r"\brelokeringsstöd\b",
+)
+VISA_NO_PATTERNS: tuple[str, ...] = (
+    r"\bno visa sponsorship\b",
+    r"\b(?:unable|not able|cannot|can't|can not) (?:to )?(?:offer |provide )?(?:visa |work permit )?sponsor",
+    r"\b(?:visa )?sponsorship (?:is )?not (?:available|provided|offered|possible)\b",
+    r"\bdo(?:es)? not (?:offer|provide) (?:visa |work permit )?sponsorship\b",
+    r"\b(?:are not|aren't) (?:able to )?sponsor",
+    r"\bwithout (?:the need for )?(?:visa |work permit )?sponsorship\b",
+    r"\bmust (?:already )?have (?:the )?(?:legal )?right to work\b",
+)
+
+
 CITIZENSHIP_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bswedish citizenship\b",
     r"\beu citizenship\b",
@@ -713,6 +741,13 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         relevance_score -= clearance_penalty
         suppression_penalty_total += clearance_penalty
         _add_reason(reason_codes, "security_clearance_required")
+
+    if citizenship_required or security_clearance_required or _matches(VISA_NO_PATTERNS, text) > 0:
+        _add_reason(reason_codes, "visa:no")
+    elif _matches(VISA_SPONSOR_PATTERNS, text) > 0:
+        _add_reason(reason_codes, "visa:sponsor")
+    if "visa:no" not in reason_codes and _matches(VISA_RELOCATION_PATTERNS, text) > 0:
+        _add_reason(reason_codes, "visa:relocation")
 
     restricted_market_role = swedish_required or citizenship_required or security_clearance_required
     if restricted_market_role:

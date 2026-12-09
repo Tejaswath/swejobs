@@ -11,7 +11,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
-import { compareByExperience, eligibilityNote, experienceLabel, experienceTier, joinLabels } from "@/lib/experienceTier";
+import { eligibilityNote, experienceLabel, experienceTier, joinLabels } from "@/lib/experienceTier";
+import { compareForOwner } from "@/lib/ownerRanking";
+import { jobVisa } from "@/lib/visaTier";
 import { formatDeadlineDisplay, jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
 import { toLocalIsoDate } from "@/lib/outreach";
 import { PIPELINE_STAGES, countByStage, quickStats } from "@/lib/pipeline";
@@ -31,10 +33,14 @@ type TodayJob = {
   career_stage?: string | null;
   years_required_min?: number | null;
   is_grad_program?: boolean | null;
+  reason_codes?: string[] | null;
+  swedish_required?: boolean | null;
+  citizenship_required?: boolean | null;
+  security_clearance_required?: boolean | null;
 };
 
 const JOB_COLUMNS =
-  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program";
+  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program, reason_codes, swedish_required, citizenship_required, security_clearance_required";
 const NEW_LIMIT = 8;
 const FRESH_MS = 72 * 3_600_000;
 
@@ -111,7 +117,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   // Junior-friendly first (no experience, then 0-2 years, then roles that don't say); senior and 3+ years hidden.
   const newJobs = (newJobsQuery.data ?? [])
     .filter((job) => !appliedJobIds.has(job.id) && experienceTier(job) < 3)
-    .sort(compareByExperience)
+    .sort(compareForOwner)
     .slice(0, NEW_LIMIT);
 
   const followUps = useMemo(() => {
@@ -326,7 +332,8 @@ function TodaySection({
 function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit: boolean }) {
   const company = companyDisplayName(job.company_canonical, job.employer_name);
   const age = postedAgeShort(job.published_at);
-  const level = joinLabels(experienceLabel(experienceTier(job)), eligibilityNote(job));
+  const visa = jobVisa(job);
+  const level = joinLabels(experienceLabel(experienceTier(job)), eligibilityNote(job), visa.tier === "unknown" ? null : visa.label);
   return (
     <div role="listitem" className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60">
       <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">

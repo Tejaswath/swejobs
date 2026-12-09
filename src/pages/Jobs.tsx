@@ -65,7 +65,9 @@ import { eligibilityNote, experienceLabel, experienceTierFromRow, joinLabels } f
 import { CountryChips } from "@/components/jobs/CountryChips";
 import { CompanyChips } from "@/components/jobs/CompanyChips";
 import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, targetCompanyFor, type CompanyScope } from "@/lib/targetCompanies";
-import { countryRank, jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
+import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
+import { compareForOwner } from "@/lib/ownerRanking";
+import { jobVisa } from "@/lib/visaTier";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -1189,10 +1191,8 @@ export default function Jobs() {
 
     if (sortBy === "relevance") {
       return rows.sort((a, b) => {
-        const tierDiff = experienceTierFromRow(a) - experienceTierFromRow(b);
-        if (tierDiff !== 0) return tierDiff;
-        const countryDiff = countryRank(a) - countryRank(b);
-        if (countryDiff !== 0) return countryDiff;
+        const ownerDiff = compareForOwner(a, b);
+        if (ownerDiff !== 0) return ownerDiff;
         const diff = (suitabilityByJobId[b.id]?.score ?? 0) - (suitabilityByJobId[a.id]?.score ?? 0);
         if (diff !== 0) return diff;
         return recommendationTieBreak(a, b);
@@ -1205,10 +1205,8 @@ export default function Jobs() {
         const groupDiff =
           FRESHNESS_ORDER[freshnessGroup(textField(a, "published_at"))] - FRESHNESS_ORDER[freshnessGroup(textField(b, "published_at"))];
         if (groupDiff !== 0) return groupDiff;
-        const tierDiff = experienceTierFromRow(a) - experienceTierFromRow(b);
-        if (tierDiff !== 0) return tierDiff;
-        const countryDiff = countryRank(a) - countryRank(b);
-        if (countryDiff !== 0) return countryDiff;
+        const ownerDiff = compareForOwner(a, b);
+        if (ownerDiff !== 0) return ownerDiff;
         const diff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
         if (diff !== 0) return diff;
         return baseOrderDiff(a.id, b.id);
@@ -2248,6 +2246,7 @@ export default function Jobs() {
                           }
                           displayEmployer={employer}
                           careerLabel={joinLabels(experienceLabel(experienceTierFromRow(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage), eligibilityNote(job))}
+                          visa={jobVisa(job)}
                           sectorLabel={(() => {
                             const target = targetCompanyFor(job);
                             return target ? sectorLabel(target.sectors[0]) : null;
@@ -2492,6 +2491,7 @@ export default function Jobs() {
                         remote={detail.remote_flag}
                         language={detail.lang ? languageLabel(detail.lang) : null}
                         experience={experienceLabel(experienceTierFromRow(detail)) ?? null}
+                        visa={jobVisa(detail)}
                         employmentType={detail.employment_type}
                         stack={stackFromTags(detailTags ?? [])}
                         deadlineAction={(() => {

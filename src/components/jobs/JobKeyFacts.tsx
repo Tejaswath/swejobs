@@ -3,7 +3,7 @@ import { AlertTriangle } from "lucide-react";
 import { jobTimingSummary, postedAgeShort, freshnessGroup } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
 
-type Fact = { key: string; label: string; value: string; className?: string };
+type Fact = { key: string; label: string; value: string; className?: string; title?: string; href?: string };
 
 /** The facts a junior scans before reading: when, where, language, level, type, and the stack. */
 export function JobKeyFacts({
@@ -14,6 +14,7 @@ export function JobKeyFacts({
   language,
   experience,
   employmentType,
+  visa,
   stack,
   deadlineAction,
 }: {
@@ -24,6 +25,8 @@ export function JobKeyFacts({
   language?: string | null;
   experience?: string | null;
   employmentType?: string | null;
+  /** The visa badge's label and why; only shown when known. */
+  visa?: { label: string | null; reason: string | null; sourceUrl?: string } | null;
   stack: string[];
   /** Optional control next to the deadline value, e.g. add-to-calendar. */
   deadlineAction?: React.ReactNode;
@@ -46,6 +49,7 @@ export function JobKeyFacts({
   if (language) facts.push({ key: "language", label: "Language", value: language });
   if (experience) facts.push({ key: "experience", label: "Experience", value: experience });
   if (employmentType) facts.push({ key: "type", label: "Type", value: employmentType });
+  if (visa?.label) facts.push({ key: "visa", label: "Visa", value: visa.label, title: visa.reason ?? undefined, href: visa.sourceUrl });
 
   return (
     <div className="space-y-4">
@@ -57,9 +61,15 @@ export function JobKeyFacts({
               data-testid={`fact-${fact.key}`}
               className={cn("mt-0.5 flex items-center gap-1 text-sm font-medium tabular-nums", fact.className)}
             >
-              <span className="min-w-0 truncate" title={fact.value}>
-                {fact.value}
-              </span>
+              {fact.href ? (
+                <a href={fact.href} target="_blank" rel="noopener noreferrer" className="min-w-0 truncate underline-offset-2 hover:underline" title={fact.title ?? fact.value}>
+                  {fact.value}
+                </a>
+              ) : (
+                <span className="min-w-0 truncate" title={fact.title ?? fact.value}>
+                  {fact.value}
+                </span>
+              )}
               {fact.key === "deadline" ? deadlineAction : null}
             </dd>
           </div>

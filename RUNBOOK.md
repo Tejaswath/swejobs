@@ -109,6 +109,16 @@ Migrations live in `supabase/migrations/`. Never edit one that has already been 
 - **Option 1:** Supabase → SQL editor → paste the file's contents → Run.
 - **Option 2:** `npx supabase link --project-ref jjbihsezlbllpugwlkgi`, then `npx supabase db push`.
 
+## Refresh the visa registers (monthly)
+
+The "Sponsors" badge uses official lists: Denmark's SIRI fast-track companies, Finland's Migri certified employers, the Dutch IND recognised sponsors and the UK licensed-sponsor register. Only matches for our companies are stored, in `src/data/visaRegisters.json`.
+
+```powershell
+.venv\Scripts\python scripts\refresh_visa_registers.py
+```
+
+Look over the diff before committing. A match is a different company with the same name more often than you'd think. Add any wrong ones to `HAND_REJECTED` in the script and run it again.
+
 ## Storage rules
 
 These are what stop the free tier from filling up again:
