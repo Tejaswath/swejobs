@@ -51,3 +51,14 @@ export function experienceTierFromRow(row: object): ExperienceTier {
     is_grad_program: job.is_grad_program === true || job.is_grad_program === "true",
   });
 }
+
+/** Internships the pipeline tagged "intern:check": open to some graduates, so read the ad first. */
+export function eligibilityNote(row: object): string | null {
+  const codes = (row as { reason_codes?: unknown }).reason_codes;
+  return Array.isArray(codes) && codes.includes("intern:check") ? "Check eligibility" : null;
+}
+
+export function joinLabels(...labels: (string | null | undefined)[]): string | null {
+  const parts = labels.filter((label): label is string => !!label);
+  return parts.length ? parts.join(" · ") : null;
+}
