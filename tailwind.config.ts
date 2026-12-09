@@ -64,16 +64,26 @@ export default {
         },
       },
       boxShadow: {
-        card: "0 1px 2px hsl(var(--shadow) / 0.04), 0 1px 3px hsl(var(--shadow) / 0.06)",
+        card: "0 1px 2px hsl(var(--shadow) / 0.04)",
         raised: "0 4px 12px -2px hsl(var(--shadow) / 0.08), 0 2px 4px -2px hsl(var(--shadow) / 0.06)",
         overlay: "0 16px 40px -8px hsl(var(--shadow) / 0.18), 0 4px 12px -4px hsl(var(--shadow) / 0.1)",
       },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        // Calm & crisp type scale (council Artisan, 2026-12-09)
+        display: ["1.75rem", { lineHeight: "2.125rem", letterSpacing: "-0.025em", fontWeight: "600" }],
+        title: ["1.375rem", { lineHeight: "1.75rem", letterSpacing: "-0.02em", fontWeight: "600" }],
+        heading: ["0.9375rem", { lineHeight: "1.375rem", letterSpacing: "-0.01em", fontWeight: "600" }],
+        body: ["0.875rem", { lineHeight: "1.25rem" }],
+        prose: ["0.9375rem", { lineHeight: "1.625rem" }],
+        row: ["0.875rem", { lineHeight: "1.25rem", fontWeight: "500" }],
+        meta: ["0.8125rem", { lineHeight: "1.125rem" }],
+        micro: ["0.75rem", { lineHeight: "1rem", fontWeight: "500" }],
       },
       borderRadius: {
-        xl: "calc(var(--radius) + 2px)",
-        "2xl": "calc(var(--radius) + 6px)",
+        // One radius family: 8px panels, 6px controls, 4px small.
+        xl: "var(--radius)",
+        "2xl": "calc(var(--radius) + 2px)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

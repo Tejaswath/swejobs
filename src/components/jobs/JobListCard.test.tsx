@@ -44,9 +44,10 @@ describe("JobListCard", () => {
     expect(screen.getByText("2d")).toBeInTheDocument();
   });
 
-  it("badges postings under a day old as NEW", () => {
+  it("marks postings under a day old with a quiet new dot", () => {
     renderCard({ job: { ...baseJob, published_at: new Date(now - 3_600_000).toISOString() } });
-    expect(screen.getByText("NEW")).toBeInTheDocument();
+    expect(screen.getByLabelText("New today")).toBeInTheDocument();
+    expect(screen.queryByText("NEW")).not.toBeInTheDocument();
   });
 
   it("opens on click and Enter, hides without opening", () => {
@@ -89,8 +90,14 @@ describe("JobListCard", () => {
     expect(screen.queryByRole("link", { name: /Apply to/ })).not.toBeInTheDocument();
   });
 
-  it("highlights the age of roles under three days old", () => {
+  it("keeps ages calm: muted text, not colour", () => {
     renderCard();
-    expect(screen.getByText("2d").className).toContain("text-success");
+    expect(screen.getByText("2d").className).toContain("text-muted-foreground");
+    expect(screen.getByText("2d").className).not.toContain("text-success");
+  });
+
+  it("keeps the row Apply quiet: no filled button in a repeated row", () => {
+    renderCard({ applyUrl: "https://jobs.example.com/1" });
+    expect(screen.getByRole("link", { name: "Apply to Backend Engineer" }).className).not.toContain("bg-primary");
   });
 });

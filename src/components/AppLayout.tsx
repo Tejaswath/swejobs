@@ -182,7 +182,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   <button
                     type="button"
                     aria-label={`Open account menu for ${userEmail}`}
-                    className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-primary ring-offset-background transition-shadow hover:ring-2 hover:ring-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground ring-offset-background transition-shadow hover:ring-2 hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {userInitial}
                   </button>
