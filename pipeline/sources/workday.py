@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
@@ -34,6 +35,28 @@ REQUEST_HEADERS = {
     "Accept-Language": DISCOVERY_HEADERS["Accept-Language"],
     "Content-Type": "application/json",
 }
+
+# Workday sits behind Cloudflare. From cloud runners (GitHub Actions) the first request
+# passes and quick follow-ups get 429; a client that keeps Cloudflare's cookies
+# (__cf_bm, _cfuvid) gets through again. So every Workday call shares one cookie
+# session, calls are spaced out, and a 429 waits a few seconds before retrying.
+SESSION = requests.Session()
+MIN_REQUEST_INTERVAL_SECONDS = 2.5
+RATE_LIMIT_BACKOFF_SECONDS = 3.0
+_monotonic = time.monotonic
+_sleep = time.sleep
+_last_request_at: float | None = None
+
+
+def _pace() -> None:
+    """Wait until MIN_REQUEST_INTERVAL_SECONDS have passed since the previous Workday call."""
+    global _last_request_at
+    if _last_request_at is not None:
+        wait = MIN_REQUEST_INTERVAL_SECONDS - (_monotonic() - _last_request_at)
+        if wait > 0:
+            _sleep(wait)
+    _last_request_at = _monotonic()
+
 
 WORKDAY_ENDPOINT_RE = re.compile(
     r"https?://[^\"'\\s<>]+/wday/(?:cxs|mxs)/[^\"'\\s<>]+/[^\"'\\s<>]+/jobs(?:/[^\"'\\s<>]+)?",
@@ -233,7 +256,8 @@ def _request_workday_json(
         "appliedFacets": facets,
     }
     def _do_request() -> requests.Response:
-        response = requests.post(endpoint, json=payload, timeout=timeout_seconds, headers=REQUEST_HEADERS)
+        _pace()
+        response = SESSION.post(endpoint, json=payload, timeout=timeout_seconds, headers=REQUEST_HEADERS)
         if response.status_code in {429, 500, 502, 503, 504}:
             raise requests.HTTPError(
                 f"Transient Workday status {response.status_code} for {feed.feed_key}",
@@ -243,7 +267,8 @@ def _request_workday_json(
 
     response = run_with_backoff(
         _do_request,
-        retries=4,
+        retries=3,
+        base_sleep_seconds=RATE_LIMIT_BACKOFF_SECONDS,
         context=f"workday:{feed.feed_key}",
         retriable_exceptions=(requests.RequestException, requests.HTTPError),
         should_retry=lambda exc: not error_indicates_dns_failure(str(exc)),
