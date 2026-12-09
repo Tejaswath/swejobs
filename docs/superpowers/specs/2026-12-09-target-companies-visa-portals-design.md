@@ -1,6 +1,8 @@
 # Target companies, Nordic scope, visa tags and portals — design
 
-Date: 2026-12-09. Status: proposed, waiting for owner approval.
+Date: 2026-12-09. Status: approved 2026-12-09, with the amendments below.
+
+**Owner amendments (2026-12-09):** the weekly report, alerts and extension reminder (section 7, delivery step 8) are **on hold** until the owner asks. The owner will ask for a report of relevant roles at the end of the day. Lists must stay short and highly relevant, with the Nordics first: no 200-item lists. LinkedIn DM drafts come later. The Portals page also gets arc.dev, Built In, dev-specific remote boards, and one Google search per country across the ATS sites (Greenhouse, Lever, Ashby, Workable, Personio, Teamtailor), limited to the past week.
 
 ## Why
 
