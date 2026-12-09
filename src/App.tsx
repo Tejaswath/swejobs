@@ -22,6 +22,7 @@ const Export = lazy(() => import("./pages/Export"));
 const Outreach = lazy(() => import("./pages/Outreach"));
 const Consultancies = lazy(() => import("./pages/Consultancies"));
 const People = lazy(() => import("./pages/People"));
+const Portals = lazy(() => import("./pages/Portals"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -66,6 +67,7 @@ function App() {
                 <Route path="/outreach" element={<Outreach />} />
                 <Route path="/outreach/consultancies" element={<Consultancies />} />
                 <Route path="/people" element={<People />} />
+                <Route path="/portals" element={<Portals />} />
                 <Route path="/companies" element={<Navigate to="/jobs" replace />} />
                 <Route path="/searches" element={<SavedSearches />} />
                 <Route path="/export" element={<Export />} />
