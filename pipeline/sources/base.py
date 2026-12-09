@@ -195,6 +195,43 @@ def matches_any_keyword(text: str, keywords_any: tuple[str, ...]) -> bool:
     return False
 
 
+# Counties and towns, so a feed whose list says "Sweden" keeps jobs anywhere in Sweden even when the
+# ATS only names the town (AFRY in Jönköping, Trollhättan, Karlskrona and Åmål used to be dropped).
+_SWEDISH_PLACES_RAW = (
+    # counties (län); SmartRecruiters writes "<name> County"
+    "stockholm", "uppsala", "södermanland", "östergötland", "jönköping", "kronoberg", "kalmar", "gotland",
+    "blekinge", "skåne", "halland", "västra götaland", "värmland", "örebro", "västmanland", "dalarna",
+    "gävleborg", "västernorrland", "jämtland", "västerbotten", "norrbotten",
+    # towns
+    "göteborg", "gothenburg", "malmö", "lund", "linköping", "norrköping", "västerås", "helsingborg",
+    "umeå", "gävle", "borås", "södertälje", "eskilstuna", "halmstad", "växjö", "karlstad", "sundsvall",
+    "östersund", "trollhättan", "luleå", "borlänge", "falun", "skövde", "kristianstad", "karlskrona",
+    "uddevalla", "varberg", "örnsköldsvik", "nyköping", "motala", "landskrona", "visby", "kiruna",
+    "skellefteå", "piteå", "solna", "sundbyberg", "kista", "täby", "nacka", "huddinge", "lidingö",
+    "danderyd", "sollentuna", "järfälla", "botkyrka", "haninge", "upplands väsby", "märsta", "arlanda",
+    "lidköping", "alingsås", "kungsbacka", "mölndal", "kungälv", "stenungsund", "falkenberg", "ängelholm",
+    "trelleborg", "ystad", "hässleholm", "kalix", "kramfors", "härnösand", "sandviken", "hudiksvall",
+    "söderhamn", "mora", "ludvika", "avesta", "köping", "enköping", "sala", "katrineholm", "strängnäs",
+    "oskarshamn", "västervik", "ljungby", "värnamo", "nässjö", "vetlanda", "mariestad", "åmål", "laxå",
+    "karlskoga", "arvika", "kumla", "vänersborg", "olofström", "ronneby", "karlshamn", "simrishamn",
+    "staffanstorp", "lomma", "eslöv", "höganäs", "vellinge", "burlöv", "lerum", "partille", "härryda",
+    "sverige", "sweden",
+)
+
+
+def _fold(value: str) -> str:
+    return value.replace("å", "a").replace("ä", "a").replace("ö", "o")
+
+
+_SWEDISH_PLACES = tuple(sorted({form for raw in _SWEDISH_PLACES_RAW for form in (raw, _fold(raw))}))
+_SWEDEN_FILTERS = {"sweden", "sverige", "se"}
+
+
+def is_swedish_location(text: str) -> bool:
+    haystack = f" {_normalize_text(text)} "
+    return any(f" {place} " in haystack for place in _SWEDISH_PLACES)
+
+
 def matches_location(text: str, location_filters: tuple[str, ...]) -> bool:
     if not location_filters:
         return True
@@ -206,4 +243,6 @@ def matches_location(text: str, location_filters: tuple[str, ...]) -> bool:
         normalized = _normalize_text(value)
         if normalized and f" {normalized} " in haystack:
             return True
+    if any(_normalize_text(value) in _SWEDEN_FILTERS for value in location_filters):
+        return is_swedish_location(normalized_text)
     return False

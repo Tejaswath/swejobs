@@ -18,6 +18,18 @@ from .base import (
 logger = logging.getLogger(__name__)
 
 
+
+_COUNTRY_NAMES = {"se": "Sweden", "no": "Norway", "dk": "Denmark", "fi": "Finland", "de": "Germany", "gb": "United Kingdom"}
+
+
+def smartrecruiters_location_text(location_obj: dict) -> str:
+    """City, region and country name ("se" becomes "Sweden", so a "Sweden" location filter matches)."""
+    city = str(location_obj.get("city") or "").strip()
+    region = str(location_obj.get("region") or "").strip()
+    code = str(location_obj.get("country") or "").strip().lower()
+    country = _COUNTRY_NAMES.get(code, code.upper() if code else "")
+    return " ".join(part for part in (city, region, country) if part).strip()
+
 def _smartrecruiters_payload_status(payload: Any) -> str | None:
     if not isinstance(payload, dict):
         return None
@@ -156,9 +168,7 @@ def fetch_smartrecruiters_jobs(
                 continue
             headline = str(job.get("name") or "").strip()
             location_obj = job.get("location") if isinstance(job.get("location"), dict) else {}
-            city = str(location_obj.get("city") or "").strip()
-            region = str(location_obj.get("region") or location_obj.get("country") or "").strip()
-            location = " ".join(part for part in (city, region) if part).strip()
+            location = smartrecruiters_location_text(location_obj)
             description = str(job.get("jobAd", {}).get("sections", "") or "").strip()
 
             if not matches_location(location, feed.location_filters):
