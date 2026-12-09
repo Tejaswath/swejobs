@@ -19,6 +19,9 @@ SUPPORTED_FEED_PROVIDERS = {
     "workday",
     "jobs2web",
     "html_fallback",
+    "recruitee",
+    "personio",
+    "workable",
 }
 
 

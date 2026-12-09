@@ -63,6 +63,8 @@ import {
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
 import { eligibilityNote, experienceLabel, experienceTierFromRow, joinLabels } from "@/lib/experienceTier";
 import { CountryChips } from "@/components/jobs/CountryChips";
+import { CompanyChips } from "@/components/jobs/CompanyChips";
+import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, targetCompanyFor, type CompanyScope } from "@/lib/targetCompanies";
 import { countryRank, jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
@@ -360,6 +362,14 @@ export default function Jobs() {
     setCountries(next);
     setPage(0);
     if (typeof window !== "undefined") saveCountries(window.localStorage, next);
+  }, []);
+  const [companyScope, setCompanyScope] = useState<CompanyScope>(() =>
+    typeof window === "undefined" ? { mine: false, sectors: [] } : loadCompanyScope(window.localStorage),
+  );
+  const changeCompanyScope = useCallback((next: CompanyScope) => {
+    setCompanyScope(next);
+    setPage(0);
+    if (typeof window !== "undefined") saveCompanyScope(window.localStorage, next);
   }, []);
   const [seenJobIds, setSeenJobIds] = useState<Set<number>>(() =>
     typeof window === "undefined" ? new Set() : loadSeen(window.localStorage),
@@ -989,9 +999,10 @@ export default function Jobs() {
         (job) =>
           (postedWithin === "any" || passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)) &&
           (!hideSeen || !seenSnapshot.has(job.id)) &&
-          countries.includes(jobCountry(job)),
+          countries.includes(jobCountry(job)) &&
+          passesCompanyScope(job, companyScope),
       ),
-    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot, countries],
+    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot, countries, companyScope],
   );
   const searchFallbackMode = rankedJobsView.fallbackMode;
   const rankedJobIds = useMemo(() => rankAndFilterJobs.map((job) => job.id), [rankAndFilterJobs]);
@@ -1999,7 +2010,10 @@ export default function Jobs() {
           ) : null}
         </div>
 
-        <CountryChips selected={countries} onChange={changeCountries} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <CountryChips selected={countries} onChange={changeCountries} />
+          <CompanyChips scope={companyScope} onChange={changeCompanyScope} />
+        </div>
 
         {hasActiveFilters && (
           <div className="-mt-1 flex flex-wrap items-center gap-1.5">
@@ -2234,6 +2248,10 @@ export default function Jobs() {
                           }
                           displayEmployer={employer}
                           careerLabel={joinLabels(experienceLabel(experienceTierFromRow(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage), eligibilityNote(job))}
+                          sectorLabel={(() => {
+                            const target = targetCompanyFor(job);
+                            return target ? sectorLabel(target.sectors[0]) : null;
+                          })()}
                           isSelected={job.id === selectedId}
                           isSeen={seenJobIds.has(job.id)}
                           isApplied={appliedJobIds.has(job.id)}

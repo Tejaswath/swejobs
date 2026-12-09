@@ -18,6 +18,7 @@ from .sources.greenhouse import fetch_greenhouse_jobs
 from .sources.jobs2web import fetch_jobs2web_jobs
 from .sources.html_fallback import fetch_html_fallback_jobs
 from .sources.lever import fetch_lever_jobs
+from .sources.simple_boards import fetch_personio_jobs, fetch_recruitee_jobs, fetch_workable_jobs
 from .sources.smartrecruiters import fetch_smartrecruiters_jobs
 from .sources.teamtailor import fetch_teamtailor_jobs
 from .sources.workday import discover_workday_endpoint, fetch_workday_jobs
@@ -1892,6 +1893,14 @@ class IngestionPipeline:
             )
         if feed.provider == "html_fallback":
             return fetch_html_fallback_jobs(
+                feed,
+                timeout_seconds=self.request_timeout_seconds,
+                max_rows=max_rows,
+                max_http=max_http,
+            )
+        simple = {"recruitee": fetch_recruitee_jobs, "personio": fetch_personio_jobs, "workable": fetch_workable_jobs}
+        if feed.provider in simple:
+            return simple[feed.provider](
                 feed,
                 timeout_seconds=self.request_timeout_seconds,
                 max_rows=max_rows,

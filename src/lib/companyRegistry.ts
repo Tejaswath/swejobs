@@ -57,6 +57,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   jobs2web: "Jobs2Web",
   jobtech: "JobTech",
   html_fallback: "HTML fallback",
+  recruitee: "Recruitee",
+  personio: "Personio",
+  workable: "Workable",
 };
 
 type CompanyRegistryDocument = {

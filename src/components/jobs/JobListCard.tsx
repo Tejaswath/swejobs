@@ -34,6 +34,8 @@ export type JobListCardProps = {
   job: JobListCardJob;
   displayEmployer: string;
   careerLabel: string | null;
+  /** The field of a target company ("Health", "Climate"), when the job is at one. */
+  sectorLabel?: string | null;
   isSelected: boolean;
   isSeen: boolean;
   isApplied: boolean;
@@ -51,6 +53,7 @@ export function JobListCard({
   job,
   displayEmployer,
   careerLabel,
+  sectorLabel,
   isSelected,
   isSeen,
   isApplied,
@@ -140,6 +143,7 @@ export function JobListCard({
 
           <div className="mt-2 flex min-h-5 items-center gap-1.5">
             {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
+            {sectorLabel ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
             {showDeadline ? (
               <Badge variant={deadlineClass ? "danger" : "neutral"}>{formatDeadlineDisplay(job.application_deadline)}</Badge>
             ) : null}

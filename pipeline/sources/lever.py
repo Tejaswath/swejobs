@@ -13,6 +13,7 @@ from .base import (
     curl_fetch_text,
     error_indicates_dns_failure,
     matches_any_keyword,
+    country_of_location,
     matches_location,
 )
 
@@ -38,7 +39,9 @@ def _request_lever_json(feed: CompanyFeed, *, timeout_seconds: int) -> tuple[Any
         else f"https://api.lever.co/v0/postings/{feed.slug_or_url}"
     )
     params: dict[str, Any] = {"mode": "json"}
-    if feed.location_filters:
+    # Lever matches ?location= exactly, so a feed spanning several countries filters on our side only.
+    countries = {country_of_location(place) for place in feed.location_filters}
+    if feed.location_filters and len(countries) <= 1:
         params["location"] = feed.location_filters[0]
 
     def _do_request() -> requests.Response:

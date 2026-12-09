@@ -3222,3 +3222,753 @@ feeds:
     priority: 80
     location_filters: [Sweden]
     keywords_any: [software, developer, engineer, data, ai, automation, embedded, test, thesis, graduate, trainee, junior, intern]
+
+  # 2026-12-09 target companies (Nordics): verified with the live board; sectors in comments.
+
+  - feed_key: corti_ashby
+    display_name: Corti
+    provider: ashby
+    slug_or_url: corti
+    company_canonical: corti
+    enabled: true  # health AI, Copenhagen
+    priority: 90
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: iceye_ashby
+    display_name: ICEYE
+    provider: ashby
+    slug_or_url: iceye
+    company_canonical: iceye
+    enabled: true  # space, Espoo
+    priority: 91
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: redpine_ashby
+    display_name: Redpine
+    provider: ashby
+    slug_or_url: redpine
+    company_canonical: redpine
+    enabled: true  # applied AI
+    priority: 92
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: reaktor_ashby
+    display_name: Reaktor
+    provider: ashby
+    slug_or_url: reaktor
+    company_canonical: reaktor
+    enabled: true  # product studio, Helsinki
+    priority: 93
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: sanity_ashby
+    display_name: Sanity
+    provider: ashby
+    slug_or_url: sanity
+    company_canonical: sanity
+    enabled: true  # product, Oslo
+    priority: 94
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: supercell_ashby
+    display_name: Supercell
+    provider: ashby
+    slug_or_url: supercell
+    company_canonical: supercell
+    enabled: true  # games, Helsinki
+    priority: 95
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: verda_ashby
+    display_name: Verda (DataCrunch)
+    provider: ashby
+    slug_or_url: verda
+    company_canonical: verda
+    enabled: true  # AI cloud, Helsinki
+    priority: 96
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: mistral_ashby
+    display_name: Mistral AI
+    provider: ashby
+    slug_or_url: mistral.ai
+    company_canonical: mistral
+    enabled: true  # AI lab, Nordic roles only here
+    priority: 97
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: elevenlabs_ashby
+    display_name: ElevenLabs
+    provider: ashby
+    slug_or_url: elevenlabs
+    company_canonical: elevenlabs
+    enabled: true  # AI audio, Nordic roles only here
+    priority: 98
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: kognity_ashby
+    display_name: Kognity
+    provider: ashby
+    slug_or_url: kognity
+    company_canonical: kognity
+    enabled: true  # edtech, Stockholm
+    priority: 99
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: iqm_teamtailor
+    display_name: IQM Quantum Computers
+    provider: teamtailor
+    slug_or_url: iqm
+    company_canonical: iqm
+    enabled: true  # quantum, Espoo
+    priority: 100
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: ingrid_teamtailor
+    display_name: Ingrid Capacity
+    provider: teamtailor
+    slug_or_url: ingridcapacity
+    company_canonical: ingrid
+    enabled: true  # climate, Stockholm
+    priority: 101
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: nordicsemi_teamtailor
+    display_name: Nordic Semiconductor
+    provider: teamtailor
+    slug_or_url: nordicsemiconductor
+    company_canonical: nordicsemi
+    enabled: true  # chips, Trondheim/Oslo
+    priority: 102
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: templafy_teamtailor
+    display_name: Templafy
+    provider: teamtailor
+    slug_or_url: templafy
+    company_canonical: templafy
+    enabled: true  # product, Copenhagen
+    priority: 103
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: monta_teamtailor
+    display_name: Monta
+    provider: teamtailor
+    slug_or_url: https://careers.monta.com
+    company_canonical: monta
+    enabled: true  # EV charging, Copenhagen
+    priority: 104
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: easee_teamtailor
+    display_name: Easee
+    provider: teamtailor
+    slug_or_url: easee
+    company_canonical: easee
+    enabled: true  # EV charging, Stavanger
+    priority: 105
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: polestar_teamtailor
+    display_name: Polestar
+    provider: teamtailor
+    slug_or_url: polestar
+    company_canonical: polestar
+    enabled: true  # EV, Gothenburg
+    priority: 106
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: spiideo_teamtailor
+    display_name: Spiideo
+    provider: teamtailor
+    slug_or_url: spiideo
+    company_canonical: spiideo
+    enabled: true  # sports video, Malmö
+    priority: 107
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: naturalcycles_teamtailor
+    display_name: Natural Cycles
+    provider: teamtailor
+    slug_or_url: naturalcycles
+    company_canonical: naturalcycles
+    enabled: true  # health, Stockholm
+    priority: 108
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: mentice_teamtailor
+    display_name: Mentice
+    provider: teamtailor
+    slug_or_url: mentice
+    company_canonical: mentice
+    enabled: true  # medtech, Gothenburg
+    priority: 109
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: cactos_teamtailor
+    display_name: Cactos
+    provider: teamtailor
+    slug_or_url: cactos
+    company_canonical: cactos
+    enabled: true  # climate, Espoo
+    priority: 110
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: corpowerocean_teamtailor
+    display_name: CorPower Ocean
+    provider: teamtailor
+    slug_or_url: corpowerocean
+    company_canonical: corpowerocean
+    enabled: true  # wave energy, Stockholm
+    priority: 111
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: epishine_teamtailor
+    display_name: Epishine
+    provider: teamtailor
+    slug_or_url: epishine
+    company_canonical: epishine
+    enabled: true  # solar cells, Linköping
+    priority: 112
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: doconomy_teamtailor
+    display_name: Doconomy
+    provider: teamtailor
+    slug_or_url: doconomy
+    company_canonical: doconomy
+    enabled: true  # climate fintech, Stockholm
+    priority: 113
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: airpelago_teamtailor
+    display_name: Airpelago
+    provider: teamtailor
+    slug_or_url: airpelago
+    company_canonical: airpelago
+    enabled: true  # drones, Stockholm
+    priority: 114
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: flower_teamtailor
+    display_name: Flower
+    provider: teamtailor
+    slug_or_url: flower
+    company_canonical: flower
+    enabled: true  # energy, Stockholm
+    priority: 115
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: cognite_greenhouse
+    display_name: Cognite
+    provider: greenhouse
+    slug_or_url: cognite
+    company_canonical: cognite
+    enabled: true  # industrial AI, Oslo
+    priority: 116
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: oura_greenhouse
+    display_name: Oura
+    provider: greenhouse
+    slug_or_url: oura
+    company_canonical: oura
+    enabled: true  # health wearables, Oulu/Helsinki
+    priority: 117
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: relex_greenhouse
+    display_name: RELEX Solutions
+    provider: greenhouse
+    slug_or_url: relex
+    company_canonical: relex
+    enabled: true  # AI planning, Helsinki
+    priority: 118
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: smartly_greenhouse
+    display_name: Smartly.io
+    provider: greenhouse
+    slug_or_url: smartlyio
+    company_canonical: smartly
+    enabled: true  # product, Helsinki
+    priority: 119
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: veo_lever
+    display_name: Veo
+    provider: lever
+    slug_or_url: veo
+    company_canonical: veo
+    enabled: true  # sports camera AI, Copenhagen
+    priority: 120
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: trackman_recruitee
+    display_name: Trackman
+    provider: recruitee
+    slug_or_url: trackman
+    company_canonical: trackman
+    enabled: true  # sports tech, Vedbæk
+    priority: 121
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: tomra_smartrecruiters
+    display_name: TOMRA
+    provider: smartrecruiters
+    slug_or_url: tomra
+    company_canonical: tomra
+    enabled: true  # recycling tech, Asker
+    priority: 122
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
+
+  - feed_key: strise_workable
+    display_name: Strise
+    provider: workable
+    slug_or_url: strise
+    company_canonical: strise
+    enabled: true  # AI fintech, Oslo
+    priority: 123
+    location_filters:
+      - Sweden
+      - Denmark
+      - Norway
+      - Finland
+    keywords_any:
+      - engineer
+      - developer
+      - software
+      - machine learning
+      - data scientist
+      - utvecklare
+      - programmer
+      - forward deployed
