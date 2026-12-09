@@ -26,7 +26,7 @@ jobs:
       JOBTECH_API_KEY: ${{ secrets.JOBTECH_API_KEY }}
       WORKER_MODE: ats_only
       ENABLE_COMPANY_FEEDS: "true"
-      ATS_SYNC_HTTP_BUDGET: "100"
+      ATS_SYNC_HTTP_BUDGET: "160"
       ATS_SYNC_ROW_BUDGET: "2000"
       JOBTECH_TOPUP_ENABLED: "true"
       JOBTECH_TOPUP_LIMIT: "100"
@@ -60,6 +60,8 @@ jobs:
           fi
 
       - name: Run one ingestion cycle
+        # Below the 15-minute job limit, so a hang fails this step and the failure ping still runs.
+        timeout-minutes: 12
         run: python -m pipeline.main run-cycle
 
       - name: Ping healthcheck
@@ -70,7 +72,7 @@ jobs:
           if [ -n "$HEALTHCHECK_URL" ]; then curl -fsS -m 10 --retry 3 "$HEALTHCHECK_URL" > /dev/null; fi
 
       - name: Report failure to healthcheck
-        if: failure()
+        if: failure() || cancelled()
         env:
           HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
         run: |

@@ -80,5 +80,33 @@ class SmartRecruitersFetchTests(unittest.TestCase):
         self.assertEqual(result.rows[0]["workplace_address"]["municipality"], "Jönköping")
 
 
+class SmartRecruitersCountryTests(unittest.TestCase):
+    def test_sweden_feeds_ask_smartrecruiters_for_swedish_postings_only(self) -> None:
+        from pipeline.sources import smartrecruiters
+
+        feed = CompanyFeed(
+            feed_key="hm_group_smartrecruiters",
+            provider="smartrecruiters",
+            slug_or_url="HMGroup",
+            company_canonical="hm",
+            display_name="H&M Group",
+            enabled=True,
+            priority=50,
+            location_filters=("Stockholm", "Sweden"),
+            keywords_any=("developer",),
+        )
+
+        class _Resp:
+            status_code = 200
+            url = "https://api.smartrecruiters.com/v1/companies/HMGroup/postings"
+
+            def json(self):
+                return {"totalFound": 0, "content": []}
+
+        with patch("pipeline.sources.smartrecruiters.requests.get", return_value=_Resp()) as get:
+            smartrecruiters._request_smartrecruiters_json(feed, timeout_seconds=5, limit=100, offset=0)
+        self.assertEqual(get.call_args.kwargs["params"].get("country"), "se")
+
+
 if __name__ == "__main__":
     unittest.main()
