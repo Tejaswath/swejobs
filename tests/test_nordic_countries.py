@@ -74,6 +74,14 @@ class JobCountryCodeTests(unittest.TestCase):
         self.assertEqual(country_code_for_job(job, feed_filters=("Stockholm", "Sweden")), "SE")
         self.assertEqual(country_code_for_job({**job, "municipality": "Tranås"}, feed_filters=("Sweden",)), "SE")
 
+    def test_trailing_country_code_and_town_filters(self) -> None:
+        from pipeline.sources.base import country_code_for_job, country_of_location
+
+        self.assertEqual(country_of_location("Boden, Boden, SE"), "SE")
+        self.assertEqual(country_of_location("Aarhus Midt, DK"), "DK")
+        job = {"source_kind": "direct_company_ats", "municipality": "Arboga"}
+        self.assertEqual(country_code_for_job(job, feed_filters=("Stockholm", "Sweden", "Boden", "Luleå")), "SE")
+
     def test_nordic_feed_keeps_the_location_country(self) -> None:
         from pipeline.sources.base import country_code_for_job
 
