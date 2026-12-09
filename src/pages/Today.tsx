@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
+import { compareByExperience, experienceLabel, experienceTier } from "@/lib/experienceTier";
 import { jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
 import { toLocalIsoDate } from "@/lib/outreach";
 import { PIPELINE_STAGES, countByStage, quickStats } from "@/lib/pipeline";
@@ -25,9 +26,13 @@ type TodayJob = {
   application_deadline: string | null;
   published_at: string | null;
   source_url?: string | null;
+  career_stage?: string | null;
+  years_required_min?: number | null;
+  is_grad_program?: boolean | null;
 };
 
-const JOB_COLUMNS = "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url";
+const JOB_COLUMNS =
+  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program";
 const NEW_LIMIT = 8;
 const FRESH_MS = 72 * 3_600_000;
 
@@ -85,7 +90,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
       const { data, error } = await baseJobsQuery()
         .gte("published_at", since)
         .order("published_at", { ascending: false })
-        .limit(30);
+        .limit(80);
       if (error) throw error;
       return (data ?? []) as TodayJob[];
     },
@@ -97,8 +102,15 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     [applications],
   );
   const stats = quickStats(applications);
-  const closing = closingThisWeek(closingQuery.data ?? [], appliedJobIds);
-  const newJobs = (newJobsQuery.data ?? []).filter((job) => !appliedJobIds.has(job.id)).slice(0, NEW_LIMIT);
+  const closing = closingThisWeek(
+    (closingQuery.data ?? []).filter((job) => experienceTier(job) < 3),
+    appliedJobIds,
+  );
+  // Junior-friendly first (no experience, then 0-2 years, then roles that don't say); senior and 3+ years hidden.
+  const newJobs = (newJobsQuery.data ?? [])
+    .filter((job) => !appliedJobIds.has(job.id) && experienceTier(job) < 3)
+    .sort(compareByExperience)
+    .slice(0, NEW_LIMIT);
 
   const followUps = useMemo(() => {
     const recruiters = new Map((recruitersQuery.data ?? []).map((recruiter) => [recruiter.id, recruiter]));
@@ -316,7 +328,9 @@ function TodaySection({
       {children.length === 0 ? (
         <p className="px-4 py-6 text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <div className="divide-y divide-border/70">{children}</div>
+        <div className="divide-y divide-border/70" role="list" aria-label={title}>
+          {children}
+        </div>
       )}
       {footer ? <div className="border-t border-border">{footer}</div> : null}
     </section>
@@ -327,8 +341,9 @@ function TodaySection({
 function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit: boolean }) {
   const company = companyDisplayName(job.company_canonical, job.employer_name);
   const age = postedAgeShort(job.published_at);
+  const level = experienceLabel(experienceTier(job));
   return (
-    <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/50">
+    <div role="listitem" className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/50">
       <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">
         <CompanyAvatar name={company} size="sm" />
         <div className="min-w-0">
@@ -339,6 +354,9 @@ function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit:
           <p className="truncate text-xs text-muted-foreground">{company}</p>
         </div>
       </Link>
+      {level ? (
+        <span className="hidden shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success sm:inline">{level}</span>
+      ) : null}
       {age ? <span className="shrink-0 text-xs font-medium tabular-nums text-success">{age}</span> : null}
       {job.source_url ? (
         <a
