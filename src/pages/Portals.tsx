@@ -1,7 +1,9 @@
 import { ArrowUpRight, Search } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
+import { COUNTRIES } from "@/lib/jobCountry";
 import { ATS_SEARCHES, PORTAL_GROUPS, PORTALS_VERIFIED_AT, type Portal } from "@/lib/portals";
+import { handCheckCompanies, sectorLabel } from "@/lib/targetCompanies";
 
 function PortalRow({ portal }: { portal: Portal }) {
   return (
@@ -75,6 +77,27 @@ export default function Portals() {
             </section>
           ))}
         </div>
+
+        <section className="mt-10" aria-labelledby="check-by-hand">
+          <h2 id="check-by-hand" className="px-3 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
+            Check by hand
+          </h2>
+          <p className="mt-1 px-3 text-meta text-muted-foreground">
+            Companies you want that have no free jobs feed. Their roles don't reach Explore on their own, so look in on their careers pages.
+          </p>
+          <ul className="mt-2 grid gap-x-8 md:grid-cols-2">
+            {handCheckCompanies().map((company) => (
+              <PortalRow
+                key={company.key}
+                portal={{
+                  name: company.name,
+                  url: company.careersUrl,
+                  note: [COUNTRIES.find((country) => country.code === company.country)?.label, ...company.sectors.map(sectorLabel)].join(" · "),
+                }}
+              />
+            ))}
+          </ul>
+        </section>
 
         <p className="mt-8 border-t border-border pt-4 text-micro text-muted-foreground">
           Links checked {new Date(PORTALS_VERIFIED_AT).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.
