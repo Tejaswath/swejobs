@@ -1,4 +1,4 @@
-updated_at: "2026-12-08"
+updated_at: "2026-12-09"
 
 # v1 uses only feeds that were endpoint-verified during implementation.
 feeds:
@@ -2911,3 +2911,171 @@ feeds:
       - infrastructure
       - graduate
       - intern
+
+  # ---- 2026-12-09 overhaul: consultancies and large Swedish employers (council scouts) ----
+  # SmartRecruiters feeds rely on country=se (sent for Sweden-filtered feeds since this change).
+  - feed_key: tieto_smartrecruiters
+    display_name: Tieto
+    provider: smartrecruiters
+    # verified 2026-12-09: 36 SE postings incl. Graduate Program - Tieto Tech Consulting (Solna)
+    slug_or_url: Tieto2
+    company_canonical: tieto
+    enabled: true
+    priority: 35
+    location_filters: [Sweden, Sverige]
+    keywords_any: [developer, utvecklare, engineer, ingenjör, software, mjukvara, data, devops, cloud, test, graduate, trainee, junior, consultant, konsult]
+
+  - feed_key: sopra_steria_smartrecruiters
+    display_name: Sopra Steria
+    provider: smartrecruiters
+    # verified 2026-12-09: 103 SE postings incl. Accelerateprogram 2027 - Tech
+    slug_or_url: SopraSteria1
+    company_canonical: sopra steria
+    enabled: true
+    priority: 35
+    location_filters: [Sweden, Sverige]
+    keywords_any: [developer, utvecklare, engineer, ingenjör, software, systemutvecklare, data, devops, cloud, test, accelerate, graduate, trainee, junior, consultant, konsult]
+
+  - feed_key: hm_group_smartrecruiters
+    display_name: H&M Group
+    provider: smartrecruiters
+    # verified 2026-12-09: 41 SE postings (Stockholm) incl. Junior Product Developer
+    slug_or_url: HMGroup
+    company_canonical: hm
+    enabled: true
+    priority: 50
+    location_filters: [Sweden, Stockholm]
+    keywords_any: [engineer, developer, software, data, devops, cloud, analyst, graduate, junior, trainee]
+
+  - feed_key: bosch_smartrecruiters
+    display_name: Bosch
+    provider: smartrecruiters
+    # verified 2026-12-09: 31 SE postings incl. Internship in Software Engineering
+    slug_or_url: BoschGroup
+    company_canonical: bosch
+    enabled: true
+    priority: 85
+    location_filters: [Sweden]
+    keywords_any: [software, developer, utvecklare, embedded, test, data, internship, thesis, graduate]
+
+  - feed_key: knightec_teamtailor
+    display_name: Knightec Group
+    provider: teamtailor
+    # verified 2026-12-09: Teamtailor jobs.json on custom domain (Knightec + Semcon merged); board also lists NO/BR
+    slug_or_url: https://career.knightecgroup.com/
+    company_canonical: knightec
+    enabled: true
+    priority: 40
+    location_filters: [Sweden, Sverige]
+    keywords_any: [developer, utvecklare, engineer, ingenjör, software, mjukvara, embedded, inbyggda, test, data, devops, graduate, junior, trainee]
+
+  - feed_key: b3_teamtailor
+    display_name: B3 Consulting Group
+    provider: teamtailor
+    # verified 2026-12-09: Teamtailor jobs.json on custom domain
+    slug_or_url: https://bli.b3.se/
+    company_canonical: b3
+    enabled: true
+    priority: 60
+    location_filters: [Sweden, Sverige]
+    keywords_any: [developer, utvecklare, engineer, software, systemutvecklare, data, devops, cloud, test, junior, konsult, consultant]
+
+  - feed_key: softhouse_teamtailor
+    display_name: Softhouse
+    provider: teamtailor
+    # verified 2026-12-09: 9 open jobs (all Sweden), 6 tech; consultancy
+    slug_or_url: softhouse
+    company_canonical: softhouse
+    enabled: true
+    priority: 80
+    location_filters: [Sweden]
+    keywords_any: [utvecklare, developer, engineer, fullstack, java, data, ai, devops, test, junior]
+
+  # ---- Workday: country facet in the URL query string (server-side Sweden filter) ----
+  - feed_key: saab_workday
+    display_name: Saab
+    provider: workday
+    # verified 2026-12-09: 379 Sweden jobs, 62 matching "software"
+    slug_or_url: https://saabgroup.wd116.myworkdayjobs.com/wday/cxs/saabgroup/Saab_careers/jobs?locationCountry=6a800a4736884df5826858d435650f45
+    company_canonical: saab
+    enabled: true
+    priority: 30
+    location_filters: [Sweden]
+    keywords_any: [software, developer, utvecklare, mjukvaruutvecklare, embedded, test, verification, data, devops, graduate, trainee, junior]
+
+  - feed_key: combitech_workday
+    display_name: Combitech
+    provider: workday
+    # verified 2026-12-09: Combitech (Saab) careers site on the Saab Workday tenant; many roles need clearance
+    slug_or_url: https://saabgroup.wd116.myworkdayjobs.com/wday/cxs/saabgroup/Combitech_careers/jobs?locationCountry=6a800a4736884df5826858d435650f45
+    company_canonical: combitech
+    enabled: true
+    priority: 40
+    location_filters: [Sweden]
+    keywords_any: [software, developer, utvecklare, systemutvecklare, engineer, ingenjör, test, data, devops, cloud, talang, graduate, junior]
+
+  - feed_key: accenture_workday
+    display_name: Accenture
+    provider: workday
+    # verified 2026-12-09: 49 Sweden jobs, 19 matching "software"
+    slug_or_url: https://accenture.wd103.myworkdayjobs.com/wday/cxs/accenture/AccentureCareers/jobs?locationCountry=6a800a4736884df5826858d435650f45
+    company_canonical: accenture
+    enabled: true
+    priority: 40
+    location_filters: [Sweden]
+    keywords_any: [software, developer, engineer, embedded, data, devops, cloud, graduate, junior, analyst]
+
+  - feed_key: axis_workday
+    display_name: Axis Communications
+    provider: workday
+    # verified 2026-12-09: 27 Sweden jobs (Lund 23), 16 matching "software"
+    slug_or_url: https://axis.wd3.myworkdayjobs.com/wday/cxs/axis/External_Career_Site/jobs?locationCountry=6a800a4736884df5826858d435650f45
+    company_canonical: axis
+    enabled: true
+    priority: 40
+    location_filters: [Sweden]
+    keywords_any: [software, developer, engineer, embedded, linux, firmware, test, data, devops, thesis, graduate, junior]
+
+  - feed_key: telia_workday
+    display_name: Telia
+    provider: workday
+    # verified 2026-12-09: 27 Sweden jobs, 13 matching "software"
+    slug_or_url: https://teliacompany.wd3.myworkdayjobs.com/wday/cxs/teliacompany/Telia_careers/jobs?Location_Country=6a800a4736884df5826858d435650f45
+    company_canonical: telia
+    enabled: true
+    priority: 50
+    location_filters: [Sweden]
+    keywords_any: [software, developer, engineer, data, devops, cloud, automation, security, graduate, trainee, junior]
+
+  - feed_key: husqvarna_workday
+    display_name: Husqvarna Group
+    provider: workday
+    # verified 2026-12-09: 10 Sweden jobs, 3 matching "software"
+    slug_or_url: https://husqvarnagroup.wd3.myworkdayjobs.com/wday/cxs/husqvarnagroup/External_Career_Site/jobs?locationCountry=6a800a4736884df5826858d435650f45
+    company_canonical: husqvarna
+    enabled: true
+    priority: 70
+    location_filters: [Sweden]
+    keywords_any: [software, developer, python, embedded, test, engineer, data, thesis]
+
+  - feed_key: nvidia_workday
+    display_name: NVIDIA
+    provider: workday
+    # verified 2026-12-09: 5 Sweden jobs (ADAS Gothenburg); facet differs from other tenants
+    slug_or_url: https://nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs?locationHierarchy1=2fcb99c455831013ea52e6c3067832b4
+    company_canonical: nvidia
+    enabled: true
+    priority: 80
+    location_filters: [Sweden]
+    keywords_any: [software, engineer, developer, embedded, adas, test]
+
+  - feed_key: elekta_workday
+    display_name: Elekta
+    provider: workday
+    # verified 2026-12-09: 8 Sweden jobs, 1 matching "software"
+    slug_or_url: https://elekta.wd3.myworkdayjobs.com/wday/cxs/elekta/Elekta_Careers/jobs?Location_Country=6a800a4736884df5826858d435650f45
+    company_canonical: elekta
+    enabled: true
+    priority: 90
+    location_filters: [Sweden]
+    keywords_any: [software, developer, engineer, c++, test, data, intern, thesis]
