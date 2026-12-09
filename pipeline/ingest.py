@@ -81,6 +81,11 @@ _JOBTECH_SEARCH_OFFSET_LIMIT = 2000
 _JOBTECH_SEARCH_MIN_WINDOW = timedelta(hours=1)
 _JOBTECH_SEARCH_OVERLAP = timedelta(hours=2)
 _JOBTECH_SEARCH_PAGE_MAX = 100  # JobTech returns at most 100 hits per request
+
+# Per-feed caps so one large board can never spend a whole run's HTTP or row budget.
+PER_FEED_HTTP_CAP = 3
+WORKDAY_FEED_HTTP_CAP = 6  # Workday pages hold 20 rows
+PER_FEED_ROW_CAP = 150
 _JOBTECH_SEARCH_LANES: tuple[dict[str, Any], ...] = (
     {
         "lane": "early_junior",
@@ -1955,9 +1960,12 @@ class IngestionPipeline:
         probe_rows: list[dict[str, Any]] = []
 
         for feed in feeds:
-            if remaining_rows <= 0 or remaining_http <= 0:
-                break
             if not feed.enabled:
+                continue
+            if remaining_rows <= 0 or remaining_http <= 0:
+                feed_results.append(
+                    {"feed_key": feed.feed_key, "provider": feed.provider, "status": "skipped_budget"}
+                )
                 continue
             if not feed.location_filters:
                 feed_results.append(
@@ -1980,8 +1988,15 @@ class IngestionPipeline:
                 )
                 continue
 
-            row_limit_for_feed = remaining_rows
-            fetch_result = self._fetch_company_feed(feed, max_rows=row_limit_for_feed, max_http=remaining_http)
+            row_limit_for_feed = min(remaining_rows, PER_FEED_ROW_CAP)
+            feed_http_cap = WORKDAY_FEED_HTTP_CAP if feed.provider == "workday" else PER_FEED_HTTP_CAP
+            http_limit_for_feed = min(remaining_http, feed_http_cap)
+            fetch_result = self._fetch_company_feed(feed, max_rows=row_limit_for_feed, max_http=http_limit_for_feed)
+            # A feed that spent its whole HTTP allowance may have unread pages: never reconcile it.
+            possibly_truncated = (
+                int(fetch_result.http_requests) >= http_limit_for_feed
+                and fetch_result.matching_rows_before_limit is None
+            )
             http_requests += int(fetch_result.http_requests)
             remaining_http -= int(fetch_result.http_requests)
 
@@ -2010,7 +2025,7 @@ class IngestionPipeline:
                     feed=feed,
                     current_jobs=prepared_jobs,
                     fetch_result=fetch_result,
-                    row_limit=row_limit_for_feed,
+                    row_limit=0 if possibly_truncated else row_limit_for_feed,
                     persist_error=persist_error,
                 )
             except Exception as exc:  # noqa: BLE001
