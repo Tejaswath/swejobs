@@ -4,8 +4,24 @@
  * text/plain keeps the request "simple", so the browser sends no CORS preflight.
  */
 
-export type DraftRequest = { key: string; to: string; subject: string; html: string; text: string };
-export type DraftResult = { key: string; draftId?: string; messageId?: string; threadId?: string; error?: string };
+export type DraftAttachment = { name: string; mimeType: string; base64: string };
+export type DraftRequest = {
+  key: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Needs the 2026-12-10 script; older scripts ignore it and return no `attached`. */
+  attachments?: DraftAttachment[];
+};
+export type DraftResult = {
+  key: string;
+  draftId?: string;
+  messageId?: string;
+  threadId?: string;
+  attached?: number;
+  error?: string;
+};
 export type StatusRequest = { key: string; draftId: string | null; threadId: string | null };
 export type StatusResult = { key: string; draftExists: boolean; sentAt: string | null; repliedAt: string | null };
 
