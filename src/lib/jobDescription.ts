@@ -6,6 +6,10 @@ export type JobDescriptionSection = {
 const SECTION_HEADER =
   /(?:^|[\n.]\s*|\s{2,})((?:Key Responsibilities|What we (?:offer|expect|are looking for)|Requirements|Who you are|About (?:the role|us|you)|Your profile|Qualifications|Ansvarsområden|Vi erbjuder|Krav|Om rollen|Om oss|Dina arbetsuppgifter)[:\s–-]*)/gi;
 
+/** Broader headings, trusted only when they stand alone on a line (so "Meriterande är ..." stays a sentence). */
+const LINE_HEADER =
+  /(?:^|\n)[ \t]*((?:Om tjänsten|Om jobbet|Om rollen|Om företaget|Om oss|Vem är du|Vem du är|Vem vi söker|Din profil|Dina arbetsuppgifter|Arbetsuppgifter|Kvalifikationer|Krav|Meriterande|Vi söker dig som|Vi erbjuder|Ansökan|Övrigt|Responsibilities|Your role|The role|What you will do|What you'll do|Nice to have|Benefits|Who you are|Your profile|Requirements|Qualifications|About us|About the role)\??)[ \t]*:?[ \t]*(?=\n)/gi;
+
 function decodeHtmlEntities(value: string): string {
   if (typeof document !== "undefined") {
     const textarea = document.createElement("textarea");
@@ -42,7 +46,16 @@ export function parseJobDescriptionSections(raw: string | null | undefined): Job
   const normalized = normalizeJobDescription(raw);
   if (!normalized) return [];
 
-  const matches = [...normalized.matchAll(SECTION_HEADER)];
+  const inline = [...normalized.matchAll(SECTION_HEADER)];
+  const lines = [...normalized.matchAll(LINE_HEADER)];
+  // Merge both kinds, earliest first; drop a line match that overlaps an inline one.
+  const matches = [...inline, ...lines]
+    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+    .filter((match, index, all) => {
+      const previous = all[index - 1];
+      if (!previous) return true;
+      return (match.index ?? 0) >= (previous.index ?? 0) + previous[0].length;
+    });
   if (matches.length === 0) {
     return [{ title: null, body: normalized }];
   }

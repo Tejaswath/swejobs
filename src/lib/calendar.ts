@@ -79,3 +79,19 @@ export function downloadIcs(event: DeadlineEvent, filename = "deadline.ics"): vo
   link.remove();
   setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
+
+/** Calendar event for a deadline that is still ahead, or null. */
+export function deadlineCalendarEvent(
+  deadline: string | null | undefined,
+  calendar: { title: string; url?: string | null; uid: string },
+): DeadlineEvent | null {
+  const today = new Date().toLocaleDateString("sv-SE");
+  if (!deadline || deadline.slice(0, 10) < today) return null;
+  return {
+    title: `Deadline: ${calendar.title}`,
+    date: deadline.slice(0, 10),
+    details: "Application deadline, saved from SweJobs.",
+    url: calendar.url,
+    uid: calendar.uid,
+  };
+}
