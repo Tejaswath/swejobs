@@ -176,3 +176,36 @@ class StorageQueryShapeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IngestionStateChunkTests(unittest.TestCase):
+    def test_many_keys_are_read_in_small_batches(self) -> None:
+        """145 feeds x 5 keys in one `in.(...)` filter is a URL PostgREST rejects with 400."""
+        batches: list[list[str]] = []
+
+        class Query:
+            def __init__(self) -> None:
+                self.keys: list[str] = []
+
+            def select(self, *_):
+                return self
+
+            def in_(self, _column, keys):
+                self.keys = list(keys)
+                return self
+
+            def execute(self):
+                batches.append(self.keys)
+                return type("R", (), {"data": [{"key": key, "value": "v"} for key in self.keys]})()
+
+        class Client:
+            def table(self, _name):
+                return Query()
+
+        storage = SupabaseStorage.__new__(SupabaseStorage)
+        storage.client = Client()
+        keys = [f"feed:feed_{index}:last_success_at" for index in range(725)]
+        result = storage.get_ingestion_state(keys)
+        self.assertEqual(len(result), 725)
+        self.assertGreater(len(batches), 1)
+        self.assertTrue(all(len(batch) <= 100 for batch in batches))

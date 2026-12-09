@@ -69,12 +69,25 @@ class SupabaseStorage:
             return None
         return list(response.data or [])
 
+    # Keys travel in the URL as `key=in.(...)`; hundreds of them make a URL PostgREST rejects (400).
+    _STATE_KEYS_PER_REQUEST = 100
+
     def get_ingestion_state(self, keys: list[str] | None = None) -> dict[str, str]:
-        query = self.client.table("ingestion_state").select("key,value")
-        if keys:
-            query = query.in_("key", keys)
-        response = self._execute(lambda: query.execute(), context="select ingestion_state")
-        return {row["key"]: row["value"] for row in (response.data or [])}
+        if not keys:
+            response = self._execute(
+                lambda: self.client.table("ingestion_state").select("key,value").execute(), context="select ingestion_state"
+            )
+            return {row["key"]: row["value"] for row in (response.data or [])}
+        state: dict[str, str] = {}
+        unique_keys = list(dict.fromkeys(keys))
+        for start in range(0, len(unique_keys), self._STATE_KEYS_PER_REQUEST):
+            batch = unique_keys[start : start + self._STATE_KEYS_PER_REQUEST]
+            response = self._execute(
+                lambda batch=batch: self.client.table("ingestion_state").select("key,value").in_("key", batch).execute(),
+                context="select ingestion_state",
+            )
+            state.update({row["key"]: row["value"] for row in (response.data or [])})
+        return state
 
     def count_jobs_with_raw_json_before(self, cutoff_iso: str) -> int:
         response = self._execute(
