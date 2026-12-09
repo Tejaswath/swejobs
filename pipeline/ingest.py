@@ -329,7 +329,7 @@ class IngestionPipeline:
             # Storing the full blob is what filled the free-tier database before, so it is
             # off unless STORE_RAW_JSON=true. Reclassify falls back to normalized columns.
             job_row["raw_json"] = None
-        country = country_code_for_job(job_row)
+        country = country_code_for_job(job_row, self._feed_location_filters(job_row.get("source_feed_key")))
         if country:
             job_row["reason_codes"] = [*job_row["reason_codes"], f"country:{country}"]
         if classification.role_family != "noise":
@@ -1840,6 +1840,17 @@ class IngestionPipeline:
     def _company_state_key(company_canonical: str, suffix: str) -> str:
         normalized = re.sub(r"[^a-z0-9]+", "_", str(company_canonical).lower()).strip("_")
         return f"company:{normalized}:{suffix}"
+
+    def _feed_location_filters(self, feed_key: Any) -> tuple[str, ...] | None:
+        """A company feed's location filters, read once per run (None for JobTech or unknown feeds)."""
+        cache = getattr(self, "_feed_filter_cache", None)
+        if cache is None:
+            try:
+                cache = {feed.feed_key: feed.location_filters for feed in load_company_feeds(self.company_feed_config_path)}
+            except Exception:  # noqa: BLE001
+                cache = {}
+            self._feed_filter_cache = cache
+        return cache.get(str(feed_key or "").strip().lower()) if feed_key else None
 
     def _fetch_company_feed(self, feed: CompanyFeed, *, max_rows: int, max_http: int):
         if feed.provider == "ashby":
