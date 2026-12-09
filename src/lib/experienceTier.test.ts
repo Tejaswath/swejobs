@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareByExperience, experienceLabel, experienceTier, experienceTierFromRow } from "./experienceTier";
+import { compareByExperience, eligibilityNote, experienceLabel, experienceTier, experienceTierFromRow, joinLabels } from "./experienceTier";
 
 describe("experienceTier", () => {
   it("puts no-experience and graduate roles first", () => {
@@ -57,5 +57,19 @@ describe("experienceTierFromRow", () => {
     expect(experienceTierFromRow({ headline: "Dev", years_required_min: "2" })).toBe(1);
     expect(experienceTierFromRow({ headline: "Dev", career_stage: "junior", is_grad_program: false })).toBe(1);
     expect(experienceTierFromRow({ headline: "Dev", years_required_min: 5 })).toBe(3);
+  });
+});
+
+describe("eligibilityNote", () => {
+  it("flags internships the pipeline tagged intern:check", () => {
+    expect(eligibilityNote({ reason_codes: ["role_family_matched", "intern:check"] })).toBe("Check eligibility");
+    expect(eligibilityNote({ reason_codes: ["role_family_matched"] })).toBeNull();
+    expect(eligibilityNote({})).toBeNull();
+  });
+
+  it("joins labels and drops empty ones", () => {
+    expect(joinLabels("No experience", "Check eligibility")).toBe("No experience · Check eligibility");
+    expect(joinLabels(null, "Check eligibility")).toBe("Check eligibility");
+    expect(joinLabels(null, undefined)).toBeNull();
   });
 });

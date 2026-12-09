@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
-import { compareByExperience, experienceLabel, experienceTier } from "@/lib/experienceTier";
+import { compareByExperience, eligibilityNote, experienceLabel, experienceTier, joinLabels } from "@/lib/experienceTier";
 import { formatDeadlineDisplay, jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
 import { toLocalIsoDate } from "@/lib/outreach";
 import { PIPELINE_STAGES, countByStage, quickStats } from "@/lib/pipeline";
@@ -326,7 +326,7 @@ function TodaySection({
 function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit: boolean }) {
   const company = companyDisplayName(job.company_canonical, job.employer_name);
   const age = postedAgeShort(job.published_at);
-  const level = experienceLabel(experienceTier(job));
+  const level = joinLabels(experienceLabel(experienceTier(job)), eligibilityNote(job));
   return (
     <div role="listitem" className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60">
       <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">
