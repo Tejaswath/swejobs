@@ -105,12 +105,12 @@ class WorkdayRotationTests(unittest.TestCase):
             pipeline._fetch_company_feed = lambda feed, *, max_rows, max_http: (pipeline.calls.append((feed.feed_key, max_rows, max_http)) or fetch_result)
         return pipeline, storage
 
-    def test_only_the_stalest_workday_feeds_run_each_cycle(self) -> None:
+    def test_only_the_least_recently_tried_workday_feeds_run_each_cycle(self) -> None:
         from pipeline.ingest import WORKDAY_FEEDS_PER_RUN
 
         keys = [f"w{n}_workday" for n in range(WORKDAY_FEEDS_PER_RUN + 2)]
-        state = {f"feed:{key}:last_success_at": f"2026-12-0{n + 1}T00:00:00+00:00" for n, key in enumerate(keys)}
-        state[f"feed:{keys[-1]}:last_success_at"] = "2026-11-01T00:00:00+00:00"  # stalest
+        state = {f"feed:{key}:last_attempt_at": f"2026-12-0{n + 1}T00:00:00+00:00" for n, key in enumerate(keys)}
+        state[f"feed:{keys[-1]}:last_attempt_at"] = "2026-11-01T00:00:00+00:00"  # tried longest ago
         pipeline, _ = self._pipeline([("a_lever", "lever")] + [(key, "workday") for key in keys], state=state)
         report = pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
         ran = [call[0] for call in pipeline.calls if call[0].endswith("_workday")]
@@ -120,13 +120,29 @@ class WorkdayRotationTests(unittest.TestCase):
         statuses = {row["feed_key"]: row["status"] for row in report["feed_results"]}
         self.assertEqual(sum(1 for status in statuses.values() if status == "skipped_workday_rotation"), 2)
 
-    def test_a_feed_that_never_succeeded_goes_first(self) -> None:
+    def test_a_feed_never_tried_goes_first(self) -> None:
         others = [f"b{n}_workday" for n in range(3)]
-        state = {f"feed:{key}:last_success_at": "2026-12-01T00:00:00+00:00" for key in ["a_old_workday", *others]}
+        state = {f"feed:{key}:last_attempt_at": "2026-12-01T00:00:00+00:00" for key in ["a_old_workday", *others]}
         feeds = [("a_old_workday", "workday"), *[(key, "workday") for key in others], ("z_new_workday", "workday")]
         pipeline, _ = self._pipeline(feeds, state=state)
         pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
         self.assertEqual(pipeline.calls[0][0], "z_new_workday")
+
+    def test_rate_limited_feeds_do_not_hog_the_rotation(self) -> None:
+        # Live run 2026-12-09: ordering by last success kept retrying the same three
+        # throttled feeds every run, so the other Workday feeds never got a turn.
+        from pipeline.ingest import WORKDAY_FEEDS_PER_RUN
+
+        keys = [f"w{n}_workday" for n in range(WORKDAY_FEEDS_PER_RUN * 2)]
+        limited = FeedFetchResult(rows=[], http_requests=1, http_status=None, error="Transient Workday status 429")
+        pipeline, _ = self._pipeline([(key, "workday") for key in keys], fetch_result=limited)
+        pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
+        first = [call[0] for call in pipeline.calls]
+        pipeline.calls.clear()
+        pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
+        second = [call[0] for call in pipeline.calls]
+        self.assertEqual(len(first), WORKDAY_FEEDS_PER_RUN)
+        self.assertEqual(sorted(first + second), sorted(keys))
 
     def test_rate_limiting_does_not_count_toward_auto_disable(self) -> None:
         limited = FeedFetchResult(rows=[], http_requests=1, http_status=None, error="Transient Workday status 429 for w_workday")
