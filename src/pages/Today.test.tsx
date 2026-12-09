@@ -87,4 +87,17 @@ describe("Today", () => {
     expect(screen.queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
     expect(screen.getByText("No experience")).toBeInTheDocument();
   });
+
+  it("doesn't claim there's nothing new while roles are still loading", () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Today previousVisitIso={null} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    // First render, before any query resolves.
+    expect(screen.queryByText(/Nothing new in the last 3 days/)).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText("Loading").length).toBeGreaterThan(0);
+  });
 });

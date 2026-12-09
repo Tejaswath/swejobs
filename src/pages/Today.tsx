@@ -193,6 +193,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
           <TodaySection
             title="Fresh roles"
             count={newJobs.length}
+            loading={newJobsQuery.isLoading}
             empty="Nothing new in the last 3 days. The feed refreshes every 3 hours."
             footer={
               <Link to="/jobs" className="flex items-center gap-1 px-4 py-2.5 text-meta font-medium text-primary hover:bg-accent/60">
@@ -205,7 +206,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
             ))}
           </TodaySection>
 
-          <TodaySection title="Follow-ups due" count={followUps.length} empty="No follow-ups due.">
+          <TodaySection title="Follow-ups due" count={followUps.length} loading={applicationsQuery.isLoading} empty="No follow-ups due.">
             {followUps.map((item) => (
               <Link
                 key={`${item.kind}-${item.id}`}
@@ -230,6 +231,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
           <TodaySection
             title="Closing this week"
             count={closing.length}
+            loading={closingQuery.isLoading}
             empty="Nothing you haven't applied to closes in the next 7 days."
             footer={
               closing.length > CLOSING_LIMIT ? (
@@ -302,11 +304,14 @@ function TodaySection({
   count,
   empty,
   footer,
+  loading = false,
   children,
 }: {
   title: string;
   count: number;
   empty: string;
+  /** While the first fetch runs: placeholder rows instead of the empty message. */
+  loading?: boolean;
   footer?: React.ReactNode;
   children: React.ReactNode[];
 }) {
@@ -316,7 +321,19 @@ function TodaySection({
         {title}
         {count > 0 ? <span className="text-micro tabular-nums text-muted-foreground">{count}</span> : null}
       </h2>
-      {children.length === 0 ? (
+      {children.length === 0 && loading ? (
+        <div className="divide-y divide-border" aria-label="Loading" aria-busy="true">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex items-center gap-3 px-4 py-3">
+              <div className="h-7 w-7 shrink-0 animate-pulse rounded-md bg-muted" />
+              <div className="flex-1 space-y-1.5">
+                <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
+                <div className="h-2.5 w-1/3 animate-pulse rounded bg-muted" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : children.length === 0 ? (
         <p className="px-4 py-8 text-sm text-muted-foreground">{empty}</p>
       ) : (
         <div className="divide-y divide-border" role="list" aria-label={title}>
