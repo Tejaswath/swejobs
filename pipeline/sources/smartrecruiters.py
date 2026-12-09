@@ -168,6 +168,8 @@ def fetch_smartrecruiters_jobs(
                 continue
             headline = str(job.get("name") or "").strip()
             location_obj = job.get("location") if isinstance(job.get("location"), dict) else {}
+            city = str(location_obj.get("city") or "").strip()
+            region = str(location_obj.get("region") or "").strip()
             location = smartrecruiters_location_text(location_obj)
             description = str(job.get("jobAd", {}).get("sections", "") or "").strip()
 

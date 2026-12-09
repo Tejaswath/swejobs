@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import unittest
 
-from pipeline.sources.base import matches_location
-from pipeline.sources.smartrecruiters import smartrecruiters_location_text
+from pipeline.sources.base import matches_any_keyword, matches_location
+from unittest.mock import patch
+
+from pipeline.sources.base import CompanyFeed
+from pipeline.sources.smartrecruiters import fetch_smartrecruiters_jobs, smartrecruiters_location_text
 
 CITY_LIST = ("Stockholm", "Sweden", "Gothenburg", "Malmö")
 
@@ -31,6 +34,50 @@ class SwedenLocationTests(unittest.TestCase):
         text = smartrecruiters_location_text({"city": "Jönköping", "region": "Jonkoping County", "country": "se"})
         self.assertIn("Sweden", text)
         self.assertTrue(matches_location(text, ("Stockholm", "Sweden")))
+
+
+class SwedishCompoundKeywordTests(unittest.TestCase):
+    def test_long_keywords_match_inside_swedish_compounds(self) -> None:
+        for title in ("Embeddedutvecklare till AFRY i Jönköping", "Javautvecklare", "Mjukvaruutvecklare inom fordon"):
+            with self.subTest(title=title):
+                self.assertTrue(matches_any_keyword(title, ("utvecklare", "embedded")))
+
+    def test_short_keywords_stay_whole_word(self) -> None:
+        self.assertFalse(matches_any_keyword("Kvalitetsansvarig", ("it",)))
+        self.assertTrue(matches_any_keyword("IT-tekniker", ("it",)))
+
+
+class SmartRecruitersFetchTests(unittest.TestCase):
+    def test_fetch_keeps_a_jonkoping_job_and_fills_city_fields(self) -> None:
+        feed = CompanyFeed(
+            feed_key="afry_smartrecruiters",
+            provider="smartrecruiters",
+            slug_or_url="afry",
+            company_canonical="afry",
+            display_name="AFRY",
+            enabled=True,
+            priority=1,
+            location_filters=("Stockholm", "Sweden"),
+            keywords_any=("utvecklare",),
+        )
+        payload = {
+            "totalFound": 1,
+            "content": [
+                {
+                    "id": "744000",
+                    "name": "Embeddedutvecklare till AFRY i Jönköping",
+                    "location": {"city": "Jönköping", "region": "Jonkoping County", "country": "se"},
+                    "releasedDate": "2026-12-08T10:00:00.000Z",
+                }
+            ],
+        }
+        with patch(
+            "pipeline.sources.smartrecruiters._request_smartrecruiters_json",
+            return_value=(payload, 200, "https://api.smartrecruiters.com/v1/companies/afry/postings"),
+        ):
+            result = fetch_smartrecruiters_jobs(feed, timeout_seconds=5, max_rows=10, max_http=1)
+        self.assertEqual(len(result.rows), 1)
+        self.assertEqual(result.rows[0]["workplace_address"]["municipality"], "Jönköping")
 
 
 if __name__ == "__main__":
