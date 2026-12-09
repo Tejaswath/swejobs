@@ -190,7 +190,13 @@ def matches_any_keyword(text: str, keywords_any: tuple[str, ...]) -> bool:
     haystack = f" {normalized_text} "
     for keyword in keywords_any:
         normalized_keyword = _normalize_text(keyword)
-        if normalized_keyword and f" {normalized_keyword} " in haystack:
+        if not normalized_keyword:
+            continue
+        if f" {normalized_keyword} " in haystack:
+            return True
+        # Swedish joins words: "Embeddedutvecklare", "Javautvecklare". Long keywords may sit inside a word;
+        # short ones ("it", "data", "test") stay whole-word so "Kvalitetsansvarig" doesn't match "it".
+        if len(normalized_keyword) >= 6 and " " not in normalized_keyword and normalized_keyword in normalized_text:
             return True
     return False
 
