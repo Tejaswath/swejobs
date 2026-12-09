@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareByExperience, experienceLabel, experienceTier } from "./experienceTier";
+import { compareByExperience, experienceLabel, experienceTier, experienceTierFromRow } from "./experienceTier";
 
 describe("experienceTier", () => {
   it("puts no-experience and graduate roles first", () => {
@@ -42,5 +42,20 @@ describe("compareByExperience", () => {
   it("orders tiers ascending", () => {
     const rows = [{ career_stage: "unknown" }, { years_required_min: 0 }, { career_stage: "junior" }];
     expect(rows.sort(compareByExperience).map((row) => experienceTier(row))).toEqual([0, 1, 2]);
+  });
+});
+
+describe("experienceTierFromRow", () => {
+  it("treats a missing years requirement as unknown, not as zero years", () => {
+    expect(experienceTierFromRow({ headline: "Backend Engineer", career_stage: "unknown", years_required_min: null })).toBe(2);
+    expect(experienceTierFromRow({ headline: "Backend Engineer", career_stage: null })).toBe(2);
+    expect(experienceTierFromRow({ headline: "Backend Engineer", years_required_min: "" })).toBe(2);
+  });
+
+  it("reads real values from untyped database rows", () => {
+    expect(experienceTierFromRow({ headline: "Graduate", years_required_min: 0 })).toBe(0);
+    expect(experienceTierFromRow({ headline: "Dev", years_required_min: "2" })).toBe(1);
+    expect(experienceTierFromRow({ headline: "Dev", career_stage: "junior", is_grad_program: false })).toBe(1);
+    expect(experienceTierFromRow({ headline: "Dev", years_required_min: 5 })).toBe(3);
   });
 });

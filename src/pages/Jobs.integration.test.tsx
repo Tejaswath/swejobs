@@ -386,6 +386,39 @@ describe("Jobs page", () => {
     expect(await screen.findByRole("button", { name: "Open details for Backend Engineer" })).toBeInTheDocument();
   });
 
+  it("does not label roles without a stated years requirement as no-experience", async () => {
+    supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
+    supabase.setExtraJobs([
+      {
+        id: 4,
+        headline: "Platform Developer",
+        employer_name: "Nordnet",
+        company_canonical: "nordnet",
+        source_url: "https://nordnet.se/jobs/4",
+        published_at: new Date(Date.now() - 86_400_000).toISOString(),
+        career_stage: "unknown",
+        career_stage_confidence: 0,
+        years_required_min: null,
+        is_grad_program: false,
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole("button", { name: "Open details for Platform Developer" });
+    const order = screen
+      .getAllByRole("button", { name: /^Open details for / })
+      .map((button) => button.getAttribute("aria-label"));
+    expect(order).toEqual(["Open details for Backend Engineer", "Open details for Platform Developer"]);
+    expect(screen.queryByText("No experience")).not.toBeInTheDocument();
+    supabase.setExtraJobs([]);
+  });
+
   it("lists no-experience roles first within the same week and hides senior ones", async () => {
     supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
     supabase.setExtraJobs([
