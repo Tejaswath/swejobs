@@ -18,6 +18,7 @@ from .sources.greenhouse import fetch_greenhouse_jobs
 from .sources.jobs2web import fetch_jobs2web_jobs
 from .sources.html_fallback import fetch_html_fallback_jobs
 from .sources.lever import fetch_lever_jobs
+from .sources.arbeitnow import fetch_arbeitnow_jobs
 from .sources.nav import fetch_nav_jobs
 from .sources.simple_boards import fetch_personio_jobs, fetch_recruitee_jobs, fetch_workable_jobs
 from .sources.smartrecruiters import fetch_smartrecruiters_jobs
@@ -1321,6 +1322,43 @@ class IngestionPipeline:
             if self._has_explicit_early_career_signal(job):
                 count += 1
         return count
+
+    def run_arbeitnow_once(self, *, max_keep: int = 20) -> dict[str, Any]:
+        """Arbeitnow's visa-sponsorship list: one request, newest first, at most `max_keep` saved."""
+        result = fetch_arbeitnow_jobs(timeout_seconds=self.request_timeout_seconds)
+        jobs, tags_by_job_id, _ = self._prepare_records(result.rows)
+        kept = [
+            job
+            for job in jobs
+            if job.get("lang") == "en"
+            and not job.get("is_noise")
+            and str(job.get("role_family") or "noise") != "noise"
+            and not self._has_market_restriction(job)
+            and not self._has_senior_role_signal(job)
+            and self._passes_abroad_gate(job)
+        ]
+        kept.sort(key=lambda job: str(job.get("published_at") or ""), reverse=True)
+        kept = kept[: max(0, int(max_keep))]
+        for job in kept:
+            reasons = job.setdefault("reason_codes", [])
+            if "visa:no" not in reasons and "visa:sponsor" not in reasons:
+                reasons.append("visa:sponsor")  # the employer ticked "visa sponsorship" on Arbeitnow
+        written = 0
+        if kept:
+            kept_ids = {int(job["id"]) for job in kept}
+            written = int(
+                self._persist_changed(
+                    jobs=kept, tags_by_job_id={key: value for key, value in tags_by_job_id.items() if key in kept_ids}
+                )
+                or 0
+            )
+        return {
+            "status": "error" if result.error else "ok",
+            "error": result.error,
+            "http_requests": result.http_requests,
+            "ads": len(result.rows),
+            "written": written,
+        }
 
     def run_nav_once(self, *, max_http: int) -> dict[str, Any]:
         """One pass over NAV's Norway feed: English building roles only. Never auto-disables anything."""

@@ -107,6 +107,7 @@ def run_ats_only_cycle(
     jobtech_topup_max_age_days: int = 21,
     nav_enabled: bool = False,
     nav_http_budget: int = 25,
+    arbeitnow_enabled: bool = False,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {}
     cycle_count = _next_worker_cycle(pipeline)
@@ -167,6 +168,18 @@ def run_ats_only_cycle(
         except Exception as exc:  # noqa: BLE001
             report["nav_error"] = str(exc)
             logger.exception("ATS worker nav unexpectedly failed: %s", exc)
+
+    # Arbeitnow visa lane: one request, at most 20 saved, never counts toward feed auto-disable.
+    if not arbeitnow_enabled:
+        report["arbeitnow"] = {"status": "disabled"}
+    elif bool(getattr(pipeline, "over_storage_budget", lambda: False)()):
+        report["arbeitnow"] = {"status": "skipped_active_job_budget"}
+    else:
+        try:
+            report["arbeitnow"] = pipeline.run_arbeitnow_once(max_keep=20)
+        except Exception as exc:  # noqa: BLE001
+            report["arbeitnow_error"] = str(exc)
+            logger.exception("ATS worker arbeitnow unexpectedly failed: %s", exc)
 
     if jobtech_topup_enabled:
         interval = max(1, int(jobtech_topup_interval_cycles))

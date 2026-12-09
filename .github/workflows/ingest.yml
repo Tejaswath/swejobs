@@ -36,6 +36,7 @@ jobs:
       # NAV Norway feed: off until migration 20261213120000 is applied; then set the repo variable NAV_ENABLED=true.
       NAV_ENABLED: ${{ vars.NAV_ENABLED || 'false' }}
       NAV_HTTP_BUDGET: "25"
+      ARBEITNOW_ENABLED: "true"
       MAX_ACTIVE_JOBS: "2000"
       MAX_DB_SIZE_MB: "350"
       STORE_RAW_JSON: "false"
