@@ -101,3 +101,16 @@ describe("abroad lane companies", () => {
     expect(targetCompanyFor({ company_canonical: "audi f1" })?.sectors).toEqual(["sports_motorsport"]);
   });
 });
+
+describe("F1 teams without a readable board", () => {
+  it("are listed to check by hand, after the Nordic companies", () => {
+    const list = handCheckCompanies();
+    const names = list.map((company) => company.name);
+    for (const team of ["Mercedes-AMG F1", "Red Bull Racing", "McLaren", "Williams Racing", "Aston Martin F1", "Haas F1", "Racing Bulls"]) {
+      expect(names).toContain(team);
+    }
+    expect(list.findIndex((company) => company.country === "XX")).toBeGreaterThan(
+      list.map((company) => company.country).lastIndexOf("SE"),
+    );
+  });
+});
