@@ -86,7 +86,7 @@ PER_FEED_HTTP_CAP = 3
 WORKDAY_FEED_HTTP_CAP = 6  # Workday pages hold 20 rows
 PER_FEED_ROW_CAP = 150
 # Cloudflare in front of Workday lets a cloud runner make only a few quick calls per IP,
-# so each run fetches just the Workday feeds that went longest without a success.
+# so each run fetches just the Workday feeds tried longest ago (a round robin).
 WORKDAY_FEEDS_PER_RUN = 3
 
 
@@ -479,15 +479,15 @@ class IngestionPipeline:
         *,
         explicit: bool,
     ) -> list[str] | None:
-        """The enabled Workday feeds to fetch this run, stalest first; None means no rotation."""
+        """The enabled Workday feeds to fetch this run, least recently tried first; None means no rotation."""
         if explicit:
             return None
         workday = [feed for feed in feeds if feed.enabled and feed.provider == "workday"]
         if len(workday) <= WORKDAY_FEEDS_PER_RUN:
             return None
-        def last_success(feed: CompanyFeed) -> str:
-            return str(state.get(self._feed_state_key(feed.feed_key, "last_success_at")) or "")
-        ordered = sorted(workday, key=last_success)  # never succeeded ("") sorts first
+        def last_attempt(feed: CompanyFeed) -> str:
+            return str(state.get(self._feed_state_key(feed.feed_key, "last_attempt_at")) or "")
+        ordered = sorted(workday, key=last_attempt)  # never tried ("") sorts first
         return [feed.feed_key for feed in ordered[:WORKDAY_FEEDS_PER_RUN]]
 
     @staticmethod
@@ -1960,6 +1960,7 @@ class IngestionPipeline:
                     self._feed_state_key(feed.feed_key, "auto_disabled"),
                     self._feed_state_key(feed.feed_key, "last_success_at"),
                     self._feed_state_key(feed.feed_key, "last_http_status"),
+                    self._feed_state_key(feed.feed_key, "last_attempt_at"),
                 ]
             )
         state = self.storage.get_ingestion_state(feed_state_keys)
@@ -1976,7 +1977,7 @@ class IngestionPipeline:
 
         workday_turn = self._workday_feeds_for_this_run(feeds, state, explicit=bool(selected_keys))
         if workday_turn is not None:
-            # Stalest first, so a feed that was rate-limited last time gets the fresh allowance.
+            # Run them first, while the runner's Workday allowance is fresh.
             feeds = sorted(feeds, key=lambda feed: (feed.feed_key not in workday_turn, workday_turn.index(feed.feed_key) if feed.feed_key in workday_turn else 0))
 
         remaining_rows = max(0, int(max_rows))
@@ -2036,6 +2037,7 @@ class IngestionPipeline:
 
             updates: dict[str, str] = {
                 self._feed_state_key(feed.feed_key, "last_http_status"): str(fetch_result.http_status or "none"),
+                self._feed_state_key(feed.feed_key, "last_attempt_at"): datetime.now(UTC).isoformat(),
             }
 
             enriched_rows = self._with_feed_metadata(feed, fetch_result.rows)
