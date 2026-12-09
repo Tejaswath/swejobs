@@ -375,7 +375,7 @@ Primary files: `pipeline/main.py`, `pipeline/ingest.py`, `pipeline/translate.py`
 - `snapshot`
 - `reclassify`
 - `poll-once`
-- `poll`
+- `run-cycle`
 - `smoke`
 - `sync-taxonomy`
 - `sync-company-feeds`
@@ -500,11 +500,10 @@ Recent feature migrations include:
 ### Workflows
 
 - `.github/workflows/pipeline-worker.yml`
-- Pipeline lint/smoke + Docker build checks.
+- Pipeline lint/smoke + unit tests.
 
-- `.github/workflows/azure-worker-deploy.yml`
-- Builds/pushes worker image to ACR.
-- Deploys to Azure Web App `swejobs-worker-tejas-sec`.
+- `.github/workflows/ingest.yml`
+- The worker: one bounded `run-cycle` every 3 hours (started by Supabase pg_cron).
 
 ### Web app deployment
 
