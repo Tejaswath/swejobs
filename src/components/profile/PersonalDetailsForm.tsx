@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -71,7 +70,7 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
     if (Object.keys(suggestions).length === 0) {
       toast({
         title: "No suggestions found",
-        description: "Upload a resume with extractable text first.",
+        description: "Upload a CV with selectable text first.",
         variant: "destructive",
       });
       return;
@@ -82,130 +81,101 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
   };
 
   const normalized = normalizeUserProfileInput(form);
+  const saved = toFormState(profileQuery.data);
+  const dirty = (Object.keys(saved) as (keyof UserProfileInput)[]).some((key) => (form[key] ?? "") !== (saved[key] ?? ""));
+
+  const field = (key: keyof UserProfileInput, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="grid gap-1.5">
+      <Label htmlFor={`profile-${key}`} className="text-[13px] font-medium">
+        {label}
+      </Label>
+      <Input
+        id={`profile-${key}`}
+        value={(form[key] as string | null | undefined) ?? ""}
+        onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))}
+        {...props}
+      />
+    </div>
+  );
 
   return (
-    <Card className="border-border bg-card">
-      <CardHeader className="gap-2 md:flex-row md:items-start md:justify-between">
-        <div className="space-y-1">
-          <CardTitle>Personal details</CardTitle>
-          <CardDescription>
-            Used for cover letters and extension form fill. Split names help ATS forms.
-          </CardDescription>
+    <>
+      <SettingsSection
+        title="You"
+        description="How you appear on applications."
+        action={
+          defaultResume ? (
+            <Button type="button" variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={applyResumeSuggestions}>
+              Fill from CV
+            </Button>
+          ) : null
+        }
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("first_name", "First name", { autoComplete: "given-name" })}
+          {field("last_name", "Last name", { autoComplete: "family-name" })}
+          {field("headline", "Headline", { placeholder: "Junior software engineer" })}
+          {field("location", "Location", { placeholder: "Stockholm, Sweden", autoComplete: "address-level2" })}
         </div>
-        {defaultResume ? (
-          <Button type="button" variant="outline" size="sm" onClick={applyResumeSuggestions}>
-            Prefill from résumé
-          </Button>
-        ) : null}
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="profile-first-name">First name</Label>
-            <Input
-              id="profile-first-name"
-              value={form.first_name ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, first_name: event.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-last-name">Last name</Label>
-            <Input
-              id="profile-last-name"
-              value={form.last_name ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, last_name: event.target.value }))}
-            />
-          </div>
-        </div>
+      </SettingsSection>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="profile-email">Email</Label>
-            <Input
-              id="profile-email"
-              type="email"
-              value={form.email ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-phone">Phone</Label>
-            <Input
-              id="profile-phone"
-              value={form.phone ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))}
-            />
-          </div>
+      <SettingsSection title="Contact" description="Used when a form asks for it.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("email", "Email", { type: "email", autoComplete: "email" })}
+          {field("phone", "Phone", { type: "tel", autoComplete: "tel" })}
         </div>
+      </SettingsSection>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="profile-headline">Headline</Label>
-            <Input
-              id="profile-headline"
-              value={form.headline ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, headline: event.target.value }))}
-              placeholder="Junior software engineer"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-location">Location</Label>
-            <Input
-              id="profile-location"
-              value={form.location ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
-              placeholder="Stockholm, Sweden"
-            />
-          </div>
+      <SettingsSection title="Links" description="Recruiters check these.">
+        <div className="grid gap-4">
+          {field("linkedin_url", "LinkedIn", { type: "url", placeholder: "https://linkedin.com/in/…" })}
+          {field("github_url", "GitHub", { type: "url", placeholder: "https://github.com/…" })}
+          {field("portfolio_url", "Portfolio", { type: "url", placeholder: "https://…" })}
         </div>
+      </SettingsSection>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="grid gap-2">
-            <Label htmlFor="profile-linkedin">LinkedIn URL</Label>
-            <Input
-              id="profile-linkedin"
-              value={form.linkedin_url ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, linkedin_url: event.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-portfolio">Portfolio URL</Label>
-            <Input
-              id="profile-portfolio"
-              value={form.portfolio_url ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, portfolio_url: event.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-github">GitHub URL</Label>
-            <Input
-              id="profile-github"
-              value={form.github_url ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, github_url: event.target.value }))}
-            />
-          </div>
-        </div>
+      <SettingsSection title="About" description="Two or three sentences. Used in cover letters and intro emails.">
+        <Textarea
+          id="profile-about"
+          aria-label="About you"
+          rows={4}
+          value={form.about_me ?? ""}
+          onChange={(event) => setForm((current) => ({ ...current, about_me: event.target.value }))}
+          placeholder="Your background and what you're looking for."
+        />
+      </SettingsSection>
 
-        <div className="grid gap-2">
-          <Label htmlFor="profile-about">About you</Label>
-          <Textarea
-            id="profile-about"
-            rows={4}
-            value={form.about_me ?? ""}
-            onChange={(event) => setForm((current) => ({ ...current, about_me: event.target.value }))}
-            placeholder="Two or three sentences on your background and what you're looking for."
-          />
-        </div>
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
+        <p className="text-meta text-muted-foreground" aria-live="polite">
+          {saveMutation.isPending ? "Saving…" : dirty ? "Unsaved changes" : normalized.full_name ? `Saved as ${normalized.full_name}` : "Not saved yet"}
+        </p>
+        <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !dirty}>
+          Save profile
+        </Button>
+      </div>
+    </>
+  );
+}
 
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            Saved as {normalized.full_name || "unnamed profile"}
-          </p>
-          <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending}>
-            Save profile
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+function SettingsSection({
+  title,
+  description,
+  action,
+  children,
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-4 py-8 md:grid-cols-[200px_1fr] md:gap-6" aria-label={title}>
+      <div>
+        <h2 className="text-heading">{title}</h2>
+        <p className="mt-1 text-meta text-muted-foreground">{description}</p>
+        {action ? <div className="mt-2">{action}</div> : null}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
 }

@@ -12,10 +12,10 @@ import {
 } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
+import { CvList, type CvListItem } from "@/components/profile/CvList";
 import { PersonalDetailsForm } from "@/components/profile/PersonalDetailsForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +73,7 @@ export default function Profile() {
   const qc = useQueryClient();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const [resumeDialogOpen, setResumeDialogOpen] = useState(false);
+  const [confirmStaleOpen, setConfirmStaleOpen] = useState(false);
   const [editingResumeVersion, setEditingResumeVersion] = useState<ResumeVersionRow | null>(null);
   const [resumeVersionForm, setResumeVersionForm] = useState<ResumeVersionFormState>(emptyResumeVersionForm());
 
@@ -134,7 +135,7 @@ export default function Profile() {
     onSuccess: (resumeVersion) => {
       void invalidateResumeCaches();
       toast({
-        title: "Resume uploaded",
+        title: "CV uploaded",
         description: resumeVersion.text_extracted_at
           ? "PDF stored and ready for ATS scans."
           : "PDF stored. Text extraction was limited, so ATS scans may be weaker for this file.",
@@ -147,7 +148,7 @@ export default function Profile() {
 
   const updateResumeVersionMutation = useMutation({
     mutationFn: async () => {
-      if (!user || !editingResumeVersion) throw new Error("Resume version not selected");
+      if (!user || !editingResumeVersion) throw new Error("CV not selected");
 
       if (resumeVersionForm.is_default) {
         const { error: clearError } = await supabase
@@ -170,7 +171,7 @@ export default function Profile() {
     },
     onSuccess: () => {
       void invalidateResumeCaches();
-      toast({ title: "Resume details updated" });
+      toast({ title: "CV renamed" });
       setResumeDialogOpen(false);
       setEditingResumeVersion(null);
       setResumeVersionForm(emptyResumeVersionForm());
@@ -210,10 +211,10 @@ export default function Profile() {
     mutationFn: async (resumeVersion: ResumeVersionRow) => deleteResumeVersion(supabase, resumeVersion),
     onSuccess: () => {
       void invalidateResumeCaches();
-      toast({ title: "Resume deleted" });
+      toast({ title: "CV deleted" });
     },
     onError: (error: unknown) => {
-      toast({ title: "Could not delete resume", description: getErrorMessage(error), variant: "destructive" });
+      toast({ title: "Couldn't delete the CV", description: getErrorMessage(error), variant: "destructive" });
     },
   });
 
@@ -227,7 +228,7 @@ export default function Profile() {
       void invalidateResumeCaches();
       toast({
         title: "Archive cleanup complete",
-        description: `Deleted ${candidates.length} unused resume${candidates.length === 1 ? "" : "s"}.`,
+        description: `Deleted ${candidates.length} unused CV${candidates.length === 1 ? "" : "s"}.`,
       });
     },
     onError: (error: unknown) => {
@@ -289,8 +290,8 @@ export default function Profile() {
     if (!file) return;
     if (resumeLimitReached) {
       toast({
-        title: "Resume limit reached",
-        description: `You can store up to ${MAX_RESUMES_PER_USER} resumes. Delete an older one to upload a new PDF.`,
+        title: "CV limit reached",
+        description: `You can keep up to ${MAX_RESUMES_PER_USER} CVs. Delete one to upload another.`,
         variant: "destructive",
       });
       return;
@@ -298,24 +299,38 @@ export default function Profile() {
     await uploadResumeMutation.mutateAsync(file);
   };
 
+  const cvItems: CvListItem[] = resumeVersions.map((resumeVersion) => {
+    const lastUsedAt = lastUsedByResumeId.get(resumeVersion.id);
+    const referenceIso = lastUsedAt ?? resumeVersion.created_at;
+    const ageDays = referenceIso ? Math.max(0, Math.floor((Date.now() - new Date(referenceIso).getTime()) / 86_400_000)) : 0;
+    return {
+      id: resumeVersion.id,
+      label: resumeVersion.label,
+      fileName: resumeVersion.file_name,
+      sizeLabel: formatResumeFileSize(resumeVersion.file_size_bytes),
+      usedLabel: lastUsedAt ? `Used ${ageDays === 0 ? "today" : `${ageDays}d ago`}` : "Not used yet",
+      isDefault: !!resumeVersion.is_default,
+      hasFile: !!resumeVersion.storage_path,
+      stale: archiveCandidateSet.has(resumeVersion.id),
+    };
+  });
+  const byId = (id: string) => resumeVersions.find((version) => version.id === id);
+
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
+      <div className="mx-auto max-w-3xl">
+        <div className="pb-2">
+          <h1 className="text-title">Profile</h1>
+          <p className="mt-1 text-meta text-muted-foreground">Your CV and details fill applications and cover letters. Only you can see them.</p>
         </div>
 
-        {user ? <PersonalDetailsForm userId={user.id} defaultResume={defaultResume} /> : null}
-
-        <Card className="border-border bg-card">
-          <CardHeader className="gap-2 md:flex-row md:items-start md:justify-between">
-            <div className="space-y-1">
-              <CardTitle>Saved resumes</CardTitle>
-              <CardDescription>
-                PDF only, 3 MB max.
-              </CardDescription>
+        <div className="divide-y divide-border">
+          <section className="grid gap-4 py-8 md:grid-cols-[200px_1fr] md:gap-6" aria-labelledby="cv-heading">
+            <div>
+              <h2 id="cv-heading" className="text-heading">CV</h2>
+              <p className="mt-1 text-meta text-muted-foreground">PDF, up to 3 MB. Up to {MAX_RESUMES_PER_USER}. Private to you.</p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="min-w-0 space-y-3">
               <input
                 ref={uploadInputRef}
                 type="file"
@@ -323,156 +338,103 @@ export default function Profile() {
                 className="hidden"
                 onChange={handleUploadInput}
               />
-              <Button
-                className="gap-2"
-                onClick={() => uploadInputRef.current?.click()}
-                disabled={uploadResumeMutation.isPending || resumeLimitReached}
-              >
-                <Upload className="h-4 w-4" />
-                {uploadResumeMutation.isPending ? "Uploading…" : "Upload PDF"}
-              </Button>
-              <Button
-                variant="outline"
-                className="gap-2"
-                disabled={archiveCandidates.length === 0 || deleteArchiveCandidatesMutation.isPending}
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      `Delete ${archiveCandidates.length} resume archive candidate${
-                        archiveCandidates.length === 1 ? "" : "s"
-                      }? This cannot be undone.`,
-                    )
-                  ) {
-                    return;
-                  }
-                  deleteArchiveCandidatesMutation.mutate(archiveCandidates);
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-                {deleteArchiveCandidatesMutation.isPending
-                  ? "Cleaning…"
-                  : `Delete stale (${archiveCandidates.length})`}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {resumeLimitReached ? (
-              <div className="rounded-md border border-warning/30 bg-warning-soft px-3 py-2 text-xs text-warning">
-                Resume limit reached ({MAX_RESUMES_PER_USER}). Delete an older resume to upload a new one.
-              </div>
-            ) : null}
-            {archiveCandidates.length > 0 ? (
-              <div className="rounded-md border border-info/30 bg-info-soft px-3 py-2 text-xs text-info">
-                {archiveCandidates.length} resume{archiveCandidates.length === 1 ? "" : "s"} unused for {RESUME_ARCHIVE_UNUSED_DAYS}+ days flagged as archive candidates.
-              </div>
-            ) : null}
-            {resumeVersionsQuery.isLoading ? (
-              <div className="rounded-lg border border-border bg-muted/50 p-8 text-sm text-muted-foreground">
-                Loading your resume library…
-              </div>
-            ) : resumeVersionsQuery.isError ? (
-              <div className="rounded-lg border border-danger/30 bg-danger-soft p-4 text-sm text-destructive">
-                Could not load resume library. {getErrorMessage(resumeVersionsQuery.error)}
-              </div>
-            ) : resumeVersions.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border bg-muted/50 p-10 text-center">
-                <FileText className="mx-auto h-10 w-10 text-muted-foreground/40" />
-                <p className="mt-4 text-sm font-medium">No resume PDFs yet</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Upload your first PDF resume so Applications can attach the exact version you used.
+              {resumeVersionsQuery.isLoading ? (
+                <p className="rounded-lg border border-border px-4 py-8 text-sm text-muted-foreground">Loading your CVs…</p>
+              ) : resumeVersionsQuery.isError ? (
+                <p className="rounded-lg border border-danger/30 px-4 py-4 text-sm text-danger">
+                  Couldn't load your CVs. {getErrorMessage(resumeVersionsQuery.error)}
                 </p>
-                <Button className="mt-4 gap-2" onClick={() => uploadInputRef.current?.click()}>
-                  <Plus className="h-4 w-4" /> Upload first resume
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {resumeVersions.map((resumeVersion) => {
-                  const lastUsedAt = lastUsedByResumeId.get(resumeVersion.id);
-                  const referenceIso = lastUsedAt ?? resumeVersion.created_at;
-                  const ageDays = referenceIso
-                    ? Math.max(0, Math.floor((Date.now() - new Date(referenceIso).getTime()) / 86_400_000))
-                    : 0;
-                  const isArchiveCandidate = archiveCandidateSet.has(resumeVersion.id);
-
-                  return (
-                    <div
-                      key={resumeVersion.id}
-                      className="flex flex-col gap-4 rounded-xl border border-border bg-muted/50 p-4 md:flex-row md:items-start md:justify-between"
+              ) : (
+                <CvList
+                  items={cvItems}
+                  busy={uploadResumeMutation.isPending || deleteResumeMutation.isPending}
+                  onUpload={() => uploadInputRef.current?.click()}
+                  onOpen={(id) => {
+                    const version = byId(id);
+                    if (version) downloadResumeMutation.mutate(version);
+                  }}
+                  onSetDefault={(id) => {
+                    const version = byId(id);
+                    if (version) setDefaultMutation.mutate(version);
+                  }}
+                  onRename={(id) => {
+                    const version = byId(id);
+                    if (version) openEditResumeDialog(version);
+                  }}
+                  onDelete={(id) => {
+                    const version = byId(id);
+                    if (version) deleteResumeMutation.mutate(version);
+                  }}
+                />
+              )}
+              {resumeVersions.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => uploadInputRef.current?.click()}
+                    disabled={uploadResumeMutation.isPending || resumeLimitReached}
+                  >
+                    <Upload /> {uploadResumeMutation.isPending ? "Uploading…" : "Upload PDF"}
+                  </Button>
+                  {resumeLimitReached ? (
+                    <span className="text-meta text-muted-foreground">Limit reached. Delete one to upload another.</span>
+                  ) : null}
+                  {archiveCandidates.length > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground"
+                      disabled={deleteArchiveCandidatesMutation.isPending}
+                      onClick={() => setConfirmStaleOpen(true)}
                     >
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-medium">{resumeVersion.label}</p>
-                          {resumeVersion.is_default ? <Badge>Default</Badge> : null}
-                          {resumeVersion.storage_path ? (
-                            <Badge variant="secondary">PDF attached</Badge>
-                          ) : (
-                            <Badge variant="outline">Label only</Badge>
-                          )}
-                          {isArchiveCandidate ? (
-                            <Badge variant="outline" className="border-warning/30 text-warning">
-                              Archive candidate
-                            </Badge>
-                          ) : null}
-                        </div>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                          <span>{resumeVersion.file_name ?? "No file name"}</span>
-                          <span>{formatResumeFileSize(resumeVersion.file_size_bytes)}</span>
-                          <span>
-                            {lastUsedAt ? `Last used ${ageDays}d ago` : `Not used yet · age ${ageDays}d`}
-                          </span>
-                        </div>
-                      </div>
+                      {deleteArchiveCandidatesMutation.isPending
+                        ? "Deleting…"
+                        : `Delete ${archiveCandidates.length} unused for ${RESUME_ARCHIVE_UNUSED_DAYS}+ days`}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          </section>
 
-                      <div className="flex flex-wrap gap-2">
-                        {!resumeVersion.is_default ? (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-1"
-                            onClick={() => setDefaultMutation.mutate(resumeVersion)}
-                            disabled={setDefaultMutation.isPending}
-                          >
-                            <Star className="h-3.5 w-3.5" /> Set default
-                          </Button>
-                        ) : null}
-                        <Button variant="outline" size="sm" className="gap-1" onClick={() => openEditResumeDialog(resumeVersion)}>
-                          <Pencil className="h-3.5 w-3.5" /> Edit
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1"
-                          onClick={() => downloadResumeMutation.mutate(resumeVersion)}
-                          disabled={!resumeVersion.storage_path || downloadResumeMutation.isPending}
-                        >
-                          <Download className="h-3.5 w-3.5" /> Open
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-1 text-destructive hover:text-destructive"
-                          onClick={() => deleteResumeMutation.mutate(resumeVersion)}
-                          disabled={deleteResumeMutation.isPending}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" /> Delete
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          {user ? <PersonalDetailsForm userId={user.id} defaultResume={defaultResume} /> : null}
+        </div>
       </div>
+
+      <Dialog open={confirmStaleOpen} onOpenChange={setConfirmStaleOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Delete {archiveCandidates.length} unused CV{archiveCandidates.length === 1 ? "" : "s"}?
+            </DialogTitle>
+            <DialogDescription>
+              These haven't been used for {RESUME_ARCHIVE_UNUSED_DAYS}+ days. The PDFs are removed and can't be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmStaleOpen(false)}>
+              Keep them
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                deleteArchiveCandidatesMutation.mutate(archiveCandidates);
+                setConfirmStaleOpen(false);
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={resumeDialogOpen} onOpenChange={setResumeDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit resume details</DialogTitle>
+            <DialogTitle>Rename CV</DialogTitle>
             <DialogDescription>
-              Give this resume a short name you'll recognize.
+              A short name you'll recognise, like Backend or General.
             </DialogDescription>
           </DialogHeader>
 
@@ -494,7 +456,7 @@ export default function Profile() {
                   setResumeVersionForm((current) => ({ ...current, is_default: event.target.checked }))
                 }
               />
-              Make this the default resume for new applications
+              Use this CV for new applications by default
             </label>
           </div>
 
@@ -506,7 +468,7 @@ export default function Profile() {
               onClick={() => updateResumeVersionMutation.mutate()}
               disabled={!resumeVersionForm.label.trim() || updateResumeVersionMutation.isPending}
             >
-              Save details
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>
