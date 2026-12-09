@@ -33,3 +33,21 @@ export function experienceLabel(tier: ExperienceTier): string | null {
 export function compareByExperience(a: ExperienceFields, b: ExperienceFields): number {
   return experienceTier(a) - experienceTier(b);
 }
+
+function yearsOrNull(value: unknown): number | null {
+  // Number(null) and Number("") are 0: a missing requirement must stay unknown, not "no experience".
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/** Tier for an untyped database row (Explore's select builds rows from a string column list). */
+export function experienceTierFromRow(row: object): ExperienceTier {
+  const job = row as { headline?: unknown; career_stage?: unknown; years_required_min?: unknown; is_grad_program?: unknown };
+  return experienceTier({
+    headline: typeof job.headline === "string" ? job.headline : null,
+    career_stage: typeof job.career_stage === "string" ? job.career_stage : null,
+    years_required_min: yearsOrNull(job.years_required_min),
+    is_grad_program: job.is_grad_program === true || job.is_grad_program === "true",
+  });
+}
