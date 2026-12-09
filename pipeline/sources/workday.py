@@ -36,18 +36,17 @@ REQUEST_HEADERS = {
     "Content-Type": "application/json",
 }
 
-# Workday sits behind Cloudflare. From cloud runners (GitHub Actions) it allows only a
-# few quick requests per IP before answering 429, and a client holding Workday's own
-# browser cookies (set by the careers page) fares better. So every Workday call shares
-# one cookie session, each host's careers page is opened once first, calls are spaced
-# out, and a 429 waits a few seconds before retrying.
+# Workday sits behind Cloudflare. From cloud runners (GitHub Actions) it allows only a few
+# quick requests per IP before answering 429 (probed 2026-12-09). So every Workday call
+# shares one cookie session, calls are spaced out, a 429 waits a few seconds before
+# retrying, and ingest.py fetches only a few Workday feeds per run (WORKDAY_FEEDS_PER_RUN).
+# Opening the careers page first was tried and made it worse: it spends the allowance.
 SESSION = requests.Session()
-MIN_REQUEST_INTERVAL_SECONDS = 5.0
+MIN_REQUEST_INTERVAL_SECONDS = 3.0
 RATE_LIMIT_BACKOFF_SECONDS = 3.0
 _monotonic = time.monotonic
 _sleep = time.sleep
 _last_request_at: float | None = None
-_warmed_hosts: set[str] = set()
 
 
 def _pace() -> None:
@@ -58,19 +57,6 @@ def _pace() -> None:
         if wait > 0:
             _sleep(wait)
     _last_request_at = _monotonic()
-
-
-def _warm_up(endpoint: str, *, timeout_seconds: int) -> None:
-    """Open the public careers page once per host so the session holds Workday's cookies."""
-    match = re.match(r"(https?://[^/]+)/wday/(?:cxs|mxs)/[^/]+/([^/]+)/jobs", endpoint, re.IGNORECASE)
-    if not match or match.group(1) in _warmed_hosts:
-        return
-    _warmed_hosts.add(match.group(1))
-    try:
-        _pace()
-        SESSION.get(f"{match.group(1)}/{match.group(2)}", timeout=timeout_seconds, headers=DISCOVERY_HEADERS)
-    except Exception as exc:  # noqa: BLE001
-        logger.info("Workday careers page warm-up failed for %s: %s", match.group(1), exc)
 
 
 WORKDAY_ENDPOINT_RE = re.compile(
@@ -270,8 +256,6 @@ def _request_workday_json(
         "searchText": search_text,
         "appliedFacets": facets,
     }
-    _warm_up(endpoint, timeout_seconds=timeout_seconds)
-
     def _do_request() -> requests.Response:
         _pace()
         response = SESSION.post(endpoint, json=payload, timeout=timeout_seconds, headers=REQUEST_HEADERS)
