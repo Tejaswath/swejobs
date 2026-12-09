@@ -60,6 +60,7 @@ import {
   providerLabel,
 } from "@/lib/companyRegistry";
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
+import { experienceLabel, experienceTier } from "@/lib/experienceTier";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
@@ -248,6 +249,19 @@ type SeniorSignalContext = {
 // eslint-disable-next-line react-refresh/only-export-components
 export function isGraduateTraineeCandidate(context: SeniorSignalContext & { is_grad_program?: unknown }): boolean {
   return contractIsGraduateTraineeCandidate(context);
+}
+
+const FRESHNESS_ORDER = { today: 0, week: 1, earlier: 2 } as const;
+
+function jobExperienceTier(row: object) {
+  const job = row as { headline?: unknown; career_stage?: unknown; years_required_min?: unknown; is_grad_program?: unknown };
+  const years = numberValue(job.years_required_min, -1);
+  return experienceTier({
+    headline: typeof job.headline === "string" ? job.headline : null,
+    career_stage: typeof job.career_stage === "string" ? job.career_stage : null,
+    years_required_min: years >= 0 ? years : null,
+    is_grad_program: boolValue(job.is_grad_program),
+  });
 }
 
 function requiresThreePlusYears(job: {
@@ -1181,6 +1195,8 @@ export default function Jobs() {
 
     if (sortBy === "relevance") {
       return rows.sort((a, b) => {
+        const tierDiff = jobExperienceTier(a) - jobExperienceTier(b);
+        if (tierDiff !== 0) return tierDiff;
         const diff = (suitabilityByJobId[b.id]?.score ?? 0) - (suitabilityByJobId[a.id]?.score ?? 0);
         if (diff !== 0) return diff;
         return recommendationTieBreak(a, b);
@@ -1188,7 +1204,13 @@ export default function Jobs() {
     }
 
     if (sortBy === "newest") {
+      // Inside each freshness group (today / this week / earlier): no experience, then 0-2 years, then the rest.
       return rows.sort((a, b) => {
+        const groupDiff =
+          FRESHNESS_ORDER[freshnessGroup(textField(a, "published_at"))] - FRESHNESS_ORDER[freshnessGroup(textField(b, "published_at"))];
+        if (groupDiff !== 0) return groupDiff;
+        const tierDiff = jobExperienceTier(a) - jobExperienceTier(b);
+        if (tierDiff !== 0) return tierDiff;
         const diff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
         if (diff !== 0) return diff;
         return baseOrderDiff(a.id, b.id);
@@ -2236,7 +2258,7 @@ export default function Jobs() {
                             notePostingOpened({ jobId: Number(textField(job, "id")), title: textField(job, "headline") ?? "", company: employer, url: applyUrl })
                           }
                           displayEmployer={employer}
-                          careerLabel={listCareerLabel(lens, earlyCareerBucket(job), stage)}
+                          careerLabel={experienceLabel(jobExperienceTier(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage)}
                           isSelected={job.id === selectedId}
                           isSeen={seenJobIds.has(job.id)}
                           isApplied={appliedJobIds.has(job.id)}

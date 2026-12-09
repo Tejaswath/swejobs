@@ -17,6 +17,8 @@ const tables: Record<string, unknown[]> = {
   jobs: [
     { id: 1, headline: "Backend Engineer", headline_en: null, lang: "en", employer_name: "Spotify AB", company_canonical: "spotify", application_deadline: iso(2), published_at: new Date().toISOString(), source_url: "https://spotify.com/jobs/1" },
     { id: 7, headline: "Game Dev", headline_en: null, lang: "en", employer_name: "King", company_canonical: "king", application_deadline: iso(1), published_at: new Date().toISOString() },
+    { id: 20, headline: "Senior Platform Engineer", headline_en: null, lang: "en", employer_name: "Acme", company_canonical: "acme", application_deadline: iso(3), published_at: new Date().toISOString(), career_stage: "senior" },
+    { id: 21, headline: "Graduate Developer", headline_en: null, lang: "en", employer_name: "Volvo", company_canonical: "volvo", application_deadline: null, published_at: new Date(Date.now() - 3_600_000).toISOString(), career_stage: "graduate", years_required_min: 0, source_url: "https://volvo.com/jobs/21" },
   ],
 };
 
@@ -66,5 +68,21 @@ describe("Today", () => {
 
     expect(await screen.findByRole("heading", { name: /Fresh roles/ })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
+  });
+
+  it("hides senior roles and lists no-experience roles first", async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Today previousVisitIso={null} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    const fresh = await screen.findByRole("list", { name: "Fresh roles" });
+    const titles = Array.from(fresh.querySelectorAll("a[aria-label^='Apply to']")).map((link) => link.getAttribute("aria-label"));
+    expect(titles).toEqual(["Apply to Graduate Developer", "Apply to Backend Engineer"]);
+    expect(screen.queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
+    expect(screen.getByText("No experience")).toBeInTheDocument();
   });
 });
