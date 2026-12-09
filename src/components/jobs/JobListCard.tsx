@@ -144,7 +144,7 @@ export function JobListCard({
               </span>
             ) : null}
             {careerLabel ? (
-              <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-2xs font-medium capitalize text-muted-foreground">
+              <span className="inline-flex h-5 items-center rounded-full bg-muted px-2 text-2xs font-medium text-muted-foreground">
                 {careerLabel}
               </span>
             ) : null}
