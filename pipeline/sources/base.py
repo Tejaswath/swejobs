@@ -238,6 +238,70 @@ def is_swedish_location(text: str) -> bool:
     return any(f" {place} " in haystack for place in _SWEDISH_PLACES)
 
 
+# Danish, Norwegian and Finnish places, written the way _fold_nordic leaves them
+# (ø -> o, æ -> ae; å/ä/ö kept and also folded).
+_NORDIC_PLACES_RAW: dict[str, tuple[str, ...]] = {
+    "DK": (
+        "denmark", "danmark", "copenhagen", "kobenhavn", "aarhus", "arhus", "odense", "aalborg", "esbjerg",
+        "kolding", "vejle", "horsens", "roskilde", "herning", "lyngby", "kongens lyngby", "ballerup", "vedbaek",
+        "hellerup", "glostrup", "taastrup", "hillerod", "frederiksberg", "billund", "sonderborg", "bagsvaerd",
+        "kastrup", "soborg", "herlev", "hvidovre", "fredericia",
+    ),
+    "NO": (
+        "norway", "norge", "oslo", "bergen", "trondheim", "stavanger", "drammen", "fredrikstad", "kristiansand",
+        "tromso", "sandnes", "asker", "baerum", "lysaker", "fornebu", "sandvika", "moss", "horten", "kongsberg",
+        "lillestrom", "skien", "porsgrunn", "alesund", "bodo", "hamar", "gjovik", "sarpsborg", "arendal",
+        "haugesund", "molde", "raufoss", "billingstad",
+    ),
+    "FI": (
+        "finland", "suomi", "helsinki", "helsingfors", "espoo", "esbo", "vantaa", "tampere", "tammerfors", "oulu",
+        "turku", "abo", "jyvaskyla", "lahti", "kuopio", "pori", "joensuu", "lappeenranta", "vaasa", "seinajoki",
+        "rovaniemi", "kotka", "salo", "hameenlinna", "kerava", "kirkkonummi", "otaniemi", "keilaniemi",
+    ),
+}
+_COUNTRY_FILTERS: dict[str, str] = {
+    "sweden": "SE", "sverige": "SE", "se": "SE",
+    "denmark": "DK", "danmark": "DK", "dk": "DK",
+    "norway": "NO", "norge": "NO",
+    "finland": "FI", "suomi": "FI", "fi": "FI",
+}
+_COUNTRY_PRIORITY = ("SE", "DK", "NO", "FI")
+
+
+def _fold_nordic(value: str) -> str:
+    lowered = str(value).lower().replace("ø", "o").replace("æ", "ae").replace("ü", "u")
+    return _normalize_text(lowered)
+
+
+_NORDIC_PLACES: dict[str, tuple[str, ...]] = {
+    code: tuple(sorted({form for raw in places for form in (raw, _fold(raw))}))
+    for code, places in _NORDIC_PLACES_RAW.items()
+}
+
+
+def _countries_in(text: str) -> set[str]:
+    folded = _fold_nordic(text)
+    if not folded:
+        return set()
+    haystack = f" {folded} "
+    found = {code for code, places in _NORDIC_PLACES.items() if any(f" {place} " in haystack for place in places)}
+    if is_swedish_location(folded):
+        found.add("SE")
+    return found
+
+
+def country_of_location(text: str) -> str | None:
+    """SE, DK, NO or FI for a Nordic location (highest priority wins when several are listed), XX for
+    anywhere else, None when there is no location text at all."""
+    if not _normalize_text(text):
+        return None
+    found = _countries_in(text)
+    for code in _COUNTRY_PRIORITY:
+        if code in found:
+            return code
+    return "XX"
+
+
 def matches_location(text: str, location_filters: tuple[str, ...]) -> bool:
     if not location_filters:
         return True
@@ -249,6 +313,14 @@ def matches_location(text: str, location_filters: tuple[str, ...]) -> bool:
         normalized = _normalize_text(value)
         if normalized and f" {normalized} " in haystack:
             return True
-    if any(_normalize_text(value) in _SWEDEN_FILTERS for value in location_filters):
-        return is_swedish_location(normalized_text)
+    wanted = {_COUNTRY_FILTERS[_normalize_text(value)] for value in location_filters if _normalize_text(value) in _COUNTRY_FILTERS}
+    if wanted:
+        return bool(wanted & _countries_in(text))
     return False
+
+
+def country_code_for_job(job: dict[str, Any]) -> str | None:
+    """Country of a normalized job row: JobTech jobs are always Swedish; company jobs use their location."""
+    if str(job.get("source_kind") or "").strip().lower() == "jobtech":
+        return "SE"
+    return country_of_location(" ".join(str(job.get(key) or "") for key in ("municipality", "region")))
