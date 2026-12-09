@@ -5,6 +5,7 @@ import json
 import logging
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from urllib.parse import quote
 from typing import Any
 
 from supabase import Client, create_client
@@ -28,6 +29,28 @@ class SupabaseStorage:
         size = chunk_size or self.batch_size
         for i in range(0, len(rows), size):
             yield rows[i : i + size]
+
+    # One `in.(...)` filter must fit in a request URL PostgREST accepts and in
+    # one 1,000-row response. Long links (Arbeitnow) blew the URL at 200 per batch.
+    _IN_FILTER_CHAR_BUDGET = 6000
+    _IN_FILTER_MAX_ITEMS = 200
+    # A job has up to ~11 tags; 80 jobs keeps a tag lookup under the row cap.
+    _TAG_LOOKUP_MAX_JOBS = 80
+
+    @classmethod
+    def _in_batches(cls, values: list[Any], *, max_items: int | None = None) -> Iterable[list[Any]]:
+        limit = max(1, max_items or cls._IN_FILTER_MAX_ITEMS)
+        batch: list[Any] = []
+        used = 0
+        for value in values:
+            cost = len(quote(f'"{value}"', safe="")) + 3
+            if batch and (len(batch) >= limit or used + cost > cls._IN_FILTER_CHAR_BUDGET):
+                yield batch
+                batch, used = [], 0
+            batch.append(value)
+            used += cost
+        if batch:
+            yield batch
 
     def _execute(self, fn, *, context: str):
         return run_with_backoff(fn, retries=5, context=context, should_retry=lambda exc: not is_permanent_db_error(exc))
@@ -324,51 +347,59 @@ class SupabaseStorage:
     def clear_raw_json_for_job_ids(self, job_ids: list[int]) -> int:
         if not job_ids:
             return 0
-        self._execute(
-            lambda job_ids=job_ids: self.client.table("jobs")
-            .update({"raw_json": None})
-            .in_("id", job_ids)
-            .execute(),
-            context="clear raw_json for jobs",
-        )
+        for batch in self._in_batches(job_ids):
+            self._execute(
+                lambda batch=batch: self.client.table("jobs")
+                .update({"raw_json": None})
+                .in_("id", batch)
+                .execute(),
+                context="clear raw_json for jobs",
+            )
         return len(job_ids)
 
     def delete_jobs_by_ids(self, job_ids: list[int]) -> int:
         if not job_ids:
             return 0
-        self._execute(
-            lambda job_ids=job_ids: self.client.table("jobs").delete().in_("id", job_ids).execute(),
-            context="delete jobs by ids",
-        )
+        for batch in self._in_batches(job_ids):
+            self._execute(
+                lambda batch=batch: self.client.table("jobs").delete().in_("id", batch).execute(),
+                context="delete jobs by ids",
+            )
         return len(job_ids)
 
     def delete_job_events_by_ids(self, event_ids: list[int]) -> int:
         if not event_ids:
             return 0
-        self._execute(
-            lambda event_ids=event_ids: self.client.table("job_events").delete().in_("id", event_ids).execute(),
-            context="delete job_events by ids",
-        )
+        for batch in self._in_batches(event_ids):
+            self._execute(
+                lambda batch=batch: self.client.table("job_events").delete().in_("id", batch).execute(),
+                context="delete job_events by ids",
+            )
         return len(event_ids)
 
     def delete_weekly_digests_by_ids(self, digest_ids: list[int]) -> int:
         if not digest_ids:
             return 0
-        self._execute(
-            lambda digest_ids=digest_ids: self.client.table("weekly_digests").delete().in_("id", digest_ids).execute(),
-            context="delete weekly_digests by ids",
-        )
+        for batch in self._in_batches(digest_ids):
+            self._execute(
+                lambda batch=batch: self.client.table("weekly_digests").delete().in_("id", batch).execute(),
+                context="delete weekly_digests by ids",
+            )
         return len(digest_ids)
 
     def fetch_existing_jobs(self, job_ids: list[int]) -> dict[int, dict[str, Any]]:
         if not job_ids:
             return {}
 
-        response = self._execute(
-            lambda: self.client.table("jobs").select("id,payload_hash,is_active").in_("id", job_ids).execute(),
-            context="select existing jobs",
-        )
-        return {int(row["id"]): row for row in (response.data or [])}
+        found: dict[int, dict[str, Any]] = {}
+        for batch in self._in_batches(job_ids):
+            response = self._execute(
+                lambda batch=batch: self.client.table("jobs").select("id,payload_hash,is_active").in_("id", batch).execute(),
+                context="select existing jobs",
+            )
+            for row in response.data or []:
+                found[int(row["id"])] = row
+        return found
 
     def fetch_jobs_by_source_urls(self, urls: list[str]) -> dict[str, dict[str, Any]]:
         normalized = [str(url).strip() for url in urls if str(url).strip()]
@@ -376,8 +407,7 @@ class SupabaseStorage:
             return {}
 
         by_url: dict[str, dict[str, Any]] = {}
-        for chunk in self._chunked([{"source_url": value} for value in normalized], chunk_size=200):
-            values = [row["source_url"] for row in chunk]
+        for values in self._in_batches(normalized):
             response = self._execute(
                 lambda values=values: self.client.table("jobs")
                 .select("id,source_url,is_active")
@@ -399,17 +429,18 @@ class SupabaseStorage:
         rows: list[dict[str, Any]] = []
         for chunk in self._chunked([{"company": value} for value in normalized], chunk_size=100):
             values = [row["company"] for row in chunk]
-            response = self._execute(
-                lambda values=values: self.client.table("jobs")
-                .select("id,headline,employer_name,company_canonical,municipality,region,source_kind,is_active")
-                .eq("is_active", True)
-                .eq("source_kind", "direct_company_ats")
-                .in_("company_canonical", values)
-                .limit(limit)
-                .execute(),
-                context="select active ats jobs for dedup",
+            rows.extend(
+                self._fetch_all_pages(
+                    lambda values=values: self.client.table("jobs")
+                    .select("id,headline,employer_name,company_canonical,municipality,region,source_kind,is_active")
+                    .eq("is_active", True)
+                    .eq("source_kind", "direct_company_ats")
+                    .in_("company_canonical", values)
+                    .order("id"),
+                    context="select active ats jobs for dedup",
+                    max_rows=limit,
+                )
             )
-            rows.extend(response.data or [])
         return rows[:limit]
 
     def fetch_active_jobtech_reingest_batch(
@@ -507,7 +538,7 @@ class SupabaseStorage:
         # Filter by company on the server and never download raw_json: this query runs for
         # every feed on every cycle, so pulling a whole provider's rows was an egress sink.
         quoted_key = '"' + str(source_company_key).replace('"', "") + '"'
-        response = self._execute(
+        rows = self._fetch_all_pages(
             lambda: self.client.table("jobs")
             .select("id,source_url,payload_hash,source_company_key,company_canonical")
             .eq("is_active", True)
@@ -516,11 +547,10 @@ class SupabaseStorage:
                 f"source_company_key.eq.{quoted_key},"
                 f"and(source_company_key.is.null,company_canonical.eq.{quoted_key})"
             )
-            .limit(2000)
-            .execute(),
+            .order("id"),
             context="fetch active jobs for company source",
+            max_rows=2000,
         )
-        rows = response.data or []
         return [
             row
             for row in rows
@@ -536,10 +566,11 @@ class SupabaseStorage:
             "removed_at": removed_at,
             "updated_at": removed_at,
         }
-        self._execute(
-            lambda job_ids=job_ids, payload=payload: self.client.table("jobs").update(payload).in_("id", job_ids).execute(),
-            context="deactivate jobs",
-        )
+        for batch in self._in_batches(job_ids):
+            self._execute(
+                lambda batch=batch, payload=payload: self.client.table("jobs").update(payload).in_("id", batch).execute(),
+                context="deactivate jobs",
+            )
         return len(job_ids)
 
     def upsert_jobs(self, rows: list[dict[str, Any]]) -> None:
@@ -559,7 +590,7 @@ class SupabaseStorage:
         # Diff instead of delete-and-reinsert: only touch tags that actually changed.
         job_ids = [int(job_id) for job_id in tags_by_job_id.keys()]
         current: dict[int, set[str]] = {job_id: set() for job_id in job_ids}
-        for chunk_ids in (job_ids[i : i + 200] for i in range(0, len(job_ids), 200)):
+        for chunk_ids in self._in_batches(job_ids, max_items=self._TAG_LOOKUP_MAX_JOBS):
             response = self._execute(
                 lambda chunk_ids=chunk_ids: self.client.table("job_tags")
                 .select("job_id,tag")
@@ -653,18 +684,19 @@ class SupabaseStorage:
         return len(rows)
 
     def fetch_jobs_between(self, period_start: str, period_end: str, *, target_only: bool) -> list[dict[str, Any]]:
-        query = (
-            self.client.table("jobs")
-            .select("id,headline,employer_name,lang,remote_flag,role_family,published_at,is_active,is_target_role,is_noise")
-            .gte("published_at", period_start)
-            .lt("published_at", period_end)
-            .eq("is_active", True)
-        )
-        if target_only:
-            query = query.eq("is_target_role", True)
+        def build():
+            query = (
+                self.client.table("jobs")
+                .select("id,headline,employer_name,lang,remote_flag,role_family,published_at,is_active,is_target_role,is_noise")
+                .gte("published_at", period_start)
+                .lt("published_at", period_end)
+                .eq("is_active", True)
+            )
+            if target_only:
+                query = query.eq("is_target_role", True)
+            return query.order("id")
 
-        response = self._execute(lambda: query.limit(10000).execute(), context="fetch jobs between")
-        return response.data or []
+        return self._fetch_all_pages(build, context="fetch jobs between", max_rows=10000)
 
     def fetch_jobs_needing_translation(self, *, limit: int = 20) -> list[dict[str, Any]]:
         normalized_limit = max(1, min(int(limit), 200))
@@ -720,11 +752,14 @@ class SupabaseStorage:
     def fetch_tags_for_jobs(self, job_ids: list[int]) -> list[dict[str, Any]]:
         if not job_ids:
             return []
-        response = self._execute(
-            lambda: self.client.table("job_tags").select("job_id,tag").in_("job_id", job_ids).execute(),
-            context="fetch job tags",
-        )
-        return response.data or []
+        rows: list[dict[str, Any]] = []
+        for batch in self._in_batches(job_ids, max_items=self._TAG_LOOKUP_MAX_JOBS):
+            response = self._execute(
+                lambda batch=batch: self.client.table("job_tags").select("job_id,tag").in_("job_id", batch).execute(),
+                context="fetch job tags",
+            )
+            rows.extend(response.data or [])
+        return rows
 
     def fetch_event_counts(self, event_type: str, period_start: str, period_end: str) -> int:
         response = self._execute(
@@ -771,32 +806,30 @@ class SupabaseStorage:
         return response.data or []
 
     def fetch_active_jobs_for_coverage(self, *, limit: int = 10000) -> list[dict[str, Any]]:
-        response = self._execute(
+        return self._fetch_all_pages(
             lambda: self.client.table("jobs")
             .select(
                 "id,company_canonical,employer_name,source_kind,source_feed_key,source_url,"
                 "is_target_role,is_noise,is_direct_company_source"
             )
             .eq("is_active", True)
-            .limit(max(1, int(limit)))
-            .execute(),
+            .order("id"),
             context="fetch active jobs for useful coverage",
+            max_rows=max(1, int(limit)),
         )
-        return response.data or []
 
     def fetch_active_jobs_for_graduate_count(self, *, limit: int = 20000) -> list[dict[str, Any]]:
-        response = self._execute(
+        return self._fetch_all_pages(
             lambda: self.client.table("jobs")
             .select(
                 "id,headline,is_active,is_noise,relevance_score,career_stage,is_grad_program,"
                 "years_required_min,swedish_required,citizenship_required,security_clearance_required,reason_codes"
             )
             .eq("is_active", True)
-            .limit(max(1, int(limit)))
-            .execute(),
+            .order("id"),
             context="fetch active jobs for graduate count",
+            max_rows=max(1, int(limit)),
         )
-        return response.data or []
 
     def fetch_jobs_raw_batch(
         self,
@@ -839,19 +872,24 @@ class SupabaseStorage:
         if not company_names:
             return []
 
-        response = self._execute(
-            lambda: self.client.table("jobs")
-            .select("id,headline,employer_name,company_canonical,company_tier,published_at,is_target_role,relevance_score")
-            .eq("is_active", True)
-            .gte("published_at", period_start)
-            .lt("published_at", period_end)
-            .in_("company_canonical", company_names)
-            .order("published_at", desc=True)
-            .limit(10000)
-            .execute(),
-            context="fetch jobs for companies",
-        )
-        return response.data or []
+        rows: list[dict[str, Any]] = []
+        for batch in self._in_batches(list(company_names)):
+            rows.extend(
+                self._fetch_all_pages(
+                    lambda batch=batch: self.client.table("jobs")
+                    .select("id,headline,employer_name,company_canonical,company_tier,published_at,is_target_role,relevance_score")
+                    .eq("is_active", True)
+                    .gte("published_at", period_start)
+                    .lt("published_at", period_end)
+                    .in_("company_canonical", batch)
+                    .order("published_at", desc=True)
+                    .order("id"),
+                    context="fetch jobs for companies",
+                    max_rows=10000,
+                )
+            )
+        rows.sort(key=lambda row: str(row.get("published_at") or ""), reverse=True)
+        return rows[:10000]
 
     def delete_demo_data(self, *, confirm: bool) -> None:
         if not confirm:
@@ -918,15 +956,41 @@ class SupabaseStorage:
         return len(prepared)
 
     def fetch_source_feed_registry(self, *, feed_keys: list[str] | None = None) -> list[dict[str, Any]]:
-        query = self.client.table("source_feed_registry").select(
-            "feed_key,provider,company_canonical,enabled,high_signal_eligible,quality_band,updated_at,created_at"
+        columns = "feed_key,provider,company_canonical,enabled,high_signal_eligible,quality_band,updated_at,created_at"
+        normalized = [str(key).strip().lower() for key in (feed_keys or []) if str(key).strip()]
+        if normalized:
+            rows: list[dict[str, Any]] = []
+            for batch in self._in_batches(normalized):
+                response = self._execute(
+                    lambda batch=batch: self.client.table("source_feed_registry").select(columns).in_("feed_key", batch).execute(),
+                    context="fetch source_feed_registry",
+                )
+                rows.extend(response.data or [])
+            return rows
+        return self._fetch_all_pages(
+            lambda: self.client.table("source_feed_registry").select(columns).order("feed_key"),
+            context="fetch source_feed_registry",
         )
-        if feed_keys:
-            normalized = [str(key).strip().lower() for key in feed_keys if str(key).strip()]
-            if normalized:
-                query = query.in_("feed_key", normalized)
-        response = self._execute(lambda: query.limit(10000).execute(), context="fetch source_feed_registry")
-        return response.data or []
+
+    def _fetch_all_pages(
+        self, build_query, *, context: str, max_rows: int | None = None, page_size: int = 1000
+    ) -> list[dict[str, Any]]:
+        """Read every row (up to `max_rows`); PostgREST returns at most 1,000 rows per request
+        whatever `limit` says. `build_query` must return a fresh, ordered query each call."""
+        rows: list[dict[str, Any]] = []
+        start = 0
+        while max_rows is None or len(rows) < max_rows:
+            want = page_size if max_rows is None else min(page_size, max_rows - len(rows))
+            response = self._execute(
+                lambda start=start, want=want: build_query().range(start, start + want - 1).execute(),
+                context=context,
+            )
+            page = response.data or []
+            rows.extend(page)
+            if len(page) < want:
+                break
+            start += len(page)
+        return rows if max_rows is None else rows[:max_rows]
 
     def insert_source_feed_probe_runs(self, rows: list[dict[str, Any]]) -> int:
         if not rows:
@@ -968,15 +1032,23 @@ class SupabaseStorage:
         since_iso: str,
         feed_keys: list[str] | None = None,
     ) -> list[dict[str, Any]]:
-        query = self.client.table("source_feed_probe_runs").select(
-            "feed_key,provider,run_at,http_status,http_requests,fetched_rows,persisted_rows,target_rows,removed_rows,location_filtering_supported,error_text"
-        ).gte("run_at", since_iso)
-        if feed_keys:
-            normalized = [str(key).strip().lower() for key in feed_keys if str(key).strip()]
-            if normalized:
-                query = query.in_("feed_key", normalized)
-        response = self._execute(lambda: query.limit(100000).execute(), context="fetch source_feed_probe_runs since")
-        return response.data or []
+        columns = (
+            "feed_key,provider,run_at,http_status,http_requests,fetched_rows,persisted_rows,target_rows,"
+            "removed_rows,location_filtering_supported,error_text"
+        )
+        normalized = [str(key).strip().lower() for key in (feed_keys or []) if str(key).strip()]
+        batches: list[list[str] | None] = list(self._in_batches(normalized)) if normalized else [None]
+        rows: list[dict[str, Any]] = []
+        for batch in batches:
+
+            def build(batch=batch):
+                query = self.client.table("source_feed_probe_runs").select(columns).gte("run_at", since_iso)
+                if batch:
+                    query = query.in_("feed_key", batch)
+                return query.order("run_at")
+
+            rows.extend(self._fetch_all_pages(build, context="fetch source_feed_probe_runs since"))
+        return rows
 
     def call_generate_saved_search_alerts(self, *, frequency: str) -> dict[str, Any]:
         payload = {"p_frequency": str(frequency).strip().lower()}
@@ -1024,8 +1096,10 @@ class SupabaseStorage:
         *,
         lens: str | None = None,
     ) -> list[dict[str, Any]]:
-        query = self.client.table("relevance_labels").select("job_id,lens,label,reviewer_key,rationale,created_at")
-        if lens:
-            query = query.eq("lens", str(lens).strip().lower())
-        response = self._execute(lambda: query.limit(100000).execute(), context="fetch relevance_labels")
-        return response.data or []
+        def build():
+            query = self.client.table("relevance_labels").select("job_id,lens,label,reviewer_key,rationale,created_at")
+            if lens:
+                query = query.eq("lens", str(lens).strip().lower())
+            return query.order("created_at").order("job_id")
+
+        return self._fetch_all_pages(build, context="fetch relevance_labels", max_rows=100000)

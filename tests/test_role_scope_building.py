@@ -41,6 +41,14 @@ class StudentOnlyTests(unittest.TestCase):
     def test_werkstudent_is_hidden(self) -> None:
         self.assertTrue(_classify("Werkstudent Softwareentwicklung", "Python backend.").is_noise)
 
+    def test_final_year_intern_is_hidden(self) -> None:
+        result = _classify("Workplace & Security Engineer - Final Year Intern", "Design and automate internal systems.")
+        self.assertTrue(result.is_noise)
+        self.assertIn("student_only", result.reason_codes)
+
+    def test_penultimate_year_internship_is_hidden(self) -> None:
+        self.assertTrue(_classify("Penultimate Year Software Engineering Internship", "Python.").is_noise)
+
     def test_swedish_student_job_is_hidden(self) -> None:
         self.assertTrue(_classify("Studentmedarbetare inom systemutveckling", "Extrajobb vid sidan av studierna.", lang="sv").is_noise)
 

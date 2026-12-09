@@ -199,6 +199,7 @@ STUDENT_ONLY_TITLE_PATTERNS: tuple[str, ...] = (
     r"\bstudentmedarbetare\b",
     r"\bstudentjobb\w*",
     r"\bstudentassistent\w*",
+    r"\b(?:final|penultimate)[- ]year\b",
 )
 STUDENT_ONLY_TEXT_PATTERNS: tuple[str, ...] = (
     r"\bmust be (?:a )?(?:currently )?(?:enrolled|registered)\b",
