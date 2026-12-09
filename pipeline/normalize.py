@@ -128,6 +128,34 @@ def _detect_language(raw: dict[str, Any], headline: str, description: str) -> st
     return "en"
 
 
+_ENGLISH_WORDS = frozenset(
+    "the and with you your we our will are of to this that from have be who an as on at".split()
+)
+# Common short words of French, German, Dutch, Spanish, Italian and the Nordic languages that English never uses.
+_FOREIGN_WORDS = frozenset(
+    (
+        "le la les des et vous nous pour avec une du est sur dans au aux notre votre "
+        "und der die das mit für wir sie ist eine bei auf zu dich uns unser ein nicht auch "
+        "het een van je wij jij voor zijn ons bij naar ook "
+        "el los las y con para nosotros del una es "
+        "il gli di che per siamo della "
+        "og er vi til som av på har deg dig jeg ikke vår våre det et ett blir får "
+        "och är att för inte vår våra"
+    ).split()
+)
+
+
+def looks_english(headline: str, description: str) -> bool:
+    """True when the ad text reads as English. Many ATS connectors hard-code lang="en", so lanes
+    that promise English roles (abroad, Norway) check the words themselves. A title-only ad passes."""
+    words = re.findall(r"[a-zà-ÿæøå]+", f"{headline} {description}".lower())
+    english = sum(1 for word in words if word in _ENGLISH_WORDS)
+    foreign = sum(1 for word in words if word in _FOREIGN_WORDS)
+    if english + foreign < 4:
+        return True
+    return english >= 2 * foreign
+
+
 def _detect_remote(raw: dict[str, Any], headline: str, description: str) -> bool:
     direct = _first(raw, "remote", "workplace.remote", "working_conditions.remote")
     if isinstance(direct, bool):

@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from .classify import classify_job
 from .jobtech import JobTechClient
-from .normalize import normalize_job
+from .normalize import looks_english, normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
 from .sources.base import CompanyFeed, FeedFetchResult, country_code_for_job, load_company_feeds
 from .v3_runtime import register_missing_feeds
@@ -642,7 +642,7 @@ class IngestionPipeline:
         if "country:XX" not in reasons:
             return True
         return (
-            job.get("lang") == "en"
+            cls._is_english_text(job)
             and not job.get("is_noise")
             and str(job.get("role_family") or "noise") != "noise"
             and "visa:no" not in reasons
@@ -650,6 +650,10 @@ class IngestionPipeline:
             and not cls._has_senior_role_signal(job)
             and cls._has_explicit_early_career_signal(job)
         )
+
+    @staticmethod
+    def _is_english_text(job: dict[str, Any]) -> bool:
+        return job.get("lang") == "en" and looks_english(str(job.get("headline") or ""), str(job.get("description") or ""))
 
     @staticmethod
     def _has_market_restriction(job: dict[str, Any]) -> bool:
@@ -1330,7 +1334,7 @@ class IngestionPipeline:
         kept = [
             job
             for job in jobs
-            if job.get("lang") == "en"
+            if self._is_english_text(job)
             and not job.get("is_noise")
             and str(job.get("role_family") or "noise") != "noise"
             and not self._has_market_restriction(job)
@@ -1381,7 +1385,7 @@ class IngestionPipeline:
         kept = [
             job
             for job in jobs
-            if job.get("lang") == "en"
+            if self._is_english_text(job)
             and not job.get("is_noise")
             and str(job.get("role_family") or "noise") != "noise"
             and not self._has_market_restriction(job)
