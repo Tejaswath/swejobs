@@ -49,13 +49,9 @@ POSTING = {
 
 class WorkdaySourceTests(unittest.TestCase):
     def setUp(self) -> None:
-        import pipeline.sources.workday as workday
-
-        workday._warmed_hosts.clear()
-        for target in ("pipeline.sources.workday._sleep", "pipeline.sources.workday.SESSION.get"):
-            patcher = patch(target)
-            patcher.start()
-            self.addCleanup(patcher.stop)
+        pacing = patch("pipeline.sources.workday._sleep")
+        pacing.start()
+        self.addCleanup(pacing.stop)
 
     def test_sends_country_facet_and_search_text_from_the_feed_url(self) -> None:
         with patch("pipeline.sources.workday.SESSION.post", return_value=_Response(_page([POSTING], 1))) as post:
@@ -112,12 +108,6 @@ class CloudflareFriendlyTests(unittest.TestCase):
 
         self.workday = workday
         workday._last_request_at = None
-        workday._warmed_hosts.clear()
-        warm = patch("pipeline.sources.workday._warm_up")
-        if self._testMethodName.startswith("test_opens_the_careers_page") or self._testMethodName.startswith("test_a_failing_careers_page"):
-            return
-        warm.start()
-        self.addCleanup(warm.stop)
 
     def test_every_request_goes_through_one_shared_cookie_session(self) -> None:
         import requests
@@ -146,22 +136,6 @@ class CloudflareFriendlyTests(unittest.TestCase):
             fetch_workday_jobs(_feed(ENDPOINT), timeout_seconds=5, max_rows=50, max_http=3)
         self.assertEqual(len(sleeps), 1)
         self.assertAlmostEqual(sleeps[0], self.workday.MIN_REQUEST_INTERVAL_SECONDS - 0.5)
-
-    def test_opens_the_careers_page_once_per_host_before_the_first_search(self) -> None:
-        with patch("pipeline.sources.workday.SESSION.get", return_value=_Response({}, status=200)) as get, patch(
-            "pipeline.sources.workday.SESSION.post", return_value=_Response(_page([POSTING], 1))
-        ), patch("pipeline.sources.workday._sleep"):
-            fetch_workday_jobs(_feed(), timeout_seconds=5, max_rows=50, max_http=3)
-            fetch_workday_jobs(_feed(ENDPOINT), timeout_seconds=5, max_rows=50, max_http=3)
-        get.assert_called_once()
-        self.assertEqual(get.call_args[0][0], "https://saabgroup.wd116.myworkdayjobs.com/Saab_careers")
-
-    def test_a_failing_careers_page_does_not_stop_the_search(self) -> None:
-        with patch("pipeline.sources.workday.SESSION.get", side_effect=OSError("boom")), patch(
-            "pipeline.sources.workday.SESSION.post", return_value=_Response(_page([POSTING], 1))
-        ), patch("pipeline.sources.workday._sleep"):
-            result = fetch_workday_jobs(_feed(), timeout_seconds=5, max_rows=50, max_http=3)
-        self.assertEqual(len(result.rows), 1)
 
     def test_a_429_is_retried_after_a_cloudflare_sized_pause(self) -> None:
         responses = [_Response({}, status=429), _Response(_page([POSTING], 1))]

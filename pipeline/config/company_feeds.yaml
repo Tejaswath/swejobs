@@ -3079,3 +3079,146 @@ feeds:
     priority: 90
     location_filters: [Sweden]
     keywords_any: [software, developer, engineer, c++, test, data, intern, thesis]
+
+  # 2026-12-09 coverage round 2: boards found by probing slugs and careers pages, each
+  # dry-run through the pipeline's own fetcher with these keywords (rows = matching jobs).
+  - feed_key: schibsted_teamtailor
+    display_name: Schibsted
+    provider: teamtailor
+    slug_or_url: schibsted  # verified: 36 jobs, 21 in Sweden, 2 matching (replaces the dead Greenhouse board)
+    company_canonical: schibsted
+    enabled: true
+    priority: 60
+    location_filters: [Stockholm, Sweden, Sverige, Gothenburg, Göteborg, Malmö]
+    keywords_any: [engineer, developer, utvecklare, software, backend, frontend, fullstack, data, devops, cloud, platform, security, graduate, trainee, junior, intern, thesis]
+
+  - feed_key: embark_studios_teamtailor
+    display_name: Embark Studios
+    provider: teamtailor
+    slug_or_url: https://careers.embark-studios.com/  # verified: 3 matching (replaces the dead Greenhouse board)
+    company_canonical: embark studios
+    enabled: true
+    priority: 70
+    location_filters: [Stockholm, Sweden, Sverige, Remote]
+    keywords_any: [engineer, developer, programmer, software, backend, gameplay, tools, data, devops, platform, security, graduate, junior, intern]
+
+  - feed_key: telenor_teamtailor
+    display_name: Telenor Sweden
+    provider: teamtailor
+    slug_or_url: telenorsweden  # verified: Telenor Sweden board, 2 matching (most jobs are retail)
+    company_canonical: telenor
+    enabled: true
+    priority: 70
+    location_filters: [Stockholm, Sweden, Sverige, Solna, Göteborg, Malmö, Karlskrona]
+    keywords_any: [engineer, developer, utvecklare, software, data, devops, cloud, platform, security, säkerhet, architect, arkitekt, graduate, trainee, junior, intern]
+
+  - feed_key: sbab_teamtailor
+    display_name: SBAB
+    provider: teamtailor
+    slug_or_url: sbab  # verified: 9 Sweden jobs, 4 matching (incl. Booli)
+    company_canonical: sbab
+    enabled: true
+    priority: 70
+    location_filters: [Stockholm, Sweden, Sverige, Solna, Karlstad]
+    keywords_any: [engineer, developer, utvecklare, software, frontend, backend, data, devops, cloud, infrastructure, security, säkerhet, graduate, trainee, junior]
+
+  - feed_key: stegra_teamtailor
+    display_name: Stegra
+    provider: teamtailor
+    slug_or_url: stegra  # verified: 19 Sweden jobs, digital/data roles in Boden and Stockholm
+    company_canonical: stegra
+    enabled: true
+    priority: 80
+    location_filters: [Stockholm, Sweden, Sverige, Boden, Luleå]
+    keywords_any: [software, developer, utvecklare, data engineer, data platform, data, infrastructure engineer, devops, cloud, it, automation, graduate, trainee, junior]
+
+  - feed_key: stretch_teamtailor
+    display_name: Stretch
+    provider: teamtailor
+    slug_or_url: stretch  # verified: Stretch consultancy, 18 Sweden jobs, 5 matching
+    company_canonical: stretch
+    enabled: true
+    priority: 80
+    location_filters: [Stockholm, Sweden, Sverige, Göteborg, Malmö, Uppsala, Linköping]
+    keywords_any: [utvecklare, developer, engineer, software, .net, salesforce, power platform, dynamics, data, cloud, architect, arkitekt, junior, graduate, trainee]
+
+  - feed_key: northmill_teamtailor
+    display_name: Northmill Bank
+    provider: teamtailor
+    slug_or_url: northmill  # verified: 10 Sweden jobs, 2 matching
+    company_canonical: northmill
+    enabled: true
+    priority: 85
+    location_filters: [Stockholm, Sweden, Sverige]
+    keywords_any: [engineer, developer, utvecklare, software, backend, frontend, data, devops, cloud, security, architect, junior, graduate]
+
+  - feed_key: detectify_teamtailor
+    display_name: Detectify
+    provider: teamtailor
+    slug_or_url: detectify  # verified: 3 Sweden jobs, 2 matching
+    company_canonical: detectify
+    enabled: true
+    priority: 85
+    location_filters: [Stockholm, Sweden, Sverige, Remote]
+    keywords_any: [engineer, developer, software, backend, frontend, security, data, platform, junior, graduate, intern]
+
+  - feed_key: apotea_teamtailor
+    display_name: Apotea
+    provider: teamtailor
+    slug_or_url: apotea  # verified: 8 Sweden jobs, 2 matching
+    company_canonical: apotea
+    enabled: true
+    priority: 90
+    location_filters: [Stockholm, Sweden, Sverige, Morgongåva, Uppsala]
+    keywords_any: [engineer, developer, utvecklare, software, data, infrastructure, devops, cloud, it, junior, praktik, lia]
+
+  - feed_key: sharkmob_teamtailor
+    display_name: Sharkmob
+    provider: teamtailor
+    slug_or_url: sharkmob  # verified: 7 Sweden jobs, 2 matching
+    company_canonical: sharkmob
+    enabled: true
+    priority: 90
+    location_filters: [Malmö, Malmo, Sweden, Sverige, Remote]
+    keywords_any: [engineer, programmer, developer, software, gameplay, tools, backend, online, graduate, junior, intern]
+
+  - feed_key: lunar_teamtailor
+    display_name: Lunar
+    provider: teamtailor
+    slug_or_url: lunar  # verified: Lunar (Nordic bank), 21 Sweden jobs, 1 matching
+    company_canonical: lunar
+    enabled: true
+    priority: 90
+    location_filters: [Stockholm, Sweden, Sverige]
+    keywords_any: [engineer, developer, software, backend, frontend, mobile, ios, android, data, platform, security, junior, graduate]
+
+  - feed_key: ubisoft_smartrecruiters
+    display_name: Ubisoft (Massive Entertainment)
+    provider: smartrecruiters
+    slug_or_url: Ubisoft2  # verified: 11 Sweden jobs (Massive, Malmö), 3 matching
+    company_canonical: ubisoft
+    enabled: true
+    priority: 80
+    location_filters: [Malmö, Malmo, Sweden]
+    keywords_any: [programmer, engineer, developer, software, gameplay, engine, tools, online, data, graduate, junior, intern]
+
+  - feed_key: vattenfall_smartrecruiters
+    display_name: Vattenfall
+    provider: smartrecruiters
+    slug_or_url: Vattenfall  # verified: 68 Sweden jobs; narrow keywords keep the IT and graduate ones
+    company_canonical: vattenfall
+    enabled: true
+    priority: 80
+    location_filters: [Stockholm, Solna, Sweden, Sverige, Göteborg, Luleå, Uppsala, Forsmark, Ringhals]
+    keywords_any: [software, developer, utvecklare, systemutvecklare, it architect, it-arkitekt, data, cloud, devops, cyber, security, it-säkerhet, automation engineer, graduate, trainee, junior, thesis, examensarbete]
+
+  - feed_key: sandvik_workday
+    display_name: Sandvik
+    provider: workday
+    # verified 2026-12-09: 12 Sweden jobs (Country facet), 4 matching incl. 3 master's theses
+    slug_or_url: https://sandvik.wd3.myworkdayjobs.com/wday/cxs/sandvik/sandvik-jobs/jobs?Country=6a800a4736884df5826858d435650f45
+    company_canonical: sandvik
+    enabled: true
+    priority: 80
+    location_filters: [Sweden]
+    keywords_any: [software, developer, engineer, data, ai, automation, embedded, test, thesis, graduate, trainee, junior, intern]

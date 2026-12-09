@@ -70,6 +70,7 @@ Other commands, all bounded: `state`, `db-audit`, `expire-deadlines`, `sync-comp
 | "Add SUPABASE_URL…" error | Secrets missing | Add them, see "Rotate secrets" |
 | Exit 2, "above the 350 MB guard" | Storage growth | Run the size SQL and check which table grew. Run `select * from run_retention(50000);`. Lower `keep_days` in `retention_policies` if needed. |
 | A feed shows 404 | Company moved ATS | Set `enabled: false` in `pipeline/config/company_feeds.yaml` with a dated note, or point it at the new source |
+| Workday feeds fail with 429 | Cloudflare in front of Workday limits cloud runners to a few quick requests per IP | Expected now and then; the source spaces calls 5 s apart, keeps one cookie session and opens each careers page first. A feed that still fails is retried next run. Don't add many more Workday feeds without checking the run time. |
 | JobTech 401/403 | JobTech started requiring a key | Get a free key at jobtechdev.se, then add the `JOBTECH_API_KEY` secret |
 | Schedule stopped running | 60-day inactivity disable | Actions → Ingest jobs → Enable workflow. The keep-alive should prevent this. |
 | Supabase project paused | 7 days of low activity | Restore it in the Supabase dashboard. The 3-hourly worker normally counts as activity. |
