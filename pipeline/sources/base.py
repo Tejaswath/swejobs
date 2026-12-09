@@ -299,6 +299,10 @@ def country_of_location(text: str) -> str | None:
     if not _normalize_text(text):
         return None
     found = _countries_in(text)
+    # Teamtailor and others end a location with an ISO code: "Boden, Boden, SE".
+    trailing = re.search(r",\s*(SE|DK|NO|FI)\s*$", text.strip())
+    if trailing:
+        found.add(trailing.group(1))
     for code in _COUNTRY_PRIORITY:
         if code in found:
             return code
@@ -331,6 +335,9 @@ def country_code_for_job(job: dict[str, Any], feed_filters: tuple[str, ...] | No
     if str(job.get("source_kind") or "").strip().lower() == "jobtech":
         return "SE"
     code = country_of_location(" ".join(str(job.get(key) or "") for key in ("municipality", "region")))
-    if code == "XX" and feed_filters and all(country_of_location(place) == "SE" for place in feed_filters):
-        return "SE"
+    if code == "XX" and feed_filters:
+        # Filters that are towns we don't know ("Boden") are fine; any other Nordic country is not.
+        filter_codes = {country_of_location(place) for place in feed_filters}
+        if "SE" in filter_codes and filter_codes <= {"SE", "XX"}:
+            return "SE"
     return code
