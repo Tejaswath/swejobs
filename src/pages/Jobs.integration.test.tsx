@@ -60,6 +60,7 @@ const supabase = vi.hoisted(() => {
     source_feed_registry: { quality_band: "verified", high_signal_eligible: true, enabled: true },
   };
 
+  let extraJobs: Array<typeof job> = [];
   const createThenableBuilder = (result: { data: unknown; error: null; count?: number }) => {
     const builder: Record<string, unknown> = {};
     const chain = () => proxy;
@@ -105,7 +106,7 @@ const supabase = vi.hoisted(() => {
 
   return {
     from: (table: string) => {
-      if (table === "jobs") return createThenableBuilder({ data: [job], error: null, count: 1 });
+      if (table === "jobs") return createThenableBuilder({ data: [job, ...extraJobs], error: null, count: 1 + extraJobs.length });
       if (table === "job_tags") {
         return createThenableBuilder({ data: [{ job_id: 1, tag: "backend" }], error: null, count: 1 });
       }
@@ -126,6 +127,9 @@ const supabase = vi.hoisted(() => {
     },
     setJobPublishedAt: (value: string) => {
       job.published_at = value;
+    },
+    setExtraJobs: (rows: Array<Partial<typeof job>>) => {
+      extraJobs = rows.map((row) => ({ ...job, source_feed_registry: { ...job.source_feed_registry }, ...row }));
     },
   };
 });
@@ -380,5 +384,50 @@ describe("Jobs page", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Show older roles" }));
     expect(await screen.findByRole("button", { name: "Open details for Backend Engineer" })).toBeInTheDocument();
+  });
+
+  it("lists no-experience roles first within the same week and hides senior ones", async () => {
+    supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
+    supabase.setExtraJobs([
+      {
+        id: 2,
+        headline: "Graduate Developer",
+        employer_name: "Volvo",
+        company_canonical: "volvo",
+        source_url: "https://volvo.com/jobs/2",
+        published_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+        career_stage: "graduate",
+        years_required_min: 0,
+        is_grad_program: true,
+      },
+      {
+        id: 3,
+        headline: "Senior Platform Engineer",
+        employer_name: "Acme",
+        company_canonical: "acme",
+        source_url: "https://acme.com/jobs/3",
+        published_at: new Date(Date.now() - 86_400_000).toISOString(),
+        career_stage: "senior",
+        years_required_min: 5,
+      },
+    ]);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole("button", { name: "Open details for Graduate Developer" });
+    const order = screen
+      .getAllByRole("button", { name: /^Open details for / })
+      .map((button) => button.getAttribute("aria-label"));
+    expect(order).toEqual(["Open details for Graduate Developer", "Open details for Backend Engineer"]);
+    expect(screen.getByText("No experience")).toBeInTheDocument();
+    supabase.setExtraJobs([]);
   });
 });
