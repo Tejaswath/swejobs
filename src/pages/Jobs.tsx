@@ -67,9 +67,11 @@ import { CountryChips } from "@/components/jobs/CountryChips";
 import { CompanyChips } from "@/components/jobs/CompanyChips";
 import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, targetCompanyFor, type CompanyScope } from "@/lib/targetCompanies";
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
-import { compareForOwner } from "@/lib/ownerRanking";
+import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
+import { TopPicks } from "@/components/jobs/TopPicks";
+import { topPick } from "@/lib/topPick";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitIndicator } from "@/components/jobs/FitIndicator";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -1242,6 +1244,28 @@ export default function Jobs() {
     [sortedJobs, hiddenJobIds],
   );
 
+  const [picksHidden, setPicksHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem("swejobs:picks-hidden") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const togglePicks = () => {
+    setPicksHidden((value) => {
+      try {
+        window.localStorage.setItem("swejobs:picks-hidden", value ? "0" : "1");
+      } catch {
+        // Private mode: the choice lasts this visit.
+      }
+      return !value;
+    });
+  };
+  const topPicks = useMemo(
+    () => selectTopPicks(visibleJobs as unknown as Array<Parameters<typeof topPick>[0] & { id: number; headline: string }>, { limit: 3, exclude: appliedJobIds }),
+    [visibleJobs, appliedJobIds],
+  );
+
   const total = visibleJobs.length;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -2011,7 +2035,7 @@ export default function Jobs() {
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="-mx-4 flex items-center gap-x-4 gap-y-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>div]:shrink-0 [&>div]:flex-nowrap sm:[&>div]:flex-wrap">
           <CountryChips selected={countries} onChange={changeCountries} />
           <CompanyChips scope={companyScope} onChange={changeCompanyScope} />
         </div>
@@ -2114,6 +2138,39 @@ export default function Jobs() {
           <p className="text-[11px] text-muted-foreground">
             Keyword match is not a full hiring-fit score. Experience and seniority requirements still apply.
           </p>
+        ) : null}
+
+        {topPicks.length > 0 && !debouncedSearch.trim() ? (
+          picksHidden ? (
+            <button type="button" onClick={togglePicks} className="self-start text-meta font-medium text-primary hover:underline">
+              Show top picks ({topPicks.length})
+            </button>
+          ) : (
+            <TopPicks
+              compact
+              jobs={topPicks as never[]}
+              renderOpen={(job: { id: number }, children, className) => (
+                <button
+                  type="button"
+                  className={cn(className, "w-full text-left")}
+                  onClick={() => {
+                    setSelectedId(job.id);
+                    setSelectedIdx(jobs.findIndex((row) => row.id === job.id));
+                  }}
+                >
+                  {children}
+                </button>
+              )}
+              onApply={(job: { id: number; headline: string; source_url?: string | null }) =>
+                notePostingOpened({ jobId: job.id, title: job.headline, company: "", url: job.source_url ?? null })
+              }
+              action={
+                <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={togglePicks}>
+                  Hide
+                </Button>
+              }
+            />
+          )
         ) : null}
 
         <div className="flex min-w-0 flex-col gap-4 md:h-[calc(100vh-15.5rem)] md:min-h-[520px] md:flex-row">
@@ -2250,6 +2307,7 @@ export default function Jobs() {
                           displayEmployer={employer}
                           careerLabel={joinLabels(experienceLabel(experienceTierFromRow(job)) ?? listCareerLabel(lens, earlyCareerBucket(job), stage), eligibilityNote(job))}
                           visa={jobVisa(job)}
+                          pick={topPick(job)}
                           sectorLabel={(() => {
                             const target = targetCompanyFor(job);
                             return target ? sectorLabel(target.sectors[0]) : null;
