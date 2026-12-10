@@ -304,6 +304,19 @@ class SupabaseStorage:
         )
         return response.data or []
 
+    def fetch_active_jobs_with_url_like(self, pattern: str, *, limit: int = 60) -> list[dict[str, Any]]:
+        response = self._execute(
+            lambda: self.client.table("jobs")
+            .select("id,source_url,payload_hash")
+            .eq("is_active", True)
+            .like("source_url", pattern)
+            .order("id")
+            .limit(limit)
+            .execute(),
+            context="fetch active jobs by source_url pattern",
+        )
+        return response.data or []
+
     def fetch_active_jobtech_no_deadline_before(self, *, published_before: str, limit: int = 500) -> list[dict[str, Any]]:
         response = self._execute(
             lambda: self.client.table("jobs")
