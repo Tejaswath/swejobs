@@ -37,6 +37,23 @@ tiers:
     - nordea
     - handelsbanken
     - telia
+    # European AI labs (2026-12-10)
+    - mistral
+    - elevenlabs
+    - deepl
+    - hugging face
+    - synthesia
+    - helsing
+    - black forest labs
+    - aleph alpha
+    - poolside
+    - wayve
+    - isomorphic labs
+    - graphcore
+    - stability ai
+    - polyai
+    - photoroom
+    - h company
   B:
     - aws sweden
     - detectify
