@@ -44,9 +44,10 @@ export function createAppsScriptClient(url: string, secret: string, fetchImpl: t
   }
 
   return {
+    /** `version` is missing from scripts older than 2026-12-14 (those can't be told apart from pre-attachment ones). */
     ping: async () => {
-      const body = await call<{ email: string }>("ping");
-      return { ok: true, email: body.email };
+      const body = await call<{ email: string; version?: string }>("ping");
+      return { ok: true, email: body.email, version: body.version ?? null };
     },
     createDrafts: async (drafts: DraftRequest[]) => (await call<{ results: DraftResult[] }>("createDrafts", { drafts })).results,
     status: async (items: StatusRequest[]) => (await call<{ results: StatusResult[] }>("status", { items })).results,

@@ -7,10 +7,16 @@ function fakeFetch(response: unknown) {
 }
 
 describe("createAppsScriptClient", () => {
+  it("passes on the script's version", async () => {
+    const client = createAppsScriptClient("https://script.google.com/macros/s/abc/exec", "s3cret", fakeFetch({ ok: true, email: "me@gmail.com", version: "2026-12-14" }));
+    expect((await client.ping()).version).toBe("2026-12-14");
+  });
+
   it("posts text/plain JSON with the action and secret", async () => {
     const fetchImpl = fakeFetch({ ok: true, email: "me@gmail.com" });
     const client = createAppsScriptClient("https://script.google.com/macros/s/abc/exec", "s3cret", fetchImpl);
-    expect(await client.ping()).toEqual({ ok: true, email: "me@gmail.com" });
+    // Scripts older than 2026-12-14 send no version.
+    expect(await client.ping()).toEqual({ ok: true, email: "me@gmail.com", version: null });
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(url).toBe("https://script.google.com/macros/s/abc/exec");
     expect(init.method).toBe("POST");

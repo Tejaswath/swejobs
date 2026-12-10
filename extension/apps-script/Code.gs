@@ -14,6 +14,8 @@
  *   5. Copy the /exec URL and paste it into SweJobs → Outreach → Connect Gmail.
  */
 
+// SweJobs compares this to know whether drafts can carry your CV. Bump it whenever this file changes.
+var VERSION = "2026-12-14";
 var MAX_DRAFTS = 25;
 var MAX_STATUS = 200;
 
@@ -31,7 +33,7 @@ function doPost(e) {
   }
 
   try {
-    if (request.action === "ping") return reply_({ ok: true, email: me_() });
+    if (request.action === "ping") return reply_({ ok: true, email: me_(), version: VERSION });
     if (request.action === "createDrafts") return reply_({ ok: true, results: createDrafts_(request.drafts || []) });
     if (request.action === "status") return reply_({ ok: true, results: status_(request.items || []) });
     return reply_({ ok: false, error: "Unknown action" });
@@ -46,7 +48,7 @@ function authorizeGmail() {
 }
 
 function doGet() {
-  return reply_({ ok: true, app: "swejobs-gmail-drafts" });
+  return reply_({ ok: true, app: "swejobs-gmail-drafts", version: VERSION });
 }
 
 function reply_(body) {
