@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { applyHref, applyLink } from "@/lib/applyLink";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -2274,7 +2275,7 @@ export default function Jobs() {
                       const stage = effectiveCareerStage(job.career_stage, job.career_stage_confidence);
                       const suitability = suitabilityByJobId[job.id];
                       const publishedAt = textField(job, "published_at");
-                      const applyUrl = textField(job, "source_url");
+                      const applyUrl = applyHref({ headline: textField(job, "headline"), source_url: textField(job, "source_url") });
                       const group = sortBy === "newest" ? freshnessGroup(publishedAt) : null;
                       const previous = idx > 0 ? jobs[idx - 1] : null;
                       const showHeader =
@@ -2487,11 +2488,16 @@ export default function Jobs() {
                       </Button>
                     </div>
 
+                    {applyLink(detail)?.generic ? (
+                      <p className="text-meta text-muted-foreground">
+                        This ad only links {detailDisplayEmployer ?? "the employer"}'s careers page, so Apply searches that site for this exact role.
+                      </p>
+                    ) : null}
                     <div className="flex flex-wrap items-center gap-2">
                       {detail.source_url && (
                         <Button asChild variant="default" className="px-5">
                           <a
-                            href={detail.source_url}
+                            href={applyHref(detail) ?? detail.source_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => {
