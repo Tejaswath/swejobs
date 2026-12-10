@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import html
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -363,7 +364,95 @@ SECURITY_CLEARANCE_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bsecurity vetting\b",
     r"\bsäkerhetsklassad\b",
     r"\bsäkerhetsprövning\b",
+    r"\bsäkerhetsprövad\w*",
+    r"\bsäkerhetsprövas\b",
+    # Saab's standard line: "godkänns enligt ... bestämmelser för säkerhetsskydd", "krav på säkerhetsklassinplacering".
+    r"\bbestämmelser för säkerhetsskydd\b",
+    r"\bsäkerhetsklassinplacering\b",
+    r"\bsäkerhetsklass\s*[123]\b",
+    r"\bregisterkontroll\w*",
 )
+
+# Defence work without explicit clearance text: kept, but tagged "check:clearance" (may need clearance).
+DEFENCE_EMPLOYER_PATTERNS: tuple[str, ...] = (
+    r"\bsaab\b",
+    r"\bfmv\b",
+    r"\bförsvarets materielverk\b",
+    r"\bfoi\b",
+    r"\btotalförsvarets forskningsinstitut\b",
+    r"\bförsvarsmakten\b",
+    r"\bförsvarets radioanstalt\b",
+    r"\bhelsing\b",
+    r"\bbae systems\b",
+    r"\bkongsberg\b",
+    r"\bnammo\b",
+    r"\bpatria\b",
+    r"\bmbda\b",
+    r"\brheinmetall\b",
+    r"\bhensoldt\b",
+)
+DEFENCE_TITLE_PATTERNS: tuple[str, ...] = (
+    r"försvar\w*",
+    r"(?<!cyber )\bdefen[cs]e\b",
+)
+DEFENCE_TEXT_PATTERNS: tuple[str, ...] = (
+    r"\bförsvarsindustri\w*",
+    r"\bförsvarsbransch\w*",
+    r"\bförsvarssegment\w*",
+    r"\bförsvars- och säkerhetsföretag\w*",
+    r"\bdefen[cs]e (?:industry|sector|company|companies|contractors?|ai|technology|and security)\b",
+)
+
+# Solutions roles that build things (not sales), and associate product roles in tech (owner, 2026-12-10).
+SOLUTIONS_TITLE_PATTERNS: tuple[str, ...] = (
+    r"\bsolutions? engineer",
+    r"\bsolutions? (?:architect|developer)\b",
+    r"\bimplementation engineer\b",
+    r"\bintegrations? engineer\b",
+    r"\bdeployment engineer\b",
+    r"\bcustomer engineer\b",
+)
+SALES_ORIENTED_PATTERNS: tuple[str, ...] = (
+    r"\bquotas?\b",
+    r"\bon[- ]target earnings\b",
+    r"\bote\b",
+    r"(?<!european )\bcommissions?\b",
+    r"\bclos(?:e|ing) deals?\b",
+    r"\b(?:sales|revenue) targets?\b",
+)
+PRODUCT_ENTRY_TITLE_PATTERNS: tuple[str, ...] = (
+    r"\b(?:associate|junior|graduate|entry[- ]level|rotational)\s+(?:technical\s+)?product\s+(?:manager|owner)s?\b",
+    r"\bproduct\s+(?:manager|owner)s?\b.{0,40}\b(?:graduate|associate|trainee|junior|programme|program)\b",
+    r"\bproduct management (?:intern|graduate|trainee|programme|program)\b",
+)
+PRODUCT_TECH_PATTERNS: tuple[str, ...] = (
+    r"\b(?:software|saas|platforms?|apis?|apps?|engineers?|engineering|developers?|data|ai|machine learning|cloud|tech|digital)\b",
+)
+# The words that keep product managers out of the feed; an associate product role in tech sets them aside.
+PRODUCT_EXCLUSION_TERMS = {"product manager", "product owner", "manager"}
+
+# Titles that aren't jobs at all, and pay that isn't a salary.
+JUNK_TITLE_PATTERNS: tuple[str, ...] = (
+    r"^(?:https?://|www\.)\S+$",
+    r"^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|io|ai|se|net|org|dev|co|app|xyz|tech|so|gg)(?:/\S*)?$",
+)
+COMMISSION_ONLY_PATTERNS: tuple[str, ...] = (r"\bcommission[- ]only\b",)
+# Swedish compound titles for technicians (Windowstekniker, Drifttekniker): not building roles.
+TECHNICIAN_TITLE_PATTERNS: tuple[str, ...] = (r"\w+tekniker\b",)
+
+# Short words that each language uses all the time and the others don't. Languages the owner can't
+# apply in hide the ad; Swedish keeps it, tagged "lang:sv".
+_LANGUAGE_WORDS: dict[str, frozenset[str]] = {
+    "en": frozenset("the and with you your we our will are of to this that from have be who an as at for is in".split()),
+    "sv": frozenset("och att är för som med vi du på av det ett till har inom våra vår dig kommer erfarenhet hos oss eller inte samt kan".split()),
+    "fi": frozenset("ja että sekä olet meillä työ kanssa osaamista kokemusta haemme sinulla meidän joka tai kuin myös hyvä".split()),
+    "no": frozenset("og ikke deg jobbe stillingen blir våre jeg ønsker søker".split()),
+    "da": frozenset("og ikke af vores jeg ønsker søger".split()),
+    "de": frozenset("und der die das mit für wir sie ist eine bei auf zu dich uns unser nicht auch".split()),
+}
+_SWEDISH_TITLE = re.compile(r"utvecklare\b|ingenjör|mjukvar|\binom\b|\btill\b|\bsöker\b|\binbyggda\b|\boch\b", re.IGNORECASE)
+_FINNISH_TITLE = re.compile(r"kehittäjä|ohjelmisto|insinööri|\bkokenut\b|asiantuntija", re.IGNORECASE)
+HIDDEN_AD_LANGUAGES = {"fi", "no", "da", "de"}
 
 YEARS_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(\d{1,2})\s*\+?\s*(?:years|year)\s*(?:of)?\s*(?:experience|exp)\b", re.IGNORECASE),
@@ -434,6 +523,27 @@ class ClassificationResult:
 
 def _matches(patterns: tuple[str, ...], text: str) -> int:
     return sum(1 for p in patterns if re.search(p, text, flags=re.IGNORECASE))
+
+
+def _plain_text(value: str) -> str:
+    # Some feeds store escaped HTML (&lt;div&gt;): unescape, drop tags, unescape what was inside.
+    return html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(value)))
+
+
+def ad_language(headline: str, description: str) -> str:
+    """The language an ad is written in: en, sv, fi, no, da or de. Ads with little text go by the title."""
+    words = re.findall(r"[a-zà-ÿ]+", _plain_text(f"{headline} {description}").lower())
+    counts = {lang: sum(1 for word in words if word in vocab) for lang, vocab in _LANGUAGE_WORDS.items()}
+    if sum(counts.values()) >= 4:
+        local = max((lang for lang in counts if lang != "en"), key=lambda lang: counts[lang])
+        if counts[local] >= 4 and counts[local] >= 1.5 * counts["en"]:
+            return local
+        return "en"
+    if _FINNISH_TITLE.search(headline):
+        return "fi"
+    if _SWEDISH_TITLE.search(headline):
+        return "sv"
+    return "en"
 
 
 def _freshness_days(published_at: Any) -> int | None:
@@ -604,6 +714,15 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         role_family, role_hits, role_family_confidence, role_family_reason = _pick_role_family(text, role_headline)
     _add_reason(reason_codes, role_family_reason)
 
+    lowered_headline = headline.lower()
+    solutions_title = _matches(SOLUTIONS_TITLE_PATTERNS, lowered_headline) > 0
+    product_entry = _matches(PRODUCT_ENTRY_TITLE_PATTERNS, lowered_headline) > 0 and _matches(PRODUCT_TECH_PATTERNS, text) > 0
+    kind = "solutions" if solutions_title else "product" if product_entry else None
+    if kind:
+        _add_reason(reason_codes, f"kind:{kind}")
+        if role_family != "ai_ml":
+            role_family, role_hits, role_family_confidence = "software_engineering", max(role_hits, 1), 0.9
+
     scoring = profile.scoring
     relevance_score = 0
 
@@ -623,19 +742,24 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
     citizenship_required = _matches(CITIZENSHIP_REQUIRED_PATTERNS, text) > 0
     security_clearance_required = _matches(SECURITY_CLEARANCE_REQUIRED_PATTERNS, text) > 0
     suppression_penalty_total = 0
+    stage_headline = re.sub(r"\bproduct\s+(?:manager|owner)", "product role", lowered_headline) if product_entry else lowered_headline
     career_stage, career_stage_confidence = _detect_career_stage(
-        headline=headline.lower(),
+        headline=stage_headline,
         text=text,
         years_required_min=years_required_min,
         grad_hits=grad_hits,
         trainee_hits=trainee_hits,
     )
 
-    has_cs_signal = _has_cs_signal(text)
+    has_cs_signal = _has_cs_signal(text) or kind is not None
     grad_without_cs = is_grad_program and not has_cs_signal
 
     exclusion_text = f"{headline} {occupation_label}"
-    excluded_title = _contains_exclusion_term(exclusion_text, profile.exclude_domains)
+    exclusion_terms = profile.exclude_domains - PRODUCT_EXCLUSION_TERMS if product_entry else profile.exclude_domains
+    excluded_title = _contains_exclusion_term(exclusion_text, exclusion_terms) or _matches(TECHNICIAN_TITLE_PATTERNS, headline.lower()) > 0
+    junk_title = _matches(JUNK_TITLE_PATTERNS, headline.strip().lower()) > 0
+    commission_only = _matches(COMMISSION_ONLY_PATTERNS, text) > 0
+    sales_oriented = kind == "solutions" and _matches(SALES_ORIENTED_PATTERNS, text) > 0
     ambiguous_title = _matches(AMBIGUOUS_ENGINEERING_TITLE_PATTERNS, headline.lower()) > 0
     has_software_evidence = _contains_exclusion_term(
         headline,
@@ -645,16 +769,23 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         profile.software_evidence_description_terms,
     )
     ambiguous_without_software = ambiguous_title and not has_software_evidence
-    lowered_headline = headline.lower()
     graduates_welcome = _matches(GRADUATES_WELCOME_PATTERNS, text) > 0
     student_only = _matches(STUDENT_ONLY_TITLE_PATTERNS, lowered_headline) > 0 or (
         _matches(STUDENT_ONLY_TEXT_PATTERNS, text) > 0 and not graduates_welcome
     )
     if not student_only and _matches(INTERNSHIP_TITLE_PATTERNS, lowered_headline) > 0:
         _add_reason(reason_codes, "intern:check")
-    has_exclusion = excluded_title or grad_without_cs or ambiguous_without_software or student_only
+    has_exclusion = (
+        excluded_title or grad_without_cs or ambiguous_without_software or student_only or junk_title or commission_only or sales_oriented
+    )
     if has_exclusion:
-        if student_only:
+        if junk_title:
+            _add_reason(reason_codes, "junk_title")
+        elif commission_only:
+            _add_reason(reason_codes, "commission_only")
+        elif sales_oriented:
+            _add_reason(reason_codes, "sales_oriented")
+        elif student_only:
             _add_reason(reason_codes, "student_only")
         elif ambiguous_without_software:
             _add_reason(reason_codes, "ambiguous_title_without_software_evidence")
@@ -750,7 +881,21 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
     if "visa:no" not in reason_codes and _matches(VISA_RELOCATION_PATTERNS, text) > 0:
         _add_reason(reason_codes, "visa:relocation")
 
-    restricted_market_role = swedish_required or citizenship_required or security_clearance_required
+    # The ad's own language: one you can't apply in hides it; Swedish keeps it with a "check" tag.
+    language = ad_language(headline, description)
+    language_restricted = language in HIDDEN_AD_LANGUAGES
+    if language_restricted or (language == "sv" and not swedish_required):
+        _add_reason(reason_codes, f"lang:{language}")
+
+    defence_signal = (
+        _matches(DEFENCE_EMPLOYER_PATTERNS, employer_name.lower()) > 0
+        or _matches(DEFENCE_TITLE_PATTERNS, lowered_headline) > 0
+        or _matches(DEFENCE_TEXT_PATTERNS, text) > 0
+    )
+    if defence_signal and not security_clearance_required:
+        _add_reason(reason_codes, "check:clearance")
+
+    restricted_market_role = swedish_required or citizenship_required or security_clearance_required or language_restricted
     if restricted_market_role:
         _add_reason(reason_codes, "restricted_market")
 

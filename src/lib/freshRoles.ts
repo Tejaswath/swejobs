@@ -148,13 +148,24 @@ export function isSeniorOnly(text: string): boolean {
   return false;
 }
 
-/** Newest first, last 30 days, one per company and role, minus companies you already reached and senior-only posts. */
+const WEB_ADDRESS = /^(?:https?:\/\/|www\.)\S+$|^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i;
+const SALES = /\b(sales|account executive|account manager|sdr|bdr|business development|closer|setter|commission|pre-?sales)\b/i;
+
+/** A role you'd build in. A company post with no role named ("X is hiring") stays; junk and sales go. */
+export function isBuildingRole(role: string): boolean {
+  const text = role.trim();
+  if (!text) return true;
+  if (WEB_ADDRESS.test(text) || SALES.test(text)) return false;
+  return ROLE_WORDS.test(text);
+}
+
+/** Newest first, last 30 days, one per company and role, minus companies you already reached, senior-only posts and junk. */
 export function mergeFreshRoles(roles: FreshRole[], options: { now: number; exclude?: Set<string> }): FreshRole[] {
   const cutoff = options.now - MAX_AGE_DAYS * DAY;
   const seen = new Set<string>();
   return [...roles]
     .filter((role) => role.postedAt >= cutoff && role.company && !options.exclude?.has(role.company.toLowerCase()))
-    .filter((role) => !isSeniorOnly(role.role))
+    .filter((role) => isBuildingRole(role.role) && !isSeniorOnly(role.role))
     .sort((a, b) => b.postedAt - a.postedAt)
     .filter((role) => {
       const id = key(role);
