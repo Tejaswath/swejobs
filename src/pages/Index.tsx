@@ -13,7 +13,7 @@ export default function Index() {
   const [previousVisitIso, setPreviousVisitIso] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = user ? "Today | SweJobs" : "SweJobs: tech jobs in Sweden, without the noise";
+    document.title = user ? "Today | SweJobs" : "SweJobs: software jobs in Sweden you can actually apply to";
   }, [user]);
 
   useEffect(() => {

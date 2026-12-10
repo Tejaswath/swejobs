@@ -49,6 +49,12 @@ describe("PipelineBoard", () => {
     expect(screen.getByRole("listitem", { name: "Offer, 0" })).toBeInTheDocument();
   });
 
+  it("puts the next step on cards still waiting for a reply", () => {
+    renderBoard();
+    expect(screen.getByRole("listitem", { name: "Applied, 1" })).toHaveTextContent(/Follow up (now|\d{1,2} [A-Z][a-z]{2})/);
+    expect(screen.getByRole("listitem", { name: "Interviewing, 1" })).not.toHaveTextContent(/Follow up/);
+  });
+
   it("moves a card when it is dropped on another column", () => {
     const props = renderBoard();
     const card = screen.getByText("Payments Engineer").closest("article")!;

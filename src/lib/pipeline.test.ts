@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { PIPELINE_STAGES, countByStage, isTypingTarget, quickStats, stageForStatus } from "@/lib/pipeline";
 import { groupForBoard, statusForDrop } from "@/lib/pipeline";
+import { defaultPipelineView, nextActionLabel, responseRateReady, sortByStage } from "@/lib/pipeline";
 
 describe("stageForStatus", () => {
   it("groups statuses into pipeline stages", () => {
@@ -102,5 +103,65 @@ describe("statusForDrop", () => {
 
   it("cannot drop an application into Saved", () => {
     expect(statusForDrop("saved", "applied")).toBeNull();
+  });
+});
+
+describe("defaultPipelineView", () => {
+  it("starts as a list while you have under 30 applications, then a board", () => {
+    expect(defaultPipelineView(0)).toBe("list");
+    expect(defaultPipelineView(29)).toBe("list");
+    expect(defaultPipelineView(30)).toBe("board");
+  });
+});
+
+describe("responseRateReady", () => {
+  const now = new Date(2026, 11, 10, 12);
+  const ago = (days: number) => ({ applied_at: new Date(now.getTime() - days * 86_400_000).toISOString() });
+  const many = (count: number, days: number) => Array.from({ length: count }, () => ago(days));
+
+  it("waits for ten applications that are at least two weeks old", () => {
+    expect(responseRateReady(many(9, 20), now)).toBe(false);
+    expect(responseRateReady([...many(9, 20), ago(13)], now)).toBe(false);
+    expect(responseRateReady(many(10, 14), now)).toBe(true);
+  });
+
+  it("doesn't count applications with no usable date", () => {
+    expect(responseRateReady([...many(9, 30), { applied_at: "" }, { applied_at: "soon" }], now)).toBe(false);
+  });
+});
+
+describe("nextActionLabel", () => {
+  const now = new Date(2026, 11, 10, 12);
+
+  it("says when to follow up on an application still waiting for a reply", () => {
+    expect(nextActionLabel({ status: "applied", applied_at: "2026-12-10T09:00:00", updated_at: "2026-12-10T09:00:00" }, now)).toEqual({ label: "Follow up 24 Dec", due: false });
+  });
+
+  it("counts from the last change, like Today does", () => {
+    expect(nextActionLabel({ status: "applied", applied_at: "2026-11-01T09:00:00", updated_at: "2026-12-01T09:00:00" }, now)).toEqual({ label: "Follow up 15 Dec", due: false });
+  });
+
+  it("says now once the two weeks are up", () => {
+    expect(nextActionLabel({ status: "applied", applied_at: "2026-11-26T09:00:00", updated_at: null }, now)).toEqual({ label: "Follow up now", due: true });
+    expect(nextActionLabel({ status: "applied", applied_at: "2026-10-01T09:00:00", updated_at: null }, now)).toEqual({ label: "Follow up now", due: true });
+  });
+
+  it("has no next step once you've heard back, or without a date", () => {
+    expect(nextActionLabel({ status: "interviewing", applied_at: "2026-11-01T09:00:00", updated_at: null }, now)).toBeNull();
+    expect(nextActionLabel({ status: "rejected", applied_at: "2026-11-01T09:00:00", updated_at: null }, now)).toBeNull();
+    expect(nextActionLabel({ status: "applied", applied_at: "", updated_at: null }, now)).toBeNull();
+  });
+});
+
+describe("sortByStage", () => {
+  it("orders by stage (applied, interviewing, offer, closed), keeping the order within each", () => {
+    const rows = [
+      { id: "a", status: "rejected" },
+      { id: "b", status: "applied" },
+      { id: "c", status: "offer" },
+      { id: "d", status: "oa" },
+      { id: "e", status: "applied" },
+    ];
+    expect(sortByStage(rows).map((row) => row.id)).toEqual(["b", "e", "d", "c", "a"]);
   });
 });

@@ -41,7 +41,6 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
   );
 }
 
-const FRESH_MS = 72 * 3_600_000;
 
 /** One fresh role, role first: what they're hiring for, who, where, how long ago, and what you can do. */
 export function FreshRoleRow({
@@ -58,7 +57,6 @@ export function FreshRoleRow({
   canReachOut: boolean;
 }) {
   const age = postedAgeShort(new Date(role.postedAt).toISOString());
-  const fresh = Date.now() - role.postedAt < FRESH_MS;
   const meta = [role.company, role.batch ? `YC ${role.batch}` : null, role.location].filter(Boolean).join(" · ");
   return (
     <li className="group flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3 transition-colors last:border-0 hover:bg-accent/40 sm:flex-nowrap">
@@ -78,31 +76,33 @@ export function FreshRoleRow({
           target="_blank"
           rel="noopener noreferrer"
           title="Posted on Hacker News"
-          className={cn("w-9 text-right text-xs tabular-nums hover:underline", fresh ? "font-medium text-success" : "text-muted-foreground")}
+          className="w-9 text-right font-mono text-micro text-muted-foreground hover:underline"
         >
           {age}
         </a>
+        <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
         {role.url ? (
-          <Button asChild size="sm" variant="outline" className="h-8">
+          <Button asChild size="sm" variant="ghost" className="h-8">
             <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${role.company}`}>
               Apply <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </Button>
         ) : null}
-        <Button size="sm" variant="outline" className="h-8" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
+        <Button size="sm" variant="ghost" className="h-8 text-primary hover:text-primary" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
           {reaching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           Reach out
         </Button>
         <Button
           size="icon"
           variant="ghost"
-          className="h-8 w-8 text-muted-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+          className="h-8 w-8 text-muted-foreground"
           onClick={onSkip}
           aria-label={`Skip ${role.company}`}
           title="Skip"
         >
           <X className="h-3.5 w-3.5" />
         </Button>
+        </div>
       </div>
     </li>
   );

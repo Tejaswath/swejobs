@@ -101,7 +101,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const moreItems = user && canSeeAdmin(user) ? [...MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }] : MORE_ITEMS;
   const commandItems = [...navItems, ...(user ? JUMP_ITEMS_SIGNED_IN : JUMP_ITEMS_SIGNED_OUT), ...moreItems];
 
+  // The palette is for getting around your own account; signed out, Ctrl K stays the browser's.
+  const signedIn = !!user;
   useEffect(() => {
+    if (!signedIn) return;
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -110,7 +113,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     };
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
-  }, []);
+  }, [signedIn]);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -172,6 +175,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5">
+            {user ? (
+            <>
             <button
               type="button"
               aria-label="Open command palette"
@@ -193,6 +198,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             >
               <Search className="h-[18px] w-[18px]" />
             </Button>
+            </>
+            ) : null}
             <ThemeToggle />
             {user ? (
               <DropdownMenu>
@@ -225,14 +232,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="ml-1 flex items-center gap-1.5">
-                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                  <Link to="/auth">Sign in</Link>
-                </Button>
-                <Button asChild size="sm">
-                  <Link to="/auth?mode=signup">Get started</Link>
-                </Button>
-              </div>
+              <Link
+                to="/auth"
+                className="ml-1 rounded-md px-2 py-1 text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Sign in
+              </Link>
             )}
           </div>
         </div>
@@ -242,7 +247,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-border/70">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-muted-foreground lg:px-6">
-          <p>SweJobs · Tech roles in Sweden, without the noise.</p>
+          <p>Built by Tejas while job hunting in Stockholm.</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/jobs" className="hover:text-foreground">Explore</Link>
             <Link to="/applications" className="hover:text-foreground">Pipeline</Link>

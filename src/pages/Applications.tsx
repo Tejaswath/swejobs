@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -80,7 +80,19 @@ import { computeWeeklyFunnelSummary } from "@/lib/applicationFunnel";
 import { DEFAULT_COVER_LETTER_TEMPLATE, renderCoverLetter } from "@/lib/coverLetter";
 import { getUserProfile } from "@/lib/profile";
 import { resetTrackedJobAfterApplicationDelete } from "@/lib/trackedJobsSync";
-import { PIPELINE_STAGES, countByStage, isTypingTarget, normalizePipelineTab, quickStats, stageForStatus, type PipelineTab } from "@/lib/pipeline";
+import {
+  PIPELINE_STAGES,
+  countByStage,
+  defaultPipelineView,
+  isTypingTarget,
+  nextActionLabel,
+  normalizePipelineTab,
+  quickStats,
+  responseRateReady,
+  sortByStage,
+  stageForStatus,
+  type PipelineTab,
+} from "@/lib/pipeline";
 import { SavedJobsPanel } from "@/components/pipeline/SavedJobsPanel";
 import { PipelineBoard } from "@/components/pipeline/PipelineBoard";
 import { useMarkSavedApplied } from "@/hooks/useSavedJobActions";
@@ -626,17 +638,19 @@ export default function Applications() {
   };
   const trackedJobsQuery = useTrackedJobs(user?.id);
   const markSavedApplied = useMarkSavedApplied();
-  const [view, setView] = useState<"board" | "list">(() => {
+  // The view you picked, if any; otherwise a list while there are few applications, a board after.
+  const [pickedView, setPickedView] = useState<"board" | "list" | null>(() => {
     try {
       const stored = window.localStorage.getItem(PIPELINE_VIEW_KEY);
       if (stored === "board" || stored === "list") return stored;
     } catch {
       // ignore blocked storage
     }
-    return window.matchMedia?.("(min-width: 1024px)").matches ? "board" : "list";
+    return null;
   });
+  const view = pickedView ?? defaultPipelineView(applicationsQuery.data?.length ?? 0);
   const changeView = (next: "board" | "list") => {
-    setView(next);
+    setPickedView(next);
     try {
       window.localStorage.setItem(PIPELINE_VIEW_KEY, next);
     } catch {
@@ -648,7 +662,7 @@ export default function Applications() {
   const pipelineStats = useMemo(() => quickStats(applicationsQuery.data ?? []), [applicationsQuery.data]);
 
   const filteredApplications = useMemo(() => {
-    return (applicationsQuery.data ?? [])
+    const sorted = (applicationsQuery.data ?? [])
       .filter((application) => stage === "all" || stage === "saved" || stageForStatus(application.status) === stage)
       .filter((application) => (statusFilter === "all" ? true : application.status === statusFilter))
       .filter((application) => (
@@ -657,6 +671,8 @@ export default function Applications() {
       .filter((application) => matchesApplicationMomentum(application, momentumFilter))
       .filter((application) => matchesSearch(application, debouncedSearch))
       .sort((a, b) => compareApplications(a, b, sort));
+    // All stages at once: grouped by stage, your sort order inside each group.
+    return stage === "all" ? (sortByStage(sorted as unknown as Array<{ status: string }>) as unknown as typeof sorted) : sorted;
   }, [applicationsQuery.data, debouncedSearch, momentumFilter, showArchived, sort, stage, statusFilter]);
 
   const applicationsById = useMemo(
@@ -701,6 +717,12 @@ export default function Applications() {
     const start = page * pageSizeValue;
     return filteredApplications.slice(start, start + pageSizeValue);
   }, [filteredApplications, page, pageSizeValue]);
+
+  // Stage group headers count what the current filters leave, not every application.
+  const visibleStageCounts = useMemo(
+    () => countByStage(filteredApplications as unknown as Array<{ status: string }>, 0),
+    [filteredApplications],
+  );
 
   const selectedApplicationSet = useMemo(() => new Set(selectedApplicationIds), [selectedApplicationIds]);
   const selectedOnPage = useMemo(
@@ -1261,6 +1283,7 @@ export default function Applications() {
   const isLoadingPage = loading || applicationsQuery.isLoading;
   const responseGoal = 10;
   const responseGap = Math.max(0, responseGoal - metrics.responseRate);
+  const showResponseRate = responseRateReady((applicationsQuery.data ?? []) as unknown as Array<{ applied_at: string | null }>);
 
   return (
     <AppLayout>
@@ -1322,16 +1345,20 @@ export default function Applications() {
             { label: "Offers", value: String(metrics.offer) },
             {
               label: "Response rate",
-              value: `${metrics.responseRate}%`,
-              hint: responseGap > 0 ? `Goal ${responseGoal}%` : "On target",
+              value: showResponseRate ? `${metrics.responseRate}%` : null,
+              hint: showResponseRate ? (responseGap > 0 ? `Goal ${responseGoal}%` : "On target") : null,
             },
           ].map((stat) => (
             <div key={stat.label} className="px-5 py-4">
               <p className="text-xs text-muted-foreground">{stat.label}</p>
-              <p className="mt-1 flex items-baseline gap-2 text-2xl font-semibold tabular-nums tracking-tight">
-                {stat.value}
-                {"hint" in stat && stat.hint ? <span className="text-xs font-normal text-muted-foreground">{stat.hint}</span> : null}
-              </p>
+              {stat.value === null ? (
+                <p className="mt-1 text-xs text-muted-foreground">Response rate appears after your first applications are 2 weeks old.</p>
+              ) : (
+                <p className="mt-1 flex items-baseline gap-2 text-2xl font-semibold tabular-nums tracking-tight">
+                  {stat.value}
+                  {"hint" in stat && stat.hint ? <span className="text-xs font-normal text-muted-foreground">{stat.hint}</span> : null}
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -1554,12 +1581,22 @@ export default function Applications() {
                     </span>
                   </div>
                   <ul className="divide-y divide-border/70" aria-label="Applications">
-                    {pageItems.map((application) => {
-                      const applicationAgeDays = daysSinceApplied(application.applied_at);
-                      const needsNudge = application.status === "applied" && applicationAgeDays != null && applicationAgeDays >= 14;
+                    {pageItems.map((application, index) => {
+                      const nextAction = nextActionLabel(application as unknown as { status: string; applied_at: string | null; updated_at?: string | null });
+                      const rowStage = stageForStatus(application.status);
+                      const showStageHeader =
+                        stage === "all" && (index === 0 || stageForStatus(pageItems[index - 1].status) !== rowStage);
                       return (
+                        <Fragment key={application.id}>
+                        {showStageHeader ? (
+                          <li className="bg-muted/40 px-4 py-1.5 sm:px-5">
+                            <h3 className="text-meta font-medium text-muted-foreground">
+                              {PIPELINE_STAGES.find((item) => item.id === rowStage)?.label ?? rowStage}
+                              <span className="ml-2 font-mono text-micro">{visibleStageCounts[rowStage]}</span>
+                            </h3>
+                          </li>
+                        ) : null}
                         <li
-                          key={application.id}
                           className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-4 py-3 transition-colors hover:bg-accent/40 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] sm:px-5"
                         >
                           <Checkbox
@@ -1584,7 +1621,12 @@ export default function Applications() {
                               <span title={formatDaysSinceApplied(application.applied_at) ?? undefined}>
                                 {formatApplicationDate(application.applied_at)}
                               </span>
-                              {needsNudge ? <span className="text-warning"> · consider following up</span> : null}
+                              {nextAction ? (
+                                <>
+                                  <span aria-hidden> · </span>
+                                  <span className={nextAction.due ? "text-warning" : undefined}>{nextAction.label}</span>
+                                </>
+                              ) : null}
                             </p>
                           </div>
                           <Select
@@ -1660,6 +1702,7 @@ export default function Applications() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </li>
+                        </Fragment>
                       );
                     })}
                   </ul>
