@@ -1,4 +1,4 @@
-import { Award, GraduationCap, Plane, Sparkles } from "lucide-react";
+import { Award, GraduationCap, Heart, Plane, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { PickReasonKey, TopPick } from "@/lib/topPick";
@@ -8,6 +8,7 @@ const ICON: Record<PickReasonKey, typeof Plane> = {
   grad: GraduationCap,
   target: Sparkles,
   top_company: Award,
+  taste: Heart,
 };
 
 /** The reasons a role is a top pick, sponsorship first. */
