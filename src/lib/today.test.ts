@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { closingThisWeek, followUpsDue, greetingFor } from "@/lib/today";
+import { buildTodayQueue, closingThisWeek, followUpsDue, greetingFor, todayHeader, type QueueJob } from "@/lib/today";
 
 const now = new Date(2026, 11, 9, 12, 0, 0); // Wed 9 Dec 2026
 const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -14,10 +14,10 @@ const app = (id: string, updatedDaysAgo: number, status = "applied") => ({
 });
 
 describe("followUpsDue", () => {
-  it("flags applications with no update for 7 days", () => {
-    const due = followUpsDue([app("a6", 6), app("a7", 7), app("i9", 9, "interviewing")], [], now);
-    expect(due.map((item) => item.id)).toEqual(["a7"]);
-    expect(due[0]).toMatchObject({ kind: "application", title: "Role a7", company: "Acme" });
+  it("flags applications with no reply 14 days after applying", () => {
+    const due = followUpsDue([app("a13", 13), app("a14", 14), app("i20", 20, "interviewing")], [], now);
+    expect(due.map((item) => item.id)).toEqual(["a14"]);
+    expect(due[0]).toMatchObject({ kind: "application", title: "Role a14", company: "Acme", dueLabel: "No reply in 14 days" });
   });
 
   it("flags outreach follow-ups that are due and unanswered", () => {
@@ -75,5 +75,149 @@ describe("greetingFor", () => {
     expect(greetingFor(new Date(2026, 11, 9, 13, 0))).toBe("Good afternoon");
     expect(greetingFor(new Date(2026, 11, 9, 19, 0))).toBe("Good evening");
     expect(greetingFor(new Date(2026, 11, 9, 2, 0))).toBe("Good evening");
+  });
+});
+
+describe("todayHeader", () => {
+  const thu = new Date(2026, 11, 10, 9, 0); // Thu 10 Dec 2026
+
+  it("puts the date first and counts down to your deadline", () => {
+    expect(todayHeader({ now: thu, deadline: "2027-02-15", appliedThisWeek: 7, interviewing: 0 })).toEqual({
+      title: "Thursday 10 Dec",
+      detail: "67 days to 15 Feb · 7 applied this week",
+    });
+  });
+
+  it("says when nothing is applied yet and adds interviews", () => {
+    expect(todayHeader({ now: thu, deadline: null, appliedThisWeek: 0, interviewing: 2 }).detail).toBe(
+      "No applications yet this week · 2 interviewing",
+    );
+    expect(todayHeader({ now: thu, deadline: null, appliedThisWeek: 1, interviewing: 0 }).detail).toBe("1 applied this week");
+  });
+
+  it("handles the last days and skips a past or broken deadline", () => {
+    expect(todayHeader({ now: thu, deadline: "2026-12-11", appliedThisWeek: 1, interviewing: 0 }).detail).toBe("1 day to 11 Dec · 1 applied this week");
+    expect(todayHeader({ now: thu, deadline: "2026-12-10", appliedThisWeek: 1, interviewing: 0 }).detail).toBe("10 Dec is today · 1 applied this week");
+    expect(todayHeader({ now: thu, deadline: "2026-12-01", appliedThisWeek: 1, interviewing: 0 }).detail).toBe("1 applied this week");
+    expect(todayHeader({ now: thu, deadline: "someday", appliedThisWeek: 1, interviewing: 0 }).detail).toBe("1 applied this week");
+  });
+});
+
+describe("buildTodayQueue", () => {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const inDays = (n: number) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+  const job = (id: number, extra: Partial<QueueJob> = {}): QueueJob => ({
+    id,
+    title: `Role ${id}`,
+    company: "Acme",
+    applyUrl: `https://acme.com/jobs/${id}`,
+    sourceUrl: `https://acme.com/jobs/${id}`,
+    deadline: null,
+    publishedAt: daysAgo(1),
+    tags: [],
+    ...extra,
+  });
+  const empty = { closing: [], drafts: [], saved: [], followUps: [], fresh: [] };
+
+  it("orders sections by urgency and leaves out empty ones", () => {
+    const sections = buildTodayQueue(
+      {
+        closing: [job(1, { deadline: inDays(2) })],
+        drafts: [{ id: "d1", company: "Mistral", person: "Ada", draftUrl: "https://mail.google.com/mail/#drafts?compose=1" }],
+        saved: [],
+        followUps: [{ kind: "application", id: "a1", title: "Role 9", company: "Acme", dueLabel: "No reply in 14 days" }],
+        fresh: [job(2)],
+      },
+      now,
+    );
+    expect(sections.map((section) => section.title)).toEqual(["Closes this week", "Ready to send", "Follow up", "New matches"]);
+  });
+
+  it("shows the deadline, not the age, and in amber", () => {
+    const [closing] = buildTodayQueue({ ...empty, closing: [job(1, { deadline: inDays(1) })] }, now);
+    expect(closing.items[0]).toMatchObject({ meta: "Closes tomorrow", metaTone: "soon", open: "/jobs?selected=1" });
+    expect(closing.items[0].action).toEqual({ label: "Apply", href: "https://acme.com/jobs/1", external: true });
+  });
+
+  it("asks you to decide on saved roles only after a day", () => {
+    const sections = buildTodayQueue(
+      {
+        ...empty,
+        saved: [
+          { savedAt: daysAgo(3), job: job(5) },
+          { savedAt: new Date(now.getTime() - 2 * 3_600_000).toISOString(), job: job(6) },
+        ],
+      },
+      now,
+    );
+    expect(sections).toHaveLength(1);
+    expect(sections[0].title).toBe("Decide");
+    expect(sections[0].items.map((item) => item.key)).toEqual(["job-5"]);
+    expect(sections[0].items[0].meta).toBe("Saved 3 days ago");
+  });
+
+  it("lists each role once, in its most urgent section", () => {
+    const closingSaved = job(7, { deadline: inDays(3) });
+    const sections = buildTodayQueue({ ...empty, closing: [closingSaved], saved: [{ savedAt: daysAgo(4), job: closingSaved }], fresh: [closingSaved, job(8)] }, now);
+    expect(sections.map((section) => [section.title, section.items.map((item) => item.key)])).toEqual([
+      ["Closes this week", ["job-7"]],
+      ["New matches", ["job-8"]],
+    ]);
+  });
+
+  it("keeps new matches to 10 and shows age unless a deadline is near", () => {
+    const fresh = Array.from({ length: 14 }, (_, index) => job(100 + index, { publishedAt: new Date(now.getTime() - 3 * 3_600_000).toISOString() }));
+    fresh[1] = job(101, { deadline: inDays(5) });
+    const [section] = buildTodayQueue({ ...empty, fresh }, now);
+    expect(section.items).toHaveLength(10);
+    expect(section.items[0]).toMatchObject({ meta: "3h", metaTone: null });
+    expect(section.items[1].metaTone).toBe("soon");
+  });
+
+  it("opens drafts in Gmail and sends follow-ups to where they're handled", () => {
+    const sections = buildTodayQueue(
+      {
+        ...empty,
+        drafts: [{ id: "d1", company: "Mistral", person: "Ada", draftUrl: "https://mail.google.com/mail/#drafts?compose=1" }],
+        followUps: [
+          { kind: "application", id: "a1", title: "Role 9", company: "Acme", dueLabel: "No reply in 14 days" },
+          { kind: "outreach", id: "t1", title: "Ada", company: "Mistral", dueLabel: "Follow up today" },
+        ],
+      },
+      now,
+    );
+    expect(sections[0].items[0]).toMatchObject({ title: "Mistral", subtitle: "To Ada", open: null });
+    expect(sections[0].items[0].action).toEqual({ label: "Open draft", href: "https://mail.google.com/mail/#drafts?compose=1", external: true });
+    expect(sections[1].items.map((item) => item.action)).toEqual([
+      { label: "Follow up", href: "/applications?stage=applied", external: false },
+      { label: "Follow up", href: "/people", external: false },
+    ]);
+  });
+
+  it("marks new matches posted since your last visit, and names the company for its logo", () => {
+    const visit = daysAgo(1);
+    const [section] = buildTodayQueue(
+      { ...empty, fresh: [job(20, { publishedAt: daysAgo(0.5), company: "Legora" }), job(21, { publishedAt: daysAgo(2) })] },
+      now,
+      { lastVisit: visit },
+    );
+    expect(section.items.map((item) => [item.key, item.isNew, item.company])).toEqual([
+      ["job-20", true, "Legora"],
+      ["job-21", false, "Acme"],
+    ]);
+  });
+
+  it("keeps the closing list short, surer roles first, and links to the rest", () => {
+    const check = [{ key: "lang:sv", label: "Check: may need Swedish", tone: "check" as const }];
+    const closing = [job(1, { deadline: inDays(0), tags: check }), ...Array.from({ length: 7 }, (_, index) => job(2 + index, { deadline: inDays(1 + (index % 5)) }))];
+    const [section] = buildTodayQueue({ ...empty, closing }, now);
+    expect(section.items).toHaveLength(5);
+    expect(section.items.map((item) => item.key)).not.toContain("job-1");
+    expect(section.more).toEqual({ label: "See all 8 closing this week", href: "/jobs?deadline=week" });
+  });
+
+  it("opens a role in Explore when it has no posting link", () => {
+    const [section] = buildTodayQueue({ ...empty, fresh: [job(9, { applyUrl: null, sourceUrl: null })] }, now);
+    expect(section.items[0].action).toEqual({ label: "Open", href: "/jobs?selected=9", external: false });
   });
 });

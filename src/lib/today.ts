@@ -1,9 +1,12 @@
-/** What needs doing today: follow-ups that are due and roles closing this week. */
+/** What needs doing today: one queue, most urgent first (UX overhaul, Dec 2026). */
+import type { Tag } from "@/components/jobs/TagLine";
+import { deadlineShort, postedAgeShort } from "@/lib/jobListDisplay";
 import { toLocalIsoDate } from "@/lib/outreach";
 
 export type FollowUp = { kind: "application" | "outreach"; id: string; title: string; company: string; dueLabel: string };
 
-const FOLLOW_UP_AFTER_DAYS = 7;
+/** Applied this long ago with no reply: time to follow up. */
+export const FOLLOW_UP_AFTER_DAYS = 14;
 
 export function followUpsDue(
   apps: Array<{ id: string; status: string; company: string; job_title: string; applied_at: string; updated_at: string }>,
@@ -68,4 +71,204 @@ export function greetingFor(now: Date = new Date()): string {
   if (hour >= 5 && hour < 12) return "Good morning";
   if (hour >= 12 && hour < 17) return "Good afternoon";
   return "Good evening";
+}
+
+const DAY_MS = 86_400_000;
+
+function localDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+function parseLocalDate(value: string | null | undefined): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
+  const parsed = new Date(`${value.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function daysUntil(value: string | null | undefined, now: Date): number | null {
+  const date = parseLocalDate(value);
+  return date ? Math.round((localDay(date) - localDay(now)) / DAY_MS) : null;
+}
+
+/** "Thursday 10 Dec" and "67 days to 15 Feb · 7 applied this week". */
+export function todayHeader({
+  now,
+  deadline,
+  appliedThisWeek,
+  interviewing,
+}: {
+  now: Date;
+  /** Your own search deadline (a permit's end date, say), as YYYY-MM-DD. */
+  deadline: string | null | undefined;
+  appliedThisWeek: number;
+  interviewing: number;
+}): { title: string; detail: string } {
+  const title = `${now.toLocaleDateString("en-GB", { weekday: "long" })} ${now.getDate()} ${now.toLocaleDateString("en-GB", { month: "short" })}`;
+  const parts: string[] = [];
+  const days = daysUntil(deadline, now);
+  const deadlineDate = parseLocalDate(deadline);
+  if (days !== null && days >= 0 && deadlineDate) {
+    const label = `${deadlineDate.getDate()} ${deadlineDate.toLocaleDateString("en-GB", { month: "short" })}`;
+    parts.push(days === 0 ? `${label} is today` : `${days} day${days === 1 ? "" : "s"} to ${label}`);
+  }
+  parts.push(appliedThisWeek > 0 ? `${appliedThisWeek} applied this week` : "No applications yet this week");
+  if (interviewing > 0) parts.push(`${interviewing} interviewing`);
+  return { title, detail: parts.join(" · ") };
+}
+
+/** A role as the queue needs it; the page fills in the display name, link and tags. */
+export type QueueJob = {
+  id: number;
+  title: string;
+  company: string;
+  /** Where Apply goes: the email or posting link (applyHref), else the source URL. */
+  applyUrl: string | null;
+  sourceUrl: string | null;
+  deadline: string | null;
+  publishedAt: string | null;
+  tags: Tag[];
+};
+
+export type QueueDraft = { id: string; company: string; person: string | null; draftUrl: string };
+
+export type QueueItem = {
+  key: string;
+  title: string;
+  subtitle: string;
+  /** For the logo. */
+  company: string;
+  /** Posted since your last visit: the accent dot. */
+  isNew: boolean;
+  meta: string | null;
+  metaTone: "soon" | null;
+  /** Where the row itself opens (in the app); null when the action is the only link. */
+  open: string | null;
+  /** The row's one action. */
+  action: { label: string; href: string; external: boolean };
+  sourceUrl: string | null;
+  tags: Tag[];
+};
+
+export type QueueSection = {
+  id: "closing" | "ready" | "decide" | "follow_up" | "new";
+  title: string;
+  items: QueueItem[];
+  /** When the section was cut short: where the rest are. */
+  more?: { label: string; href: string };
+};
+
+export const NEW_MATCHES_LIMIT = 10;
+export const CLOSING_LIMIT = 5;
+
+const needsCheck = (job: QueueJob) => job.tags.some((tag) => tag.tone === "check");
+const DECIDE_AFTER_MS = DAY_MS;
+
+function jobItem(job: QueueJob, meta: string | null, metaTone: "soon" | null, isNew = false): QueueItem {
+  const href = job.applyUrl ?? job.sourceUrl;
+  return {
+    key: `job-${job.id}`,
+    title: job.title,
+    subtitle: job.company,
+    company: job.company,
+    isNew,
+    meta,
+    metaTone,
+    open: `/jobs?selected=${job.id}`,
+    action: href ? { label: "Apply", href, external: true } : { label: "Open", href: `/jobs?selected=${job.id}`, external: false },
+    sourceUrl: job.sourceUrl,
+    tags: job.tags,
+  };
+}
+
+/**
+ * Everything waiting on you, most urgent first: Closes this week · Ready to send · Decide · Follow up · New matches.
+ * Each role appears once, in its most urgent section. Sections with nothing in them are left out.
+ */
+export function buildTodayQueue(
+  input: {
+    closing: QueueJob[];
+    drafts: QueueDraft[];
+    saved: Array<{ savedAt: string | null; job: QueueJob }>;
+    followUps: FollowUp[];
+    fresh: QueueJob[];
+  },
+  now: Date = new Date(),
+  { lastVisit = null }: { lastVisit?: string | null } = {},
+): QueueSection[] {
+  const seen = new Set<number>();
+  const take = (job: QueueJob) => {
+    if (seen.has(job.id)) return false;
+    seen.add(job.id);
+    return true;
+  };
+
+  // Roles you can surely apply to before ones to check first; deadline order otherwise (the sort is stable).
+  const closingAll = [...input.closing].sort((a, b) => Number(needsCheck(a)) - Number(needsCheck(b))).filter(take);
+  const closing = closingAll.slice(0, CLOSING_LIMIT).map((job) => jobItem(job, deadlineShort(job.deadline, now), "soon"));
+
+  const ready: QueueItem[] = input.drafts.map((draft) => ({
+    key: `draft-${draft.id}`,
+    title: draft.company,
+    subtitle: draft.person ? `To ${draft.person}` : "Draft in Gmail",
+    company: draft.company,
+    isNew: false,
+    meta: null,
+    metaTone: null,
+    open: null,
+    action: { label: "Open draft", href: draft.draftUrl, external: true },
+    sourceUrl: null,
+    tags: [],
+  }));
+
+  const decide = input.saved
+    .filter(({ savedAt }) => {
+      const at = savedAt ? Date.parse(savedAt) : Number.NaN;
+      return Number.isFinite(at) && now.getTime() - at >= DECIDE_AFTER_MS;
+    })
+    .filter(({ job }) => take(job))
+    .map(({ savedAt, job }) => {
+      const days = Math.max(1, Math.floor((now.getTime() - Date.parse(savedAt as string)) / DAY_MS));
+      return jobItem(job, `Saved ${days} day${days === 1 ? "" : "s"} ago`, null);
+    });
+
+  const followUp: QueueItem[] = input.followUps.map((item) => ({
+    key: `${item.kind}-${item.id}`,
+    title: item.title,
+    subtitle: item.company,
+    company: item.company,
+    isNew: false,
+    meta: item.dueLabel,
+    metaTone: null,
+    open: null,
+    action: { label: "Follow up", href: item.kind === "outreach" ? "/people" : "/applications?stage=applied", external: false },
+    sourceUrl: null,
+    tags: [],
+  }));
+
+  const fresh = input.fresh
+    .filter(take)
+    .slice(0, NEW_MATCHES_LIMIT)
+    .map((job) => {
+      const days = daysUntil(job.deadline, now);
+      const isNew = !!lastVisit && !!job.publishedAt && job.publishedAt > lastVisit;
+      return days !== null && days >= 0 && days <= 7
+        ? jobItem(job, deadlineShort(job.deadline, now), "soon", isNew)
+        : jobItem(job, postedAgeShort(job.publishedAt, now), null, isNew);
+    });
+
+  const sections: QueueSection[] = [
+    {
+      id: "closing",
+      title: "Closes this week",
+      items: closing,
+      ...(closingAll.length > CLOSING_LIMIT
+        ? { more: { label: `See all ${closingAll.length} closing this week`, href: "/jobs?deadline=week" } }
+        : {}),
+    },
+    { id: "ready", title: "Ready to send", items: ready },
+    { id: "decide", title: "Decide", items: decide },
+    { id: "follow_up", title: "Follow up", items: followUp },
+    { id: "new", title: "New matches", items: fresh },
+  ];
+  return sections.filter((section) => section.items.length > 0);
 }
