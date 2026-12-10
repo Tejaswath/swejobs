@@ -12,14 +12,15 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe("readThemePref", () => {
-  it("defaults to system when nothing or something unknown is stored", () => {
-    expect(readThemePref(memoryStorage())).toBe("system");
-    expect(readThemePref(memoryStorage({ [THEME_STORAGE_KEY]: "sepia" }))).toBe("system");
+  it("defaults to light (paper) when nothing or something unknown is stored", () => {
+    expect(readThemePref(memoryStorage())).toBe("light");
+    expect(readThemePref(memoryStorage({ [THEME_STORAGE_KEY]: "sepia" }))).toBe("light");
   });
 
-  it("returns a stored light or dark choice", () => {
+  it("returns a stored light, dark or system choice", () => {
     expect(readThemePref(memoryStorage({ [THEME_STORAGE_KEY]: "light" }))).toBe("light");
     expect(readThemePref(memoryStorage({ [THEME_STORAGE_KEY]: "dark" }))).toBe("dark");
+    expect(readThemePref(memoryStorage({ [THEME_STORAGE_KEY]: "system" }))).toBe("system");
   });
 
   it("survives storage that throws", () => {
@@ -30,7 +31,7 @@ describe("readThemePref", () => {
       setItem: () => undefined,
       removeItem: () => undefined,
     };
-    expect(readThemePref(broken)).toBe("system");
+    expect(readThemePref(broken)).toBe("light");
   });
 });
 

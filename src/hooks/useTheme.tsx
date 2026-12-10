@@ -27,7 +27,7 @@ function applyTheme(theme: ResolvedTheme) {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(() =>
-    typeof window === "undefined" ? "system" : readThemePref(window.localStorage),
+    typeof window === "undefined" ? "light" : readThemePref(window.localStorage),
   );
   const [systemDark, setSystemDark] = useState(systemPrefersDark);
   const theme = resolveTheme(pref, systemDark);
@@ -47,7 +47,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setPref = useCallback((next: ThemePref) => {
     setPrefState(next);
     try {
-      if (next === "system") window.localStorage.removeItem(THEME_STORAGE_KEY);
+      if (next === "light") window.localStorage.removeItem(THEME_STORAGE_KEY);
       else window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       // Storage blocked: the choice still applies for this visit.
