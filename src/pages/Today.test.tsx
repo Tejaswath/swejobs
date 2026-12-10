@@ -106,6 +106,27 @@ describe("Today", () => {
     expect(screen.getByText("No experience")).toBeInTheDocument();
   });
 
+  it("says when a fresh role may need Swedish, and never makes it a top pick", async () => {
+    const swedishAd = { id: 22, headline: "Systemutvecklare", headline_en: null, lang: "sv", employer_name: "AFRY", company_canonical: "afry", application_deadline: null, published_at: new Date(Date.now() - 7_200_000).toISOString(), career_stage: "graduate", is_grad_program: true, source_url: "https://afry.com/jobs/22", reason_codes: ["lang:sv"] };
+    tables.jobs.push(swedishAd);
+    try {
+      render(
+        <MemoryRouter>
+          <QueryClientProvider client={new QueryClient()}>
+            <Today previousVisitIso={null} />
+          </QueryClientProvider>
+        </MemoryRouter>,
+      );
+      const fresh = await screen.findByRole("list", { name: "Fresh roles" });
+      const row = within(fresh).getByRole("link", { name: /AFRY/ });
+      expect(row).toHaveTextContent("Check: may need Swedish");
+      const picks = screen.queryByRole("list", { name: "Top picks" });
+      if (picks) expect(within(picks).queryByText("Systemutvecklare")).not.toBeInTheDocument();
+    } finally {
+      tables.jobs.pop();
+    }
+  });
+
   it("doesn't claim there's nothing new while roles are still loading", () => {
     render(
       <MemoryRouter>

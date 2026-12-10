@@ -10,6 +10,7 @@
  * A kind of role you keep hiding goes after everything except "no sponsorship".
  * Returns 0 when these agree, so callers add their own tie-break (newest, fit).
  */
+import { isFlagged } from "@/lib/jobFlags";
 import { experienceTierFromRow } from "@/lib/experienceTier";
 import { countryRank } from "@/lib/jobCountry";
 import { tasteMatch, type Taste } from "@/lib/taste";
@@ -43,15 +44,19 @@ export function compareForOwner(a: object, b: object, taste?: Taste | null): num
   return Number(!!matchB.reason) - Number(!!matchA.reason);
 }
 
-/** The strongest picks among `jobs`, best first, at most two per company, skipping roles you already applied to. */
-export function selectTopPicks<T extends { id: number; company_canonical?: string | null; employer_name?: string | null }>(
+/** The strongest picks among `jobs`, best first, at most two per company, skipping roles you already applied to
+ * and roles flagged "check: may need Swedish / clearance". */
+export function selectTopPicks<
+  T extends { id: number; company_canonical?: string | null; employer_name?: string | null; reason_codes?: readonly string[] | null },
+>(
   jobs: T[],
   options: { limit: number; exclude?: Set<number>; taste?: Taste | null },
 ): T[] {
   const perCompany = new Map<string, number>();
   const picked: T[] = [];
   const taste = options.taste ?? null;
-  for (const job of jobs.filter((row) => !options.exclude?.has(row.id) && topPick(row, taste)).sort((a, b) => compareForOwner(a, b, taste))) {
+  const candidates = jobs.filter((row) => !options.exclude?.has(row.id) && !isFlagged(row.reason_codes) && topPick(row, taste));
+  for (const job of candidates.sort((a, b) => compareForOwner(a, b, taste))) {
     const company = String(job.company_canonical || job.employer_name || job.id).toLowerCase();
     const count = perCompany.get(company) ?? 0;
     if (count >= 2) continue;

@@ -3,6 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+
+import { ExploreRedirect } from "@/components/shell/ExploreRedirect";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { lazy, Suspense, useEffect } from "react";
@@ -59,6 +61,7 @@ function App() {
                     </ErrorBoundary>
                   }
                 />
+                <Route path="/explore" element={<ExploreRedirect />} />
                 <Route path="/jobs/:id" element={<JobDetail />} />
                 <Route path="/tracked" element={<TrackedJobs />} />
                 <Route path="/applications" element={<Applications />} />
