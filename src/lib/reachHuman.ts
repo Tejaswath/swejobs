@@ -86,6 +86,8 @@ export type ReachMessageInput = {
   company: string;
   ownerName: string;
   pitch: string;
+  /** "Platsbanken ad 123", "Job ID R123", "Ref. X": goes in the email subject so the person can find the role. */
+  reference?: string | null;
 };
 
 export type ReachMessages = {
@@ -124,7 +126,8 @@ export function buildReachMessages(input: ReachMessageInput): ReachMessages {
     .join("\n")
     .trim();
 
-  const emailSubject = `Application: ${role}${owner ? ` – ${owner}` : ""}`;
+  const reference = input.reference?.trim();
+  const emailSubject = `Application: ${role}${reference ? ` (${reference})` : ""}${owner ? ` – ${owner}` : ""}`;
   const emailBody = [
     hi,
     "",

@@ -45,6 +45,20 @@ describe("ReachHumanCard", () => {
     expect(screen.getByText(/^Hi Anna, I'm applying.*put a face/)).toBeInTheDocument();
   });
 
+  it("quotes the Platsbanken ad in the email subject", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => ({ application_contacts: [{ name: "Anna Svensson", email: "anna@acme.se" }] }) })),
+    );
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    renderCard();
+    fireEvent.click(await screen.findByRole("button", { name: /^Email$/ }));
+    await vi.waitFor(() => expect(open).toHaveBeenCalled());
+    const url = new URL(String(open.mock.calls[0][0]).replace("#", ""));
+    expect(url.searchParams.get("su")).toBe("Application: Junior Developer (Platsbanken ad 31797800) – Tejas Barla");
+    open.mockRestore();
+  });
+
   it("doesn't call JobTech for jobs from other sources", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

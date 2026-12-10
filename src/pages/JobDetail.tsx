@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { applyHref } from "@/lib/applyLink";
-import { ArrowLeft, Bookmark, ExternalLink } from "lucide-react";
+import { ArrowLeft, Bookmark } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
+import { ApplyButton, PrepareWithClaudeButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
 import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
+import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useTaste } from "@/hooks/useTaste";
 import { supabase } from "@/integrations/supabase/client";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { companyDisplayName } from "@/lib/companyRegistry";
@@ -70,6 +72,7 @@ export default function JobDetail() {
   const [showOriginal, setShowOriginal] = useState(false);
   const [applied, setApplied] = useState(false);
   const reachRef = useRef<HTMLElement>(null);
+  const { likedIds, toggleLike } = useTaste();
   const onApply = () => {
     setApplied(true);
     window.setTimeout(() => reachRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
@@ -191,6 +194,15 @@ export default function JobDetail() {
     (value): value is string => !!value,
   );
   const hasTranslation = job.lang === "sv" && !!job.description_en;
+  const kitJob: ApplyKitJob = {
+    id: job.id,
+    headline: job.headline,
+    title: jobDisplayTitle(job),
+    company,
+    source_name: job.source_name ?? null,
+    source_url: job.source_url,
+  };
+  const markApplied = user ? () => upsertTracking.mutate({ status: "applied", notes }) : undefined;
 
   return (
     <AppLayout>
@@ -250,18 +262,36 @@ export default function JobDetail() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            {job.source_url ? (
-              <Button asChild size="lg" className="hidden w-full gap-2 lg:inline-flex">
-                <a href={applyHref(job) ?? job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
-                  Apply on employer site <ExternalLink className="h-4 w-4" />
-                </a>
-              </Button>
-            ) : null}
+            <div className="hidden space-y-2 lg:block">
+              <ApplyButton
+                job={kitJob}
+                userId={user?.id}
+                applied={tracking?.status === "applied"}
+                onMarkApplied={markApplied}
+                onOpenPosting={onApply}
+                label="Apply on employer site"
+                size="lg"
+                className="w-full"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {user ? (
+                <LikeButton
+                  withLabel
+                  className="h-9 px-3 text-sm"
+                  liked={likedIds.has(job.id)}
+                  title={kitJob.title}
+                  onToggle={() => toggleLike({ id: job.id, headline: job.headline, employer_name: job.employer_name, source_url: job.source_url })}
+                />
+              ) : null}
+              <PrepareWithClaudeButton job={kitJob} />
+            </div>
 
             <ReachHumanCard
               ref={reachRef}
               jobId={job.id}
               sourceName={job.source_name ?? null}
+              sourceUrl={job.source_url}
               description={job.description}
               company={company}
               role={jobDisplayTitle(job)}
@@ -323,11 +353,16 @@ export default function JobDetail() {
       </div>
       {job.source_url ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
-          <Button asChild size="lg" className="w-full gap-2">
-            <a href={applyHref(job) ?? job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
-              Apply on employer site <ExternalLink className="h-4 w-4" />
-            </a>
-          </Button>
+          <ApplyButton
+            job={kitJob}
+            userId={user?.id}
+            applied={tracking?.status === "applied"}
+            onMarkApplied={markApplied}
+            onOpenPosting={onApply}
+            label="Apply on employer site"
+            size="lg"
+            className="w-full"
+          />
         </div>
       ) : null}
     </AppLayout>

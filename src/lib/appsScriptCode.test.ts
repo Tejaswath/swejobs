@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import code from "../../extension/apps-script/Code.gs?raw";
 
+import { CURRENT_SCRIPT_VERSION } from "./applyKit";
+
 // The owner's rule: SweJobs never sends email. The script may only create drafts and read status.
 describe("Apps Script (Code.gs)", () => {
   const executable = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
@@ -21,6 +23,11 @@ describe("Apps Script (Code.gs)", () => {
     expect(executable).toMatch(/slice\(0,\s*2\)/);
     expect(executable).toMatch(/5 \* 1024 \* 1024/);
     expect(executable).toContain("attached: attachments.length");
+  });
+
+  it("reports the version the app expects on ping", () => {
+    expect(executable).toContain(`var VERSION = "${CURRENT_SCRIPT_VERSION}";`);
+    expect(executable).toMatch(/action === "ping"\) return reply_\(\{ ok: true, email: me_\(\), version: VERSION \}\)/);
   });
 
   it("has a runnable authorizeGmail function that asks for Gmail access", () => {
