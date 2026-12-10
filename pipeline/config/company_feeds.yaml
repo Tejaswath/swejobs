@@ -4092,9 +4092,9 @@ feeds:
     provider: greenhouse
     slug_or_url: helsing
     company_canonical: helsing
-    enabled: true  # defence AI, Stockholm office
+    enabled: true  # defence AI; Stockholm office plus London/Munich/Paris early-careers roles
     priority: 110
-    location_filters: [Stockholm, Sweden]
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
     keywords_any: [engineer, developer, software, machine learning, graduate, junior]
 
   - feed_key: avalanche_lever
@@ -4126,3 +4126,216 @@ feeds:
     priority: 110
     location_filters: [Stockholm, Sweden]
     keywords_any: [engineer, developer, utvecklare, software]
+
+  # European AI labs and AI-first companies (added 2026-12-10). Abroad roles still pass the strict early-career gate.
+
+  - feed_key: black_forest_labs_ashby
+    display_name: Black Forest Labs
+    provider: ashby
+    slug_or_url: black-forest-labs
+    company_canonical: black forest labs
+    enabled: true  # image/video models, Freiburg
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: aleph_alpha_ashby
+    display_name: Aleph Alpha
+    provider: ashby
+    slug_or_url: alephalpha
+    company_canonical: aleph alpha
+    enabled: true  # sovereign LLMs, Heidelberg
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: poolside_ashby
+    display_name: Poolside
+    provider: ashby
+    slug_or_url: poolside
+    company_canonical: poolside
+    enabled: true  # code models, Paris/London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: photoroom_ashby
+    display_name: Photoroom
+    provider: ashby
+    slug_or_url: photoroom
+    company_canonical: photoroom
+    enabled: true  # AI imaging, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: hcompany_ashby
+    display_name: H Company
+    provider: ashby
+    slug_or_url: hcompany
+    company_canonical: h company
+    enabled: true  # agentic AI, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: dust_ashby
+    display_name: Dust
+    provider: ashby
+    slug_or_url: dust
+    company_canonical: dust
+    enabled: true  # AI agents, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: nabla_ashby
+    display_name: Nabla
+    provider: ashby
+    slug_or_url: nabla
+    company_canonical: nabla
+    enabled: true  # clinical AI, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: wayve_ashby
+    display_name: Wayve
+    provider: ashby
+    slug_or_url: wayve
+    company_canonical: wayve
+    enabled: true  # embodied AI driving, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: polyai_greenhouse
+    display_name: PolyAI
+    provider: greenhouse
+    slug_or_url: polyai
+    company_canonical: polyai
+    enabled: true  # voice AI, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+
+  - feed_key: isomorphiclabs_greenhouse
+    display_name: Isomorphic Labs
+    provider: greenhouse
+    slug_or_url: isomorphiclabs
+    company_canonical: isomorphic labs
+    enabled: true  # AI drug discovery, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: graphcore_greenhouse
+    display_name: Graphcore
+    provider: greenhouse
+    slug_or_url: graphcore
+    company_canonical: graphcore
+    enabled: true  # AI chips, Bristol/Cambridge
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: nebius_greenhouse
+    display_name: Nebius
+    provider: greenhouse
+    slug_or_url: nebius
+    company_canonical: nebius
+    enabled: true  # AI cloud, Amsterdam; has early-talent roles
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: faculty_ashby
+    display_name: Faculty
+    provider: ashby
+    slug_or_url: faculty
+    company_canonical: faculty
+    enabled: true  # applied AI, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: parloa_ashby
+    display_name: Parloa
+    provider: ashby
+    slug_or_url: parloa
+    company_canonical: parloa
+    enabled: true  # voice AI agents, Berlin
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: physicsx_greenhouse
+    display_name: PhysicsX
+    provider: greenhouse
+    slug_or_url: physicsx
+    company_canonical: physicsx
+    enabled: true  # AI for engineering, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: cradle_ashby
+    display_name: Cradle
+    provider: ashby
+    slug_or_url: cradlebio
+    company_canonical: cradle
+    enabled: true  # AI protein design, Amsterdam/Zurich
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: latentlabs_ashby
+    display_name: Latent Labs
+    provider: ashby
+    slug_or_url: latentlabs
+    company_canonical: latent labs
+    enabled: true  # generative biology, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: owkin_ashby
+    display_name: Owkin
+    provider: ashby
+    slug_or_url: owkin
+    company_canonical: owkin
+    enabled: true  # AI biotech, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: quantexa_ashby
+    display_name: Quantexa
+    provider: ashby
+    slug_or_url: quantexa
+    company_canonical: quantexa
+    enabled: true  # decision intelligence, London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: ultralytics_ashby
+    display_name: Ultralytics
+    provider: ashby
+    slug_or_url: ultralytics
+    company_canonical: ultralytics
+    enabled: true  # computer vision (YOLO), Madrid/London
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  - feed_key: dataiku_greenhouse
+    display_name: Dataiku
+    provider: greenhouse
+    slug_or_url: dataiku
+    company_canonical: dataiku
+    enabled: true  # AI platform, Paris
+    priority: 100
+    location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
+    keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
