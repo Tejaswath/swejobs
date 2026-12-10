@@ -24,6 +24,9 @@ import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { JobListCard } from "@/components/jobs/JobListCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { JobKeyFacts } from "@/components/jobs/JobKeyFacts";
+import { JobFlagTags } from "@/components/jobs/JobFlagTags";
+import { useRoleCounts } from "@/hooks/useRoleCounts";
+import { exploreCountLabel } from "@/lib/roleCounts";
 import { publicBoardVia } from "@/lib/publicBoards";
 import { AddToCalendar } from "@/components/jobs/JobTimingStrip";
 import { deadlineCalendarEvent } from "@/lib/calendar";
@@ -109,7 +112,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
-const LIST_FETCH_LIMIT = 300;
+// Every role you can apply to fits in one fetch (about 500 rows, under 50 KB gzipped); counts stay honest.
+const LIST_FETCH_LIMIT = 1000;
 
 type Lens = "high_signal" | "broad" | "graduate_trainee";
 type JobSort = "relevance" | "deadline" | "newest" | "ats_desc";
@@ -710,7 +714,8 @@ export default function Jobs() {
           .gte("relevance_score", 15)
           .or("is_grad_program.eq.true,career_stage.in.(graduate,trainee,junior),years_required_min.lte.2");
       } else if (lens === "broad") {
-        query = query.eq("is_noise", false);
+        // Same definition as the landing page count: target roles that aren't noise.
+        query = query.eq("is_target_role", true).eq("is_noise", false);
       }
 
       if (lang !== "all") {
@@ -750,18 +755,7 @@ export default function Jobs() {
   });
 
   const activeSearchCount = rawJobsData?.length ?? 0;
-  const activeJobCountQuery = useQuery({
-    queryKey: ["active-job-count"],
-    staleTime: 300_000,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
+  const roleCounts = useRoleCounts();
 
   const { data: searchCoverage } = useQuery({
     queryKey: ["jobs-search-coverage", debouncedSearch],
@@ -1261,12 +1255,19 @@ export default function Jobs() {
   );
 
   const total = visibleJobs.length;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // A role shown in Top picks isn't repeated in the list right under it.
+  const picksShown = topPicks.length > 0 && !debouncedSearch.trim() && !picksHidden;
+  const listJobs = useMemo(() => {
+    if (!picksShown) return visibleJobs;
+    const pickIds = new Set(topPicks.map((job) => job.id));
+    return visibleJobs.filter((job) => !pickIds.has(job.id));
+  }, [picksShown, topPicks, visibleJobs]);
+  const totalPages = Math.max(1, Math.ceil(listJobs.length / PAGE_SIZE));
 
   const jobs = useMemo(() => {
     const start = page * PAGE_SIZE;
-    return visibleJobs.slice(start, start + PAGE_SIZE);
-  }, [page, visibleJobs]);
+    return listJobs.slice(start, start + PAGE_SIZE);
+  }, [page, listJobs]);
 
   useEffect(() => {
     setPage(0);
@@ -1760,7 +1761,7 @@ export default function Jobs() {
                 ? `${pluralizeJobs(total)} closing this week`
                 : deadlineFocus === "upcoming"
                   ? `${pluralizeJobs(total)} with upcoming deadlines`
-                  : pluralizeJobs(total)}
+                  : exploreCountLabel(total, lens === "broad" ? roleCounts.data?.eligible : undefined)}
           </p>
         </div>
         <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Lens">
@@ -1801,7 +1802,7 @@ export default function Jobs() {
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search roles or companies"
+              placeholder="Search roles"
               aria-label="Search roles or companies"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -2029,7 +2030,8 @@ export default function Jobs() {
           ) : null}
         </div>
 
-        <div className="-mx-4 flex items-center gap-x-4 gap-y-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>div]:shrink-0 [&>div]:flex-nowrap sm:[&>div]:flex-wrap">
+        {/* Phones: one row that scrolls sideways, faded at the right edge so it reads as "more this way". */}
+        <div className="-mx-4 flex items-center gap-x-4 gap-y-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] [&>div]:shrink-0 [&>div]:flex-nowrap sm:[&>div]:flex-wrap">
           <CountryChips selected={countries} onChange={changeCountries} />
           <CompanyChips scope={companyScope} onChange={changeCompanyScope} />
         </div>
@@ -2232,14 +2234,14 @@ export default function Jobs() {
               <div className="space-y-3 px-6 py-16 text-center">
                 <Search className="mx-auto h-8 w-8 text-muted-foreground/50" />
                 <p className="text-sm font-medium">
-                  {(activeJobCountQuery.data ?? 0) === 0
+                  {(roleCounts.data?.scanned ?? 0) === 0
                     ? "No active jobs are available yet"
                     : debouncedSearch.trim()
                       ? `No results for “${debouncedSearch.trim()}”`
                       : "No jobs match these filters"}
                 </p>
                 <p className="mx-auto max-w-md text-xs text-muted-foreground">
-                  {(activeJobCountQuery.data ?? 0) === 0
+                  {(roleCounts.data?.scanned ?? 0) === 0
                     ? "Connected sources are still being populated. Try again after the next ingestion cycle."
                     : searchParams.get("coverage") === "1" && coverageBanner
                       ? coverageBanner.body
@@ -2251,7 +2253,7 @@ export default function Jobs() {
                             : "Try clearing the search or resetting filters."
                         : "Reset the filters to return to the recommended For You view."}
                 </p>
-                {(activeJobCountQuery.data ?? 0) > 0 ? (
+                {(roleCounts.data?.scanned ?? 0) > 0 ? (
                   <div className="flex justify-center gap-2">
                     {debouncedSearch.trim() ? (
                       <Button variant="outline" size="sm" onClick={() => setSearch("")}>
@@ -2301,6 +2303,7 @@ export default function Jobs() {
                             company_tier: job.company_tier,
                             application_deadline: job.application_deadline,
                             published_at: publishedAt,
+                            reason_codes: Array.isArray(job.reason_codes) ? (job.reason_codes as string[]) : null,
                           }}
                           applyUrl={applyUrl}
                           onApply={() =>
@@ -2474,6 +2477,9 @@ export default function Jobs() {
                             </span>
                           ) : null}
                         </p>
+                        <div className="mt-2">
+                          <JobFlagTags reasonCodes={detail.reason_codes as string[] | null | undefined} />
+                        </div>
                       </div>
                       <Button
                         variant="ghost"

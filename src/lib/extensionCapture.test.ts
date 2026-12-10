@@ -12,6 +12,7 @@ import {
   parseLinkedInDocumentTitle,
   sanitizeRecruiterName,
   shouldShowCaptureFab,
+  isSweJobsAppUrl,
 } from "@/lib/extensionCapture";
 
 describe("extensionCapture", () => {
@@ -103,5 +104,15 @@ describe("extensionCapture", () => {
     );
     expect(shouldShowCaptureFab("https://hedvig.teamtailor.com/jobs/123")).toBe(true);
     expect(shouldShowCaptureFab("https://example.com/blog")).toBe(false);
+  });
+
+  it("never puts the capture button on SweJobs itself (it covered Save on Profile)", () => {
+    expect(isSweJobsAppUrl("https://swejobs.vercel.app/profile")).toBe(true);
+    expect(isSweJobsAppUrl("https://swejobs-git-feat-trust-fixes-tejaswaths-projects.vercel.app/jobs")).toBe(true);
+    expect(isSweJobsAppUrl("http://localhost:8080/profile")).toBe(true);
+    expect(isSweJobsAppUrl("https://boards.greenhouse.io/swejobs/jobs/1")).toBe(false);
+    expect(isSweJobsAppUrl("https://notswejobs.vercel.app/")).toBe(false);
+    expect(isSweJobsAppUrl("http://localhost:3000/apply")).toBe(false);
+    expect(isSweJobsAppUrl(null)).toBe(false);
   });
 });

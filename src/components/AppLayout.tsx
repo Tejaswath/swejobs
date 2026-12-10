@@ -64,6 +64,13 @@ const MORE_ITEMS: NavItem[] = [
   { path: "/privacy", label: "Privacy", icon: ShieldCheck },
 ];
 
+/** Admin is for whoever runs the pipeline: an account given the admin role (app_metadata is set server-side only), or local dev. */
+function canSeeAdmin(user: { app_metadata?: Record<string, unknown> } | null): boolean {
+  if (import.meta.env.MODE === "development") return true;
+  const meta = user?.app_metadata ?? {};
+  return meta.role === "admin" || (Array.isArray(meta.roles) && meta.roles.includes("admin"));
+}
+
 function isActivePath(pathname: string, path: string) {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
@@ -82,7 +89,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const userEmail = user?.email ?? "";
   const userInitial = userEmail.charAt(0).toUpperCase() || "U";
   const navItems = user ? SIGNED_IN_NAV : SIGNED_OUT_NAV;
-  const moreItems = user ? [...MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }] : MORE_ITEMS;
+  const moreItems = user && canSeeAdmin(user) ? [...MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }] : MORE_ITEMS;
   const commandItems = [...navItems, ...moreItems];
 
   useEffect(() => {

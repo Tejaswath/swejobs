@@ -251,6 +251,7 @@ SENIOR_PATTERNS: tuple[str, ...] = (
     r"\bseasoned\b",
     r"\bmanager\b",
     r"\bhead of\b",
+    r"\bchief\b",
     r"\berfaren\b",
     r"\berfarna\b",
     r"\berfaret\b",
@@ -628,7 +629,8 @@ def _pick_role_family(text: str, headline: str) -> tuple[str, int, float, str]:
         if _matches(SOFTWARE_GENERIC_FALLBACK_PATTERNS, headline) > 0:
             return "software_engineering", 1, 0.9, "role_family_title_signal"
         if _matches(GENERIC_ENGINEERING_TITLE_PATTERNS, headline) > 0:
-            full_text_hits = {family: _matches(patterns, text) for family, patterns in ROLE_PATTERNS.items()}
+            # "Full stack" in ad text is too loose to name a family ("the full stack of our data center").
+            full_text_hits = {family: _matches(patterns, text) for family, patterns in ROLE_PATTERNS.items() if family != "full_stack"}
             full_text_max = max(full_text_hits.values() or [0])
             if full_text_max > 0:
                 candidates = [name for name, hits in full_text_hits.items() if hits == full_text_max]

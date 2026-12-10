@@ -49,7 +49,7 @@ describe("PersonalDetailsForm", () => {
     const first = await screen.findByDisplayValue("Alex");
     const save = screen.getByRole("button", { name: "Save profile" });
     expect(save).toBeDisabled();
-    expect(screen.getByText("Saved as Alex Berg")).toBeInTheDocument();
+    expect(screen.getByText("All changes saved")).toBeInTheDocument();
 
     fireEvent.change(first, { target: { value: "Alexa" } });
     expect(save).toBeEnabled();

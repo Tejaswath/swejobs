@@ -44,6 +44,17 @@ describe("JobListCard", () => {
     expect(screen.getByText("2d")).toBeInTheDocument();
   });
 
+  it("tags roles the pipeline isn't sure you can apply to", () => {
+    renderCard({ job: { ...baseJob, reason_codes: ["lang:sv", "check:clearance"] } });
+    expect(screen.getByText("Check: may need Swedish")).toHaveAttribute("title", expect.stringMatching(/written in Swedish/));
+    expect(screen.getByText("Check: may need clearance")).toBeInTheDocument();
+  });
+
+  it("shows no check tag on a clean role", () => {
+    renderCard({ job: { ...baseJob, reason_codes: ["language_matched"] } });
+    expect(screen.queryByText(/^Check:/)).not.toBeInTheDocument();
+  });
+
   it("marks postings under a day old with a quiet new dot", () => {
     renderCard({ job: { ...baseJob, published_at: new Date(now - 3_600_000).toISOString() } });
     expect(screen.getByLabelText("New today")).toBeInTheDocument();

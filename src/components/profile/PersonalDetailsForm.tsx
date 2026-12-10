@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,8 +106,8 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
         description="How you appear on applications."
         action={
           defaultResume ? (
-            <Button type="button" variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={applyResumeSuggestions}>
-              Fill from CV
+            <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={applyResumeSuggestions}>
+              <FileText className="h-3.5 w-3.5" aria-hidden /> Fill from CV
             </Button>
           ) : null
         }
@@ -147,7 +148,7 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
 
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
         <p className="text-meta text-muted-foreground" aria-live="polite">
-          {saveMutation.isPending ? "Saving…" : dirty ? "Unsaved changes" : normalized.full_name ? `Saved as ${normalized.full_name}` : "Not saved yet"}
+          {saveMutation.isPending ? "Saving…" : dirty ? "Unsaved changes" : normalized.full_name ? "All changes saved" : "Not saved yet"}
         </p>
         <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !dirty}>
           Save profile

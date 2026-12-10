@@ -18,6 +18,13 @@ describe("selectTopPicks", () => {
     expect(selectTopPicks(jobs, { limit: 6 }).map((job) => job.id)).toEqual([1, 2, 4]);
   });
 
+  it("never features a role you may not be able to apply to (Swedish ad, defence work)", () => {
+    const swedish = { ...grad(1, "AFRY"), reason_codes: ["lang:sv"] };
+    const defence = { ...grad(2, "Saab"), reason_codes: ["check:clearance"] };
+    const clean = { ...grad(3, "Arm"), reason_codes: ["language_matched"] };
+    expect(selectTopPicks([swedish, defence, clean], { limit: 6 }).map((job) => job.id)).toEqual([3]);
+  });
+
   it("skips roles already applied to", () => {
     expect(selectTopPicks([grad(1, "Arm"), grad(2, "Saab")], { limit: 6, exclude: new Set([1]) }).map((job) => job.id)).toEqual([2]);
   });

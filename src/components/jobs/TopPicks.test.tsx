@@ -35,6 +35,24 @@ describe("TopPicks", () => {
     expect(onHide).toHaveBeenCalledWith(job);
   });
 
+  it("on a phone shows one pick and a See more button instead of a sideways scroll", () => {
+    const three = [job, { ...job, id: 8, headline: "Graduate Data Engineer" }, { ...job, id: 9, headline: "Graduate ML Engineer" }];
+    render(<TopPicks jobs={three} renderOpen={(_job, children, className) => <a href="#role" className={className}>{children}</a>} />);
+    const items = within(screen.getByRole("list", { name: "Top picks" })).getAllByRole("listitem");
+    expect(items[0]).not.toHaveClass("hidden");
+    expect(items[1]).toHaveClass("hidden", "sm:flex");
+    expect(screen.getByRole("list", { name: "Top picks" })).not.toHaveClass("overflow-x-auto");
+
+    fireEvent.click(screen.getByRole("button", { name: "See 2 more" }));
+    expect(items[1]).not.toHaveClass("hidden");
+    expect(screen.queryByRole("button", { name: "See 2 more" })).not.toBeInTheDocument();
+  });
+
+  it("shows no See more button for a single pick", () => {
+    render(<TopPicks jobs={[job]} renderOpen={(_job, children, className) => <a href="#role" className={className}>{children}</a>} />);
+    expect(screen.queryByRole("button", { name: /^See \d+ more$/ })).not.toBeInTheDocument();
+  });
+
   it("shows only Apply when no quick actions are wired", () => {
     render(<TopPicks jobs={[job]} renderOpen={(_job, children, className) => <a href="#role" className={className}>{children}</a>} />);
     expect(screen.queryByRole("button", { name: /Not relevant/ })).not.toBeInTheDocument();

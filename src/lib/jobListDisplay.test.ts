@@ -82,7 +82,7 @@ describe("posting freshness helpers", () => {
   const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
 
   it("labels posting age compactly", () => {
-    expect(postedAgeShort(hoursAgo(0.2), now)).toBe("now");
+    expect(postedAgeShort(hoursAgo(0.2), now)).toBe("<1h");
     expect(postedAgeShort(hoursAgo(3), now)).toBe("3h");
     expect(postedAgeShort(hoursAgo(48), now)).toBe("2d");
     expect(postedAgeShort(hoursAgo(15 * 24), now)).toBe("2w");

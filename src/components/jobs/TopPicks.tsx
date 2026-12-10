@@ -1,6 +1,6 @@
 import { ArrowUpRight, CheckCircle2, EyeOff, Flame } from "lucide-react";
 import { applyHref } from "@/lib/applyLink";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { LikeButton } from "@/components/jobs/LikeButton";
 import { PickBadges } from "@/components/jobs/PickBadges";
@@ -60,6 +60,8 @@ export function TopPicks<T extends PickJob>({
   likedIds,
   onToggleLike,
 }: TopPicksProps<T>) {
+  // Phones show the best pick and a "See N more" button; wider screens show the grid.
+  const [showAll, setShowAll] = useState(false);
   if (jobs.length === 0) return null;
   return (
     <section className={cn("space-y-3", className)} aria-labelledby="top-picks-title">
@@ -74,10 +76,10 @@ export function TopPicks<T extends PickJob>({
         {action}
       </div>
       <ul
-        className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-3"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         aria-label="Top picks"
       >
-        {jobs.map((job) => {
+        {jobs.map((job, index) => {
           const company = companyDisplayName(job.company_canonical ?? null, job.employer_name ?? null);
           const place = listLocationHint(job);
           const age = postedAgeShort(job.published_at ?? null);
@@ -87,7 +89,8 @@ export function TopPicks<T extends PickJob>({
             <li
               key={job.id}
               className={cn(
-                "group relative flex w-[85%] shrink-0 snap-start flex-col rounded-xl border border-border bg-card shadow-card transition-colors hover:border-primary/40 sm:w-auto",
+                "group relative flex min-w-0 flex-col rounded-xl border border-border bg-card shadow-card transition-colors hover:border-primary/40",
+                index > 0 && !showAll && "hidden sm:flex",
                 compact ? "p-3" : "p-4",
               )}
             >
@@ -171,6 +174,11 @@ export function TopPicks<T extends PickJob>({
           );
         })}
       </ul>
+      {jobs.length > 1 && !showAll ? (
+        <button type="button" onClick={() => setShowAll(true)} className="text-meta font-medium text-primary hover:underline sm:hidden">
+          See {jobs.length - 1} more
+        </button>
+      ) : null}
     </section>
   );
 }
