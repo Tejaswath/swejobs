@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 
+import { TopPicks } from "@/components/jobs/TopPicks";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { eligibilityNote, experienceLabel, experienceTier, joinLabels } from "@/lib/experienceTier";
-import { compareForOwner } from "@/lib/ownerRanking";
+import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
 import { formatDeadlineDisplay, jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
 import { toLocalIsoDate } from "@/lib/outreach";
@@ -40,7 +41,7 @@ type TodayJob = {
 };
 
 const JOB_COLUMNS =
-  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program, reason_codes, swedish_required, citizenship_required, security_clearance_required";
+  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program, reason_codes, swedish_required, citizenship_required, security_clearance_required, company_tier, consultancy_flag, municipality, remote_flag";
 const NEW_LIMIT = 8;
 const FRESH_MS = 72 * 3_600_000;
 
@@ -89,6 +90,21 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     },
   });
 
+  // Top picks look back three weeks: a sponsor or graduate programme is worth it even if not brand new.
+  const picksSince = new Date(Math.floor((Date.now() - 21 * 86_400_000) / 3_600_000) * 3_600_000).toISOString();
+  const picksQuery = useQuery({
+    queryKey: ["today-picks", picksSince],
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await baseJobsQuery()
+        .gte("published_at", picksSince)
+        .order("published_at", { ascending: false })
+        .limit(400);
+      if (error) throw error;
+      return (data ?? []) as TodayJob[];
+    },
+  });
+
   // Always the last three days: being early matters more than what you saw last time.
   const since = new Date(Math.floor((Date.now() - FRESH_MS) / 3_600_000) * 3_600_000).toISOString();
   const newJobsQuery = useQuery({
@@ -119,6 +135,11 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     .filter((job) => !appliedJobIds.has(job.id) && experienceTier(job) < 3)
     .sort(compareForOwner)
     .slice(0, NEW_LIMIT);
+
+  const picks = useMemo(
+    () => selectTopPicks(picksQuery.data ?? [], { limit: 6, exclude: appliedJobIds }),
+    [picksQuery.data, appliedJobIds],
+  );
 
   const followUps = useMemo(() => {
     const recruiters = new Map((recruitersQuery.data ?? []).map((recruiter) => [recruiter.id, recruiter]));
@@ -187,6 +208,20 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
           ))}
         </div>
       ) : null}
+
+      <TopPicks
+        jobs={picks}
+        renderOpen={(job, children, className) => (
+          <Link to={`/jobs?selected=${job.id}`} className={className}>
+            {children}
+          </Link>
+        )}
+        action={
+          <Link to="/jobs" className="flex shrink-0 items-center gap-1 text-meta font-medium text-primary hover:underline">
+            All roles <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">

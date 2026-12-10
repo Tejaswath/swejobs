@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -51,7 +51,8 @@ describe("Today", () => {
 
     expect(await screen.findAllByText("Backend Engineer")).not.toHaveLength(0);
     // Compact deadline in rows; 2 days or fewer is the only red.
-    const closingIn2 = screen.getByText(/^Closes (?!today|tomorrow)/);
+    const closingList = screen.getByRole("list", { name: "Closing this week" });
+    const closingIn2 = within(closingList).getByText(/^Closes (?!today|tomorrow)/);
     expect(closingIn2.className).toContain("text-danger");
     expect(screen.queryByText(/Closes tomorrow/)).not.toBeInTheDocument(); // King role already applied to
     expect(screen.getByText("Platform Engineer")).toBeInTheDocument();
@@ -69,10 +70,27 @@ describe("Today", () => {
     );
 
     expect(await screen.findByRole("heading", { name: /Fresh roles/ })).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
+    const fresh = await screen.findByRole("list", { name: "Fresh roles" });
+    expect(within(fresh).getByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
   });
 
-  it("hides senior roles and lists no-experience roles first", async () => {
+  it("highlights top picks above the lists, with the reason they're worth it", async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <Today previousVisitIso={null} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    const picks = await screen.findByRole("list", { name: "Top picks" });
+    expect(within(picks).getByText("Backend Engineer")).toBeInTheDocument();
+    expect(within(picks).getByText("Target company")).toBeInTheDocument();
+    // Senior roles and roles you already applied to never make the cut.
+    expect(within(picks).queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
+    expect(within(picks).queryByText("Game Dev")).not.toBeInTheDocument();
+  });
+
+  it("hides senior roles and lists top picks (Spotify is a target company) before no-experience roles", async () => {
     render(
       <MemoryRouter>
         <QueryClientProvider client={new QueryClient()}>
@@ -83,7 +101,7 @@ describe("Today", () => {
 
     const fresh = await screen.findByRole("list", { name: "Fresh roles" });
     const titles = Array.from(fresh.querySelectorAll("a[aria-label^='Apply to']")).map((link) => link.getAttribute("aria-label"));
-    expect(titles).toEqual(["Apply to Graduate Developer", "Apply to Backend Engineer"]);
+    expect(titles).toEqual(["Apply to Backend Engineer", "Apply to Graduate Developer"]);
     expect(screen.queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
     expect(screen.getByText("No experience")).toBeInTheDocument();
   });

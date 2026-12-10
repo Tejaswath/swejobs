@@ -127,8 +127,7 @@ export default function Consultancies() {
           <OutreachSegments />
         </div>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">
-          Consultancies hire juniors all year and place them with clients. Firms with roles open to you come first, newest
-          roles on top. {jobsQuery.data ? `${withRoles} of ${rows.length} have junior roles open to you today.` : null}
+          {jobsQuery.data ? `${withRoles} of ${rows.length} firms have junior roles open to you.` : "Firms that hire juniors all year."}
         </p>
 
         <div className="mt-4">

@@ -2,6 +2,7 @@ import { ArrowUpRight, Bookmark, CheckCircle2, EyeOff, Star } from "lucide-react
 import type { KeyboardEvent } from "react";
 
 import { FitIndicator } from "@/components/jobs/FitIndicator";
+import { PickBadges } from "@/components/jobs/PickBadges";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { StatusDot } from "@/components/ui/status-dot";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import {
   listLocationHint,
   postedAgeShort,
 } from "@/lib/jobListDisplay";
+import type { TopPick } from "@/lib/topPick";
 import { cn } from "@/lib/utils";
 
 export type JobListCardJob = {
@@ -38,6 +40,8 @@ export type JobListCardProps = {
   sectorLabel?: string | null;
   /** Sponsors / Likely sponsors / No sponsorship; nothing when unknown. */
   visa?: { tier: string; label: string | null; reason: string | null } | null;
+  /** Sponsors visa / graduate programme / target company: highlighted and badged. */
+  pick?: TopPick | null;
   isSelected: boolean;
   isSeen: boolean;
   isApplied: boolean;
@@ -57,6 +61,7 @@ export function JobListCard({
   careerLabel,
   sectorLabel,
   visa,
+  pick = null,
   isSelected,
   isSeen,
   isApplied,
@@ -109,7 +114,9 @@ export function JobListCard({
           "relative flex cursor-pointer gap-3 border-b border-border px-4 py-3 transition-colors duration-150 focus:outline-none focus-visible:bg-accent/60",
           isSelected
             ? "bg-accent before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary"
-            : "hover:bg-accent/60",
+            : pick
+              ? "bg-primary/[0.04] hover:bg-accent/60 before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary/60"
+              : "hover:bg-accent/60",
         )}
       >
         <CompanyAvatar name={displayEmployer || "?"} size="sm" className="mt-0.5" />
@@ -144,10 +151,11 @@ export function JobListCard({
             ) : null}
           </p>
 
-          <div className="mt-2 flex min-h-5 items-center gap-1.5">
+          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5">
+            <PickBadges pick={pick} max={1} />
             {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
-            {sectorLabel ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
-            {visa?.label ? (
+            {sectorLabel && !pick ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
+            {visa?.label && !(pick && visa.tier === "sponsor") ? (
               <Badge
                 variant="neutral"
                 title={visa.reason ?? undefined}

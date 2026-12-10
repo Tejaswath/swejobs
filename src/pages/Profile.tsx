@@ -321,7 +321,7 @@ export default function Profile() {
       <div className="mx-auto max-w-3xl">
         <div className="pb-2">
           <h1 className="text-title">Profile</h1>
-          <p className="mt-1 text-meta text-muted-foreground">Your CV and details fill applications and cover letters. Only you can see them.</p>
+          <p className="mt-1 text-meta text-muted-foreground">Fills applications and cover letters. Private to you.</p>
         </div>
 
         <div className="divide-y divide-border">

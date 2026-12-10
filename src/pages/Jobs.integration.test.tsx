@@ -149,6 +149,8 @@ vi.mock("@/integrations/supabase/client", () => ({
 describe("Jobs page", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    // These tests look at the list and panel; the Top picks row repeats titles above them.
+    window.localStorage.setItem("swejobs:picks-hidden", "1");
     supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
     supabase.setResumeRows([
       {
