@@ -4,7 +4,7 @@ import json
 import logging
 import re
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
+from typing import Callable, Any
 from zoneinfo import ZoneInfo
 
 from .classify import classify_job
@@ -12,6 +12,7 @@ from .jobtech import JobTechClient
 from .normalize import looks_english, normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
 from .sources.base import CompanyFeed, FeedFetchResult, country_code_for_job, load_company_feeds
+from .sources.ericsson_liveness import ericsson_invite_id, ericsson_posting_exists
 from .v3_runtime import register_missing_feeds
 from .sources.ashby import fetch_ashby_jobs
 from .sources.greenhouse import fetch_greenhouse_jobs
@@ -1907,6 +1908,36 @@ class IngestionPipeline:
             }
         )
         return report
+
+    def deactivate_closed_employer_postings(
+        self,
+        *,
+        exists: Callable[[str], bool | None] | None = None,
+        max_checks: int = 60,
+    ) -> dict[str, Any]:
+        """Hide Platsbanken ads whose employer posting is confirmed gone (Ericsson for now).
+
+        Only a definite "not listed" hides a job; a failed or unclear check leaves it alone.
+        """
+        check = exists or ericsson_posting_exists
+        rows = self.storage.fetch_active_jobs_with_url_like("%jobs.ericsson.com/%", limit=max_checks)
+        closed_rows: list[dict[str, Any]] = []
+        checked = unknown = 0
+        for row in rows:
+            job_id = ericsson_invite_id(row.get("source_url"))
+            if not job_id:
+                continue
+            checked += 1
+            result = check(job_id)
+            if result is None:
+                unknown += 1
+            elif result is False:
+                closed_rows.append(row)
+        if closed_rows:
+            removed_at = datetime.now(UTC).isoformat()
+            self.storage.deactivate_jobs([int(row["id"]) for row in closed_rows], removed_at=removed_at)
+            self.storage.insert_job_events(self._build_removed_events_from_existing(rows=closed_rows, event_time=removed_at))
+        return {"checked": checked, "closed": len(closed_rows), "unknown": unknown}
 
     def maybe_expire_jobs_past_deadline(
         self,
