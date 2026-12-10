@@ -206,3 +206,24 @@ describe("fetchFreshRoles", () => {
     expect(roles.map((item) => item.company)).toEqual(["Acme"]);
   });
 });
+
+describe("mergeFreshRoles and junk", () => {
+  const now = Date.parse("2026-12-08T12:00:00Z");
+
+  it("drops posts whose role is a web address, sales or commission-only, and keeps building roles", () => {
+    const merged = mergeFreshRoles(
+      [
+        role({ id: "url", company: "Lucia", source: "whoishiring", role: "luciaprotocol.com", postedAt: now - 1000 }),
+        role({ id: "closer", company: "Growth Co", source: "whoishiring", role: "Commission-only Closer / Setter", postedAt: now - 2000 }),
+        role({ id: "ae", company: "SalesCo", source: "whoishiring", role: "Account Executive", postedAt: now - 3000 }),
+        role({ id: "sdr", company: "Pipe", source: "hn", role: "Sales Development Representative", postedAt: now - 4000 }),
+        role({ id: "ops", company: "Ops Inc", source: "whoishiring", role: "Office Manager", postedAt: now - 5000 }),
+        role({ id: "eng", company: "Zeit AI", source: "whoishiring", role: "Founding Engineer", postedAt: now - 6000 }),
+        role({ id: "sol", company: "Legal AI", source: "whoishiring", role: "Solutions Engineer", postedAt: now - 7000 }),
+        role({ id: "open", company: "Quiet Co", source: "hn", role: "", postedAt: now - 8000 }),
+      ],
+      { now },
+    );
+    expect(merged.map((item) => item.id)).toEqual(["eng", "sol", "open"]);
+  });
+});

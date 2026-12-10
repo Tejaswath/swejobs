@@ -81,6 +81,14 @@ role_families:
     - säljare
     - saljare
     - sales
+    # Sales roles, including "solutions" roles that are really sales (owner, 2026-12-10).
+    - presales
+    - pre sales
+    - account executive
+    - business development
+    - closer
+    - appointment setter
+    - commission only
     - support
     - biomedical
     - biomed
