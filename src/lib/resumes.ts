@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, Tables } from "@/integrations/supabase/types";
+import type { DraftAttachment } from "@/lib/appsScript";
 import { toDisplayError } from "@/lib/errors";
+import { blobToBase64 } from "@/lib/reachHuman";
 
 export const RESUME_BUCKET = "resume-files";
 export const MAX_RESUME_FILE_BYTES = 3 * 1024 * 1024;
@@ -191,4 +193,30 @@ export async function openResumeDownload(
   if (error) throw toDisplayError(error, "Could not create a download link for this resume.");
 
   window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+}
+
+/** The CV drafts carry: the default one, else the newest. */
+export async function fetchDefaultResume(supabase: SupabaseClient<Database>, userId: string) {
+  const { data } = await supabase
+    .from("resume_versions")
+    .select("label, file_name, storage_path, mime_type, is_default, created_at")
+    .eq("user_id", userId)
+    .order("is_default", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data ?? null;
+}
+
+/** The default CV as base64 for the Gmail script (sent in the POST body, never in a URL). Null without a CV. */
+export async function defaultResumeAttachment(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+): Promise<{ fileName: string; attachment: DraftAttachment } | null> {
+  const resume = await fetchDefaultResume(supabase, userId);
+  if (!resume?.storage_path) return null;
+  const { data: file } = await supabase.storage.from(RESUME_BUCKET).download(resume.storage_path);
+  if (!file) return null;
+  const fileName = resume.file_name || "CV.pdf";
+  return { fileName, attachment: { name: fileName, mimeType: resume.mime_type || "application/pdf", base64: await blobToBase64(file) } };
 }
