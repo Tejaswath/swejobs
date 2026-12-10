@@ -12,6 +12,14 @@ describe("TagLine", () => {
     expect(screen.getByText("Graduate").className).not.toMatch(/border|rounded|bg-/);
   });
 
+  it("keeps each dot with the tag before it, so a wrapped line never starts with a dot", () => {
+    render(<TagLine tags={[{ key: "a", label: "Graduate programme" }, { key: "b", label: "No experience" }]} />);
+    const first = screen.getByText("Graduate programme").parentElement!;
+    expect(first.className).toContain("whitespace-nowrap");
+    expect(first).toHaveTextContent(/^Graduate programme\s*·$/);
+    expect(screen.getByText("No experience").parentElement).toHaveTextContent(/^No experience$/);
+  });
+
   it("colours only the first coloured tag", () => {
     render(
       <TagLine tags={[{ key: "visa", label: "Sponsors visa", tone: "sponsor" }, { key: "deadline", label: "Closes Fri", tone: "soon" }]} />,

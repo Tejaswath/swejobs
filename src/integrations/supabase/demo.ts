@@ -19,7 +19,7 @@ const DEMO_USER = {
   aud: "authenticated",
   role: "authenticated",
   app_metadata: {},
-  user_metadata: {},
+  user_metadata: { search_deadline: dateIn(67) } as Record<string, unknown>,
   created_at: daysAgo(60),
 };
 
@@ -297,12 +297,21 @@ export function isDemoModeEnabled(): boolean {
 export function createDemoClient<T extends SupabaseClient>(real: T): T {
   const store = seed();
   const userTables = new Set(Object.keys(store));
+  const listeners = new Set<(event: string, session: unknown) => void>();
   const auth = {
     getSession: async () => ({ data: { session: DEMO_SESSION }, error: null }),
     getUser: async () => ({ data: { user: DEMO_USER }, error: null }),
     onAuthStateChange: (callback: (event: string, session: unknown) => void) => {
+      listeners.add(callback);
       window.setTimeout(() => callback("INITIAL_SESSION", DEMO_SESSION), 0);
-      return { data: { subscription: { unsubscribe: () => undefined } } };
+      return { data: { subscription: { unsubscribe: () => void listeners.delete(callback) } } };
+    },
+    // Profile settings kept on the account (the search deadline): in-memory for the demo.
+    updateUser: async ({ data }: { data?: Record<string, unknown> }) => {
+      DEMO_USER.user_metadata = { ...DEMO_USER.user_metadata, ...(data ?? {}) };
+      const session = { ...DEMO_SESSION, user: { ...DEMO_USER } };
+      listeners.forEach((listener) => listener("USER_UPDATED", session));
+      return { data: { user: DEMO_USER }, error: null };
     },
     signOut: async () => {
       window.localStorage.removeItem("swejobs.demo");

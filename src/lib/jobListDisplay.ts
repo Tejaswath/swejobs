@@ -202,11 +202,11 @@ export function formatDeadlineDisplay(deadline: string | null | undefined): stri
 }
 
 /** Short deadline for rows: "Closes today", "Closes Fri" this week, "Closes 24 Dec" later; null when unknown or past. */
-export function deadlineShort(deadline: string | null | undefined): string | null {
+export function deadlineShort(deadline: string | null | undefined, now: Date = new Date()): string | null {
   if (!deadline) return null;
-  const parsed = new Date(`${deadline}T00:00:00`);
+  const parsed = new Date(`${deadline.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return null;
-  const today = startOfLocalDay(new Date());
+  const today = startOfLocalDay(now);
   const targetDay = startOfLocalDay(parsed);
   const diffDays = Math.round((targetDay.getTime() - today.getTime()) / 86_400_000);
   if (diffDays < 0) return null;

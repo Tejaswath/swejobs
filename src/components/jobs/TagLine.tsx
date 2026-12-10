@@ -1,5 +1,3 @@
-import { Fragment } from "react";
-
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,17 +30,18 @@ export function TagLine({ tags, className }: { tags: readonly Tag[]; className?:
           if (colourUsed) tone = undefined;
           colourUsed = true;
         }
+        // The dot rides with the tag before it, so a wrapped line starts with a tag, not a dot.
         return (
-          <Fragment key={tag.key}>
-            {index > 0 ? (
+          <span key={tag.key} className="inline-flex items-center gap-x-1.5 whitespace-nowrap">
+            <span title={tag.title} className={cn(tone ? TONE_CLASS[tone] : null)}>
+              {tag.label}
+            </span>
+            {index < tags.length - 1 ? (
               <span aria-hidden className="text-muted-foreground/50">
                 ·
               </span>
             ) : null}
-            <span title={tag.title} className={cn("whitespace-nowrap", tone ? TONE_CLASS[tone] : null)}>
-              {tag.label}
-            </span>
-          </Fragment>
+          </span>
         );
       })}
     </span>

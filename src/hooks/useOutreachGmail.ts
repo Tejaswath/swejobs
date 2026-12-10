@@ -58,20 +58,25 @@ async function ensureRecruiter(userId: string, row: OutreachRow): Promise<string
   return data.id;
 }
 
+/** Which Gmail the script runs as, so "Open draft" opens that mailbox even when it isn't Chrome's first account. */
+export function useGmailAccount(settings: OutreachSettings | null | undefined, enabled = true) {
+  const connected = !!settings?.apps_script_url && !!settings?.apps_script_secret;
+  return useQuery({
+    queryKey: ["gmail-account", settings?.apps_script_url],
+    enabled: connected && enabled,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => (await createAppsScriptClient(settings!.apps_script_url!, settings!.apps_script_secret!).ping()).email,
+  });
+}
+
 export function useOutreachGmail(userId: string | undefined, rows: OutreachRow[]) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const settingsQuery = useOutreachSettings(userId);
   const settings = settingsQuery.data ?? null;
   const connected = !!settings?.apps_script_url && !!settings?.apps_script_secret;
-  // Which Gmail the script runs as, so "Open draft" opens that mailbox even when it isn't Chrome's first account.
-  const accountQuery = useQuery({
-    queryKey: ["gmail-account", settings?.apps_script_url],
-    enabled: connected,
-    staleTime: Infinity,
-    retry: false,
-    queryFn: async () => (await createAppsScriptClient(settings!.apps_script_url!, settings!.apps_script_secret!).ping()).email,
-  });
+  const accountQuery = useGmailAccount(settings);
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["startup-outreach", userId] });
     void queryClient.invalidateQueries({ queryKey: ["recruiters", userId] });

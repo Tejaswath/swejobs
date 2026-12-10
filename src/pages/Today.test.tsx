@@ -1,17 +1,18 @@
 import { render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const day = 86_400_000;
 const iso = (offsetDays: number) => {
   const d = new Date(Date.now() + offsetDays * day);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+const ago = (days: number) => new Date(Date.now() - days * day).toISOString();
 
-const tables: Record<string, unknown[]> = {
+const baseTables = (): Record<string, unknown[]> => ({
   applications: [
-    { id: "a1", status: "applied", company: "Klarna", job_title: "Platform Engineer", applied_at: new Date(Date.now() - 9 * day).toISOString(), updated_at: new Date(Date.now() - 9 * day).toISOString(), job_id: 99 },
+    { id: "a1", status: "applied", company: "Klarna", job_title: "Platform Engineer", applied_at: ago(15), updated_at: ago(15), job_id: 99 },
     { id: "a2", status: "applied", company: "King", job_title: "Game Dev", applied_at: new Date().toISOString(), updated_at: new Date().toISOString(), job_id: 7 },
   ],
   jobs: [
@@ -20,18 +21,36 @@ const tables: Record<string, unknown[]> = {
     { id: 20, headline: "Senior Platform Engineer", headline_en: null, lang: "en", employer_name: "Acme", company_canonical: "acme", application_deadline: iso(3), published_at: new Date().toISOString(), career_stage: "senior" },
     { id: 21, headline: "Graduate Developer", headline_en: null, lang: "en", employer_name: "Volvo", company_canonical: "volvo", application_deadline: null, published_at: new Date(Date.now() - 3_600_000).toISOString(), career_stage: "graduate", years_required_min: 0, source_url: "https://volvo.com/jobs/21" },
   ],
-};
+  tracked_jobs: [
+    {
+      id: 5,
+      job_id: 30,
+      status: "saved",
+      created_at: ago(3),
+      updated_at: ago(3),
+      jobs: { id: 30, headline: "Data Engineer", headline_en: null, lang: "en", employer_name: "Tink", company_canonical: "tink", municipality: "Stockholm", source_url: "https://tink.com/jobs/30", application_deadline: null },
+    },
+  ],
+  startup_outreach: [
+    { id: "o1", status: "drafted", company_name: "Mistral", founder_name: "Ada", gmail_message_id: "r-123", score: 1 },
+    { id: "o2", status: "queued", company_name: "Lovable", founder_name: "Bo", gmail_message_id: null, score: 1 },
+  ],
+});
+
+let tables = baseTables();
 
 function chain(table: string) {
-  const result = { data: tables[table] ?? [], error: null };
+  const result = { data: tables[table] ?? [], error: null, count: (tables[table] ?? []).length };
   const proxy: Record<string, unknown> = {};
-  for (const method of ["select", "eq", "gte", "lte", "order", "limit"]) proxy[method] = () => proxy;
+  for (const method of ["select", "eq", "gte", "lte", "order", "limit", "in", "not"]) proxy[method] = () => proxy;
+  proxy.maybeSingle = async () => ({ data: null, error: null });
   proxy.then = (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve);
   return proxy;
 }
 
+const auth = vi.hoisted(() => ({ user: { id: "user-1", user_metadata: {} as Record<string, unknown> } }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: (table: string) => chain(table) } }));
-vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" } }) }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: auth.user }) }));
 vi.mock("@/hooks/useOutreach", () => ({
   useOutreachTouches: () => ({ data: { touches: [], tableMissing: true } }),
   useRecruiters: () => ({ data: [] }),
@@ -39,104 +58,93 @@ vi.mock("@/hooks/useOutreach", () => ({
 
 import Today from "@/pages/Today";
 
+function renderToday(previousVisitIso: string | null = null) {
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <Today previousVisitIso={previousVisitIso} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+afterEach(() => {
+  tables = baseTables();
+  auth.user.user_metadata = {};
+});
+
 describe("Today", () => {
-  it("shows what needs doing: closing roles you haven't applied to, follow-ups, stats", async () => {
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={new QueryClient()}>
-          <Today previousVisitIso={null} />
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findAllByText("Backend Engineer")).not.toHaveLength(0);
-    // Compact deadline in rows; 2 days or fewer is the only red.
-    const closingList = screen.getByRole("list", { name: "Closing this week" });
-    const closingIn2 = within(closingList).getByText(/^Closes (?!today|tomorrow)/);
-    expect(closingIn2.className).toContain("text-danger");
-    expect(screen.queryByText(/Closes tomorrow/)).not.toBeInTheDocument(); // King role already applied to
-    expect(screen.getByText("Platform Engineer")).toBeInTheDocument();
-    expect(screen.getByText("No reply in 9 days")).toBeInTheDocument();
-    expect(screen.getByLabelText("Quick stats")).toHaveTextContent("1Applied today");
+  it("leads with the date and your countdown instead of a greeting", async () => {
+    auth.user.user_metadata = { search_deadline: iso(67) };
+    renderToday();
+    const title = await screen.findByRole("heading", { level: 1 });
+    expect(title.textContent).toMatch(/^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d{1,2} [A-Z][a-z]{2}$/);
+    expect(await screen.findByText(/^67 days to \d{1,2} [A-Z][a-z]{2} · 1 applied this week$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Good (morning|afternoon|evening)$/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Find roles/ })).not.toBeInTheDocument();
   });
 
-  it("leads with fresh roles you can apply to in one click", async () => {
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={new QueryClient()}>
-          <Today previousVisitIso={null} />
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findByRole("heading", { name: /Fresh roles/ })).toBeInTheDocument();
-    const fresh = await screen.findByRole("list", { name: "Fresh roles" });
-    expect(within(fresh).getByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
+  it("puts everything in one queue, most urgent first", async () => {
+    renderToday();
+    await screen.findByRole("list", { name: "New matches" });
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent?.replace(/\d+$/, ""));
+    expect(titles).toEqual(["Closes this week", "Ready to send", "Decide", "Follow up", "New matches"]);
   });
 
-  it("highlights top picks above the lists, with the reason they're worth it", async () => {
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={new QueryClient()}>
-          <Today previousVisitIso={null} />
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-    const picks = await screen.findByRole("list", { name: "Top picks" });
-    expect(within(picks).getByText("Backend Engineer")).toBeInTheDocument();
-    expect(within(picks).getByText("Target company")).toBeInTheDocument();
-    // Senior roles and roles you already applied to never make the cut.
-    expect(within(picks).queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
-    expect(within(picks).queryByText("Game Dev")).not.toBeInTheDocument();
+  it("shows the deadline, in amber, with one Apply per row, and skips roles you applied to", async () => {
+    renderToday();
+    const closing = await screen.findByRole("list", { name: "Closes this week" });
+    const deadline = within(closing).getByText(/^Closes /);
+    expect(deadline.className).toContain("text-warning");
+    expect(within(closing).getByRole("link", { name: "Apply to Backend Engineer" })).toHaveAttribute("href", "https://spotify.com/jobs/1");
+    expect(within(closing).getAllByRole("listitem")).toHaveLength(1); // King: already applied
   });
 
-  it("hides senior roles and lists top picks (Spotify is a target company) before no-experience roles", async () => {
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={new QueryClient()}>
-          <Today previousVisitIso={null} />
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-
-    const fresh = await screen.findByRole("list", { name: "Fresh roles" });
-    const titles = Array.from(fresh.querySelectorAll("a[aria-label^='Apply to']")).map((link) => link.getAttribute("aria-label"));
-    expect(titles).toEqual(["Apply to Backend Engineer", "Apply to Graduate Developer"]);
+  it("lists each role once: a role closing this week isn't repeated under new matches", async () => {
+    renderToday();
+    const fresh = await screen.findByRole("list", { name: "New matches" });
+    expect(within(fresh).queryByText("Backend Engineer")).not.toBeInTheDocument();
+    expect(within(fresh).getByRole("link", { name: "Apply to Graduate Developer" })).toHaveAttribute("href", "https://volvo.com/jobs/21");
+    expect(within(fresh).getByText("No experience")).toBeInTheDocument();
     expect(screen.queryByText("Senior Platform Engineer")).not.toBeInTheDocument();
-    expect(screen.getByText("No experience")).toBeInTheDocument();
   });
 
-  it("says when a fresh role may need Swedish, and never makes it a top pick", async () => {
-    const swedishAd = { id: 22, headline: "Systemutvecklare", headline_en: null, lang: "sv", employer_name: "AFRY", company_canonical: "afry", application_deadline: null, published_at: new Date(Date.now() - 7_200_000).toISOString(), career_stage: "graduate", is_grad_program: true, source_url: "https://afry.com/jobs/22", reason_codes: ["lang:sv"] };
-    tables.jobs.push(swedishAd);
-    try {
-      render(
-        <MemoryRouter>
-          <QueryClientProvider client={new QueryClient()}>
-            <Today previousVisitIso={null} />
-          </QueryClientProvider>
-        </MemoryRouter>,
-      );
-      const fresh = await screen.findByRole("list", { name: "Fresh roles" });
-      const row = within(fresh).getByRole("link", { name: /AFRY/ });
-      expect(row).toHaveTextContent("Check: may need Swedish");
-      const picks = screen.queryByRole("list", { name: "Top picks" });
-      if (picks) expect(within(picks).queryByText("Systemutvecklare")).not.toBeInTheDocument();
-    } finally {
-      tables.jobs.pop();
-    }
+  it("asks you to decide on roles saved over a day ago, and opens ready drafts in Gmail", async () => {
+    renderToday();
+    const decide = await screen.findByRole("list", { name: "Decide" });
+    expect(within(decide).getByText("Data Engineer")).toBeInTheDocument();
+    expect(within(decide).getByText("Saved 3 days ago")).toBeInTheDocument();
+    const ready = screen.getByRole("list", { name: "Ready to send" });
+    expect(within(ready).getByRole("link", { name: "Open draft to Mistral" }).getAttribute("href")).toContain("r-123");
+    expect(within(ready).queryByText("Lovable")).not.toBeInTheDocument();
   });
 
-  it("doesn't claim there's nothing new while roles are still loading", () => {
-    render(
-      <MemoryRouter>
-        <QueryClientProvider client={new QueryClient()}>
-          <Today previousVisitIso={null} />
-        </QueryClientProvider>
-      </MemoryRouter>,
-    );
-    // First render, before any query resolves.
-    expect(screen.queryByText(/Nothing new in the last 3 days/)).not.toBeInTheDocument();
-    expect(screen.getAllByLabelText("Loading").length).toBeGreaterThan(0);
+  it("follows up two weeks after applying, not before", async () => {
+    renderToday();
+    const followUp = await screen.findByRole("list", { name: "Follow up" });
+    expect(within(followUp).getByText("Platform Engineer")).toBeInTheDocument();
+    expect(within(followUp).getByText("No reply in 15 days")).toBeInTheDocument();
+    expect(within(followUp).getByRole("link", { name: "Follow up: Platform Engineer" })).toHaveAttribute("href", "/applications?stage=applied");
+  });
+
+  it("says when a new role may need Swedish", async () => {
+    tables.jobs.push({ id: 22, headline: "Systemutvecklare", headline_en: null, lang: "sv", employer_name: "AFRY", company_canonical: "afry", application_deadline: null, published_at: new Date(Date.now() - 7_200_000).toISOString(), career_stage: "graduate", is_grad_program: true, source_url: "https://afry.com/jobs/22", reason_codes: ["lang:sv"] });
+    renderToday();
+    const fresh = await screen.findByRole("list", { name: "New matches" });
+    const row = within(fresh).getByRole("link", { name: /AFRY/ });
+    expect(row).toHaveTextContent("Check: may need Swedish");
+  });
+
+  it("says nothing is waiting and points to Explore when the queue is empty", async () => {
+    tables = { applications: [], jobs: [], tracked_jobs: [], startup_outreach: [] };
+    renderToday();
+    expect(await screen.findByText("Nothing waiting.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Browse roles in Explore/ })).toHaveAttribute("href", "/jobs");
+  });
+
+  it("doesn't claim nothing is waiting while the lists are still loading", () => {
+    renderToday();
+    expect(screen.queryByText("Nothing waiting.")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Loading")).toBeInTheDocument();
   });
 });

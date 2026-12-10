@@ -14,6 +14,7 @@ import {
 import { AppLayout } from "@/components/AppLayout";
 import { CvList, type CvListItem } from "@/components/profile/CvList";
 import { PersonalDetailsForm } from "@/components/profile/PersonalDetailsForm";
+import { SearchDeadlineForm } from "@/components/profile/SearchDeadlineForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -328,7 +329,7 @@ export default function Profile() {
           <section className="grid gap-4 py-8 md:grid-cols-[200px_1fr] md:gap-6" aria-labelledby="cv-heading">
             <div>
               <h2 id="cv-heading" className="text-heading">CV</h2>
-              <p className="mt-1 text-meta text-muted-foreground">PDF, up to 3 MB. Up to {MAX_RESUMES_PER_USER}. Private to you.</p>
+              <p className="mt-1 text-meta text-muted-foreground">PDF, max 3 MB. You can keep up to {MAX_RESUMES_PER_USER} CVs. Private to you.</p>
             </div>
             <div className="min-w-0 space-y-3">
               <input
@@ -399,6 +400,7 @@ export default function Profile() {
           </section>
 
           {user ? <PersonalDetailsForm userId={user.id} defaultResume={defaultResume} /> : null}
+          {user ? <SearchDeadlineForm /> : null}
         </div>
       </div>
 
