@@ -220,4 +220,31 @@ describe("buildTodayQueue", () => {
     const [section] = buildTodayQueue({ ...empty, fresh: [job(9, { applyUrl: null, sourceUrl: null })] }, now);
     expect(section.items[0].action).toEqual({ label: "Open", href: "/jobs?selected=9", external: false });
   });
+
+  it("drops saved roles that have closed, by deadline or because the posting is gone", () => {
+    const sections = buildTodayQueue(
+      {
+        ...empty,
+        saved: [
+          { savedAt: daysAgo(10), job: job(1, { deadline: inDays(-1) }) },
+          { savedAt: daysAgo(10), job: job(2), active: false },
+          { savedAt: daysAgo(10), job: job(3, { deadline: inDays(0) }) },
+          { savedAt: daysAgo(10), job: job(4) },
+        ],
+      },
+      now,
+    );
+    expect(sections.find((section) => section.id === "decide")?.items.map((item) => item.key)).toEqual(["job-3", "job-4"]);
+  });
+
+  it("keeps a saved role that is 6th to close in Decide, while the rest of the closing list stays behind See all", () => {
+    const closing = [1, 2, 3, 4, 5, 6, 7].map((id) => job(id, { deadline: inDays(3) }));
+    const sections = buildTodayQueue(
+      { ...empty, closing, saved: [{ savedAt: daysAgo(3), job: job(6, { deadline: inDays(3) }) }], fresh: [job(7, { deadline: inDays(3) }), job(8)] },
+      now,
+    );
+    expect(sections.find((section) => section.id === "closing")?.items).toHaveLength(5);
+    expect(sections.find((section) => section.id === "decide")?.items.map((item) => item.key)).toEqual(["job-6"]);
+    expect(sections.find((section) => section.id === "new")?.items.map((item) => item.key)).toEqual(["job-8"]);
+  });
 });

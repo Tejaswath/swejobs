@@ -43,3 +43,35 @@ export function useMarkSavedApplied() {
     },
   });
 }
+
+export type TrackJobTarget = { jobId: number; company: string; title: string; url: string | null };
+
+/** Mark a role applied (adds it to your pipeline) or saved, from anywhere outside Explore. */
+export function useTrackJob() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ status, target }: { status: "applied" | "saved"; target: TrackJobTarget }) => {
+      if (!user) throw new Error("Sign in to track roles.");
+      const { error } = await supabase
+        .from("tracked_jobs")
+        .upsert({ user_id: user.id, job_id: target.jobId, status }, { onConflict: "user_id,job_id" });
+      if (error) throw error;
+      if (status === "applied") {
+        const { error: applicationError } = await supabase.from("applications").upsert(
+          buildSweJobsApplication({ userId: user.id, jobId: target.jobId, company: target.company, jobTitle: target.title, jobUrl: target.url }),
+          { onConflict: "user_id,request_id" },
+        );
+        if (applicationError) throw applicationError;
+      }
+    },
+    onSuccess: (_data, { status }) => {
+      for (const key of ["all-tracked", "applications", "today-applications", "tracked-statuses", "applied-job-ids"]) {
+        void qc.invalidateQueries({ queryKey: [key] });
+      }
+      toast({ title: status === "applied" ? "Added to your pipeline" : "Saved" });
+    },
+    onError: (error: Error) => toast({ title: "Couldn't update this role", description: error.message, variant: "destructive" }),
+  });
+}

@@ -44,7 +44,20 @@ function stateLabel(state: ContactState, last: OutreachTouch | null): string {
   return "Not contacted";
 }
 
-function AddPersonForm({ userId, className }: { userId: string; className?: string }) {
+/** The same profile however it was pasted: lower case, no trailing slash. */
+function profileKey(url: string | null | undefined): string | null {
+  return url ? parseLinkedInProfile(url)?.url.toLowerCase().replace(/\/$/, "") ?? null : null;
+}
+
+function AddPersonForm({
+  userId,
+  existing,
+  className,
+}: {
+  userId: string;
+  existing: Array<{ name: string; linkedin_url: string | null }>;
+  className?: string;
+}) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [url, setUrl] = useState("");
@@ -56,6 +69,11 @@ function AddPersonForm({ userId, className }: { userId: string; className?: stri
     const profile = parseLinkedInProfile(url);
     if (!profile) {
       setError("Paste a LinkedIn profile link, like linkedin.com/in/name.");
+      return;
+    }
+    const already = existing.find((person) => profileKey(person.linkedin_url) === profileKey(profile.url));
+    if (already) {
+      setError(`${already.name} is already in People.`);
       return;
     }
     setError(null);
@@ -217,6 +235,10 @@ export default function People() {
               <div key={key} className="h-16 animate-pulse rounded-lg bg-muted/60" />
             ))}
           </div>
+        ) : recruitersQuery.isError ? (
+          <p role="alert" className="rounded-xl border border-danger/30 px-6 py-6 text-sm text-danger">
+            Couldn't load your people. Reload the page to try again.
+          </p>
         ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border px-6 py-16 text-center">
             <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-primary">
@@ -226,7 +248,7 @@ export default function People() {
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               Add people from LinkedIn with the extension, or paste a profile URL.
             </p>
-            {user ? <AddPersonForm userId={user.id} className="mt-5" /> : null}
+            {user ? <AddPersonForm userId={user.id} existing={[]} className="mt-5" /> : null}
           </div>
         ) : visible.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
@@ -290,7 +312,7 @@ export default function People() {
           </ul>
         )}
 
-        {!isLoading && rows.length > 0 && user ? <AddPersonForm userId={user.id} /> : null}
+        {!isLoading && rows.length > 0 && user ? <AddPersonForm userId={user.id} existing={rows.map((row) => row.contact)} /> : null}
       </div>
       <PeopleSheet
         application={sheet?.application ?? null}

@@ -63,7 +63,7 @@ Restart Claude Desktop after changing its config.
 | `SWEJOBS_CV_TEX` | `Documents\SweJobs\CV master.tex` |
 | `SWEJOBS_OUTPUT_DIR` | `Documents\SweJobs\Applications` |
 | `SWEJOBS_DOWNLOADS` | `Downloads` (where Overleaf PDFs land) |
-| `SWEJOBS_USER_ID` | the only user in `user_profile` |
+| `SWEJOBS_USER_ID` | required, in the repo's `.env`: your SweJobs user id. The connector never guesses it. |
 
 ## Tests
 

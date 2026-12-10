@@ -57,6 +57,10 @@ describe("parseLinkedInProfile", () => {
     expect(parseLinkedInProfile("https://linkedin.com/in/bj%C3%B6rn-%C3%A5berg-77")?.name).toBe("Björn Åberg");
   });
 
+  it("takes a profile whose link has no name in it, with a placeholder to rename", () => {
+    expect(parseLinkedInProfile("linkedin.com/in/a1b2c3")).toEqual({ url: "https://www.linkedin.com/in/a1b2c3", name: "LinkedIn contact" });
+  });
+
   it("rejects anything that isn't a person's profile", () => {
     expect(parseLinkedInProfile("https://www.linkedin.com/company/spotify")).toBeNull();
     expect(parseLinkedInProfile("https://example.com/in/anna")).toBeNull();

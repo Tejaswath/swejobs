@@ -8,7 +8,7 @@ export const PIPELINE_TRACKED_STATUSES = new Set(["applied", "interviewing", "re
 export type TrackedJobWithJob = Tables<"tracked_jobs"> & {
   jobs: Pick<
     Tables<"jobs">,
-    "id" | "headline" | "headline_en" | "lang" | "employer_name" | "company_canonical" | "municipality" | "source_url" | "application_deadline"
+    "id" | "headline" | "headline_en" | "lang" | "employer_name" | "company_canonical" | "municipality" | "source_url" | "application_deadline" | "is_active"
   > | null;
 };
 
@@ -20,7 +20,7 @@ export function useTrackedJobs(userId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tracked_jobs")
-        .select("id, user_id, job_id, status, notes, created_at, updated_at, jobs(id, headline, headline_en, lang, employer_name, company_canonical, municipality, source_url, application_deadline)")
+        .select("id, user_id, job_id, status, notes, created_at, updated_at, jobs(id, headline, headline_en, lang, employer_name, company_canonical, municipality, source_url, application_deadline, is_active)")
         .eq("user_id", userId!)
         .order("updated_at", { ascending: false });
       if (error) throw error;

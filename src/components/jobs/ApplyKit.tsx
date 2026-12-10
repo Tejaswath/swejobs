@@ -75,7 +75,8 @@ export function ApplyButton({ job, userId, applied, onMarkApplied, onOpenPosting
   const [open, setOpen] = useState(false);
   const href = applyHref(job) ?? job.source_url ?? null;
 
-  if (email) {
+  // Drafts need an account (your profile, your Gmail); signed out, the ad itself says how to apply.
+  if (email && userId) {
     return (
       <>
         <Button type="button" size={size} className={cn("gap-2", className)} onClick={() => setOpen(true)}>
@@ -248,6 +249,26 @@ export function ApplyByEmailDialog({ open, onOpenChange, job, to: defaultTo, ref
                   <CheckCircle2 /> {applied ? "Applied" : "I sent it"}
                 </Button>
               ) : null}
+            </div>
+          </div>
+        ) : outcome?.kind === "compose" ? (
+          <div className="space-y-4 py-2">
+            <p className="text-sm">Gmail opened in a new tab. Attach your CV there and press Send.</p>
+            <div className="flex flex-wrap gap-2">
+              {onMarkApplied ? (
+                <Button
+                  disabled={applied}
+                  onClick={() => {
+                    onMarkApplied();
+                    onOpenChange(false);
+                  }}
+                >
+                  <CheckCircle2 /> {applied ? "Applied" : "I sent it"}
+                </Button>
+              ) : null}
+              <Button variant="ghost" onClick={() => setOutcome(null)}>
+                Back to the email
+              </Button>
             </div>
           </div>
         ) : (

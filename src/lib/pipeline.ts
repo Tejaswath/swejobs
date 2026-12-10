@@ -1,4 +1,4 @@
-import { FOLLOW_UP_AFTER_DAYS } from "@/lib/today";
+import { FOLLOW_UP_AFTER_DAYS, followUpState } from "@/lib/followUp";
 
 /** Pipeline stages group application statuses into the few columns people actually think in. */
 
@@ -116,13 +116,10 @@ export function nextActionLabel(
   app: { status: string; applied_at: string | null; updated_at?: string | null },
   now: Date = new Date(),
 ): { label: string; due: boolean } | null {
-  if (stageForStatus(app.status) !== "applied") return null;
-  const times = [app.applied_at, app.updated_at].map((value) => Date.parse(value ?? "")).filter(Number.isFinite);
-  if (!times.length) return null;
-  const last = new Date(Math.max(...times));
-  const dueDay = new Date(last.getFullYear(), last.getMonth(), last.getDate() + FOLLOW_UP_AFTER_DAYS);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (dueDay <= today) return { label: "Follow up now", due: true };
+  const state = followUpState(app, now);
+  if (!state) return null;
+  if (state.due) return { label: "Follow up now", due: true };
+  const { dueDay } = state;
   return { label: `Follow up ${dueDay.getDate()} ${MONTHS[dueDay.getMonth()]}`, due: false };
 }
 

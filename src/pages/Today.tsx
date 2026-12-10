@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { flagTags, pickTags } from "@/components/jobs/PickBadges";
 import { TagLine, type Tag } from "@/components/jobs/TagLine";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { StatusDot } from "@/components/ui/status-dot";
 import { useAuth } from "@/hooks/useAuth";
 import { useHiddenJobs } from "@/hooks/useHiddenJobs";
+import { useTrackJob } from "@/hooks/useSavedJobActions";
 import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { useGmailAccount, useOutreachSettings } from "@/hooks/useOutreachGmail";
 import { useSearchDeadline } from "@/hooks/useSearchDeadline";
@@ -17,6 +19,7 @@ import { useTaste } from "@/hooks/useTaste";
 import { useTrackedJobs } from "@/hooks/useTrackedJobs";
 import { supabase } from "@/integrations/supabase/client";
 import { applyHref } from "@/lib/applyLink";
+import { markAsked, recordPostingOpen, takeEligiblePrompt, type PendingApply } from "@/lib/applyPrompt";
 import { gmailDraftUrl } from "@/lib/appsScript";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { eligibilityNote, experienceLabel, experienceTier } from "@/lib/experienceTier";
@@ -137,7 +140,9 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     },
   });
 
-  const { hiddenIds } = useHiddenJobs();
+  const { hiddenIds, hide: hideJob } = useHiddenJobs();
+  const trackJob = useTrackJob();
+  const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
   const { taste } = useTaste();
   const applications = useMemo(() => applicationsQuery.data ?? [], [applicationsQuery.data]);
   const appliedJobIds = useMemo(
@@ -176,7 +181,11 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
       .map((job) => toQueueJob(job, taste));
     const saved = (trackedQuery.data ?? [])
       .filter((row) => row.status === "saved" && row.jobs && !appliedJobIds.has(row.job_id) && !hiddenIds.has(row.job_id))
-      .map((row) => ({ savedAt: row.created_at ?? row.updated_at, job: toQueueJob({ ...row.jobs!, published_at: null } as TodayJob, null) }));
+      .map((row) => ({
+        savedAt: row.created_at ?? row.updated_at,
+        job: toQueueJob({ ...row.jobs!, published_at: null } as TodayJob, null),
+        active: row.jobs!.is_active !== false,
+      }));
     return buildTodayQueue(
       {
         closing,
@@ -196,8 +205,41 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   }, [appliedJobIds, hiddenIds, closingQuery.data, newJobsQuery.data, trackedQuery.data, drafts, gmailAccount, followUps, taste, previousVisitIso]);
 
   const header = todayHeader({ now: new Date(), deadline, appliedThisWeek: stats.appliedThisWeek, interviewing: stats.interviews });
-  const loading = sections.length === 0 && (closingQuery.isLoading || newJobsQuery.isLoading || applicationsQuery.isLoading);
-  const failed = closingQuery.isError || newJobsQuery.isError || applicationsQuery.isError;
+  const queries = [closingQuery, newJobsQuery, applicationsQuery, trackedQuery, outreachQuery];
+  const loading = sections.length === 0 && queries.some((query) => query.isLoading);
+  const failed = queries.some((query) => query.isError);
+
+  // Same as Explore: open a posting from here, come back, and Today asks whether you applied.
+  useEffect(() => {
+    if (!user) return;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      const pending = takeEligiblePrompt(window.sessionStorage, window.localStorage, Date.now());
+      if (pending) setApplyPrompt(pending);
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [user]);
+
+  const notePostingOpened = (item: QueueItem) => {
+    if (!user || item.jobId === undefined || appliedJobIds.has(item.jobId)) return;
+    recordPostingOpen(window.sessionStorage, { jobId: item.jobId, title: item.title, company: item.company, url: item.action.href, at: Date.now() });
+  };
+
+  const answerApplyPrompt = (answer: "applied" | "not_for_me" | "later" | "dismiss") => {
+    const pending = applyPrompt;
+    if (!pending) return;
+    markAsked(window.localStorage, pending.jobId);
+    setApplyPrompt(null);
+    const target = { jobId: pending.jobId, company: pending.company, title: pending.title, url: pending.url };
+    if (answer === "applied") trackJob.mutate({ status: "applied", target });
+    else if (answer === "later") trackJob.mutate({ status: "saved", target });
+    else if (answer === "not_for_me") hideJob(pending.jobId);
+  };
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -223,7 +265,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
             </div>
           ))}
         </div>
-      ) : sections.length === 0 ? (
+      ) : sections.length === 0 && failed ? null : sections.length === 0 ? (
         <div className="border-y border-border py-10">
           <p className="text-row">Nothing waiting.</p>
           <Link to="/jobs" className="mt-1 inline-flex items-center gap-1 text-meta font-medium text-primary hover:underline">
@@ -240,7 +282,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
             </h2>
             <ul className="divide-y divide-border border-y border-border" aria-label={section.title}>
               {section.items.map((item) => (
-                <QueueRow key={item.key} item={item} />
+                <QueueRow key={item.key} item={item} onOpenPosting={() => notePostingOpened(item)} />
               ))}
             </ul>
             {section.more ? (
@@ -251,6 +293,16 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
           </section>
         ))
       )}
+      {applyPrompt ? (
+        <ApplyPromptBar
+          pending={applyPrompt}
+          busy={trackJob.isPending}
+          onApplied={() => answerApplyPrompt("applied")}
+          onNotForMe={() => answerApplyPrompt("not_for_me")}
+          onLater={() => answerApplyPrompt("later")}
+          onDismiss={() => answerApplyPrompt("dismiss")}
+        />
+      ) : null}
     </div>
   );
 }
@@ -293,7 +345,7 @@ function actionAriaLabel(item: QueueItem): string {
 }
 
 /** One row, one action: the title opens the role; the action on the right does the next step. */
-function QueueRow({ item }: { item: QueueItem }) {
+function QueueRow({ item, onOpenPosting }: { item: QueueItem; onOpenPosting?: () => void }) {
   const metaClass = item.metaTone === "soon" ? "text-warning" : "text-muted-foreground";
   const body = (
     <>
@@ -335,7 +387,14 @@ function QueueRow({ item }: { item: QueueItem }) {
       ) : null}
       <div className="col-start-2 row-start-1 flex items-center sm:col-start-3">
         {item.action.external ? (
-          <a href={item.action.href} target="_blank" rel="noopener noreferrer" aria-label={actionAriaLabel(item)} className={actionClass}>
+          <a
+            href={item.action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={actionAriaLabel(item)}
+            className={actionClass}
+            onClick={item.jobId !== undefined ? onOpenPosting : undefined}
+          >
             {item.action.label} <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         ) : (

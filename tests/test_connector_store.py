@@ -63,20 +63,19 @@ class WhoTests(StoreTestCase):
             Store("", "", None)
         self.assertIn(".env", str(caught.exception))
 
-    def test_single_profile_row_is_the_owner(self):
-        store = self.make(user_id=None)
-        self.api.rows["user_profile"] = [{"user_id": "u-9"}]
-        self.assertEqual(store.user_id(), "u-9")
-        self.assertEqual(store.user_id(), "u-9")
-        self.assertEqual(len(self.api.of("GET", "user_profile")), 1)
-
-    def test_ambiguous_owner_asks_for_the_setting(self):
-        for rows in ([], [{"user_id": "a"}, {"user_id": "b"}]):
+    def test_without_the_setting_it_reads_nobody(self):
+        # Never guess whose data this is, even when only one profile row exists.
+        for rows in ([], [{"user_id": "u-9"}], [{"user_id": "a"}, {"user_id": "b"}]):
             store = self.make(user_id=None)
             self.api.rows["user_profile"] = rows
             with self.assertRaises(StoreError) as caught:
                 store.user_id()
             self.assertIn("SWEJOBS_USER_ID", str(caught.exception))
+            self.assertEqual(self.api.of("GET", "user_profile"), [])
+
+    def test_the_setting_is_the_owner(self):
+        store = self.make(user_id="u-1")
+        self.assertEqual(store.user_id(), "u-1")
 
     def test_errors_name_the_status_but_never_the_key(self):
         store = self.make()

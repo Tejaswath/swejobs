@@ -1,12 +1,12 @@
 /** What needs doing today: one queue, most urgent first (UX overhaul, Dec 2026). */
 import type { Tag } from "@/components/jobs/TagLine";
 import { deadlineShort, postedAgeShort } from "@/lib/jobListDisplay";
+import { followUpState } from "@/lib/followUp";
 import { toLocalIsoDate } from "@/lib/outreach";
 
 export type FollowUp = { kind: "application" | "outreach"; id: string; title: string; company: string; dueLabel: string };
 
-/** Applied this long ago with no reply: time to follow up. */
-export const FOLLOW_UP_AFTER_DAYS = 14;
+export { FOLLOW_UP_AFTER_DAYS } from "@/lib/followUp";
 
 export function followUpsDue(
   apps: Array<{ id: string; status: string; company: string; job_title: string; applied_at: string; updated_at: string }>,
@@ -23,12 +23,9 @@ export function followUpsDue(
 ): FollowUp[] {
   const items: FollowUp[] = [];
   for (const app of apps) {
-    if (app.status !== "applied") continue;
-    const updated = Date.parse(app.updated_at);
-    if (!Number.isFinite(updated)) continue;
-    const days = Math.floor((now.getTime() - updated) / 86_400_000);
-    if (days >= FOLLOW_UP_AFTER_DAYS) {
-      items.push({ kind: "application", id: app.id, title: app.job_title, company: app.company, dueLabel: `No reply in ${days} days` });
+    const state = followUpState(app, now);
+    if (state?.due) {
+      items.push({ kind: "application", id: app.id, title: app.job_title, company: app.company, dueLabel: `No reply in ${state.daysWaiting} days` });
     }
   }
   const today = toLocalIsoDate(now);
@@ -143,6 +140,8 @@ export type QueueItem = {
   metaTone: "soon" | null;
   /** Where the row itself opens (in the app); null when the action is the only link. */
   open: string | null;
+  /** The role behind a job row, so Today can ask "Did you apply?" after its Apply link. */
+  jobId?: number;
   /** The row's one action. */
   action: { label: string; href: string; external: boolean };
   sourceUrl: string | null;
@@ -174,6 +173,7 @@ function jobItem(job: QueueJob, meta: string | null, metaTone: "soon" | null, is
     meta,
     metaTone,
     open: `/jobs?selected=${job.id}`,
+    jobId: job.id,
     action: href ? { label: "Apply", href, external: true } : { label: "Open", href: `/jobs?selected=${job.id}`, external: false },
     sourceUrl: job.sourceUrl,
     tags: job.tags,
@@ -188,7 +188,8 @@ export function buildTodayQueue(
   input: {
     closing: QueueJob[];
     drafts: QueueDraft[];
-    saved: Array<{ savedAt: string | null; job: QueueJob }>;
+    /** `active: false` when the posting has been taken down. */
+    saved: Array<{ savedAt: string | null; job: QueueJob; active?: boolean }>;
     followUps: FollowUp[];
     fresh: QueueJob[];
   },
@@ -203,8 +204,11 @@ export function buildTodayQueue(
   };
 
   // Roles you can surely apply to before ones to check first; deadline order otherwise (the sort is stable).
-  const closingAll = [...input.closing].sort((a, b) => Number(needsCheck(a)) - Number(needsCheck(b))).filter(take);
-  const closing = closingAll.slice(0, CLOSING_LIMIT).map((job) => jobItem(job, deadlineShort(job.deadline, now), "soon"));
+  const closingAll = [...input.closing].sort((a, b) => Number(needsCheck(a)) - Number(needsCheck(b))).filter((job) => !seen.has(job.id));
+  const shownClosing = closingAll.slice(0, CLOSING_LIMIT).filter(take);
+  // The rest of this week's closing roles sit behind "See all": kept out of New matches, but a saved one still asks you to decide.
+  const closingOverflow = new Set(closingAll.slice(CLOSING_LIMIT).map((job) => job.id));
+  const closing = shownClosing.map((job) => jobItem(job, deadlineShort(job.deadline, now), "soon"));
 
   const ready: QueueItem[] = input.drafts.map((draft) => ({
     key: `draft-${draft.id}`,
@@ -221,6 +225,7 @@ export function buildTodayQueue(
   }));
 
   const decide = input.saved
+    .filter(({ job, active }) => active !== false && (daysUntil(job.deadline, now) ?? 0) >= 0)
     .filter(({ savedAt }) => {
       const at = savedAt ? Date.parse(savedAt) : Number.NaN;
       return Number.isFinite(at) && now.getTime() - at >= DECIDE_AFTER_MS;
@@ -246,6 +251,7 @@ export function buildTodayQueue(
   }));
 
   const fresh = input.fresh
+    .filter((job) => !closingOverflow.has(job.id))
     .filter(take)
     .slice(0, NEW_MATCHES_LIMIT)
     .map((job) => {

@@ -1,6 +1,6 @@
 """The owner's SweJobs data in Supabase, read and written with the service-role key on this PC only.
 
-Every query and insert is scoped to one user id (SWEJOBS_USER_ID, or the single user_profile row).
+Every query and insert is scoped to one user id, SWEJOBS_USER_ID; it is never guessed.
 Writes mirror the app: the same application request_id, the same tracked status, the same feedback
 events, so "I applied" in the app and in Claude never create duplicates.
 """
@@ -61,12 +61,10 @@ class Store:
 
     # -- who -------------------------------------------------------------
     def user_id(self) -> str:
-        if self._user_id:
-            return self._user_id
-        rows = self._get("user_profile", {"select": "user_id", "limit": "2"})
-        if len(rows) != 1:
-            raise StoreError("Can't tell whose SweJobs this is. Set SWEJOBS_USER_ID in the connector's settings.")
-        self._user_id = str(rows[0]["user_id"])
+        # Never guessed from the data: with the service-role key a wrong guess would read someone else's CV
+        # and write into their Gmail.
+        if not self._user_id:
+            raise StoreError("Set SWEJOBS_USER_ID (your SweJobs user id) in the repo's .env so the connector knows whose SweJobs this is.")
         return self._user_id
 
     # -- reads -----------------------------------------------------------
