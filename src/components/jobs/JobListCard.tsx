@@ -16,6 +16,7 @@ import {
   postedAgeShort,
 } from "@/lib/jobListDisplay";
 import type { TopPick } from "@/lib/topPick";
+import { jobFlags } from "@/lib/jobFlags";
 import { cn } from "@/lib/utils";
 
 export type JobListCardJob = {
@@ -28,6 +29,7 @@ export type JobListCardJob = {
   company_tier?: string | null;
   application_deadline?: string | null;
   published_at?: string | null;
+  reason_codes?: readonly string[] | null;
 };
 
 type Fit = { label: Parameters<typeof FitIndicator>[0]["label"]; score: number };
@@ -79,6 +81,7 @@ export function JobListCard({
   const showDeadline = deadlineShowsInList(job.application_deadline);
   const ageLabel = postedAgeShort(job.published_at);
   const isNew = isNewPosting(job.published_at);
+  const flags = jobFlags(job.reason_codes);
 
   const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
   if (isApplied) {
@@ -153,6 +156,11 @@ export function JobListCard({
 
           <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5">
             <PickBadges pick={pick} max={1} />
+            {flags.map((flag) => (
+              <Badge key={flag.code} variant="check" title={flag.title}>
+                {flag.label}
+              </Badge>
+            ))}
             {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
             {sectorLabel && !pick ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
             {visa?.label && !(pick && visa.tier === "sponsor") ? (
@@ -167,7 +175,7 @@ export function JobListCard({
             {showDeadline ? (
               <Badge variant={deadlineClass ? "danger" : "neutral"}>{formatDeadlineDisplay(job.application_deadline)}</Badge>
             ) : null}
-            <span className="ml-auto flex items-center transition-opacity group-focus-within:opacity-0 group-hover:opacity-0">
+            <span className="ml-auto flex min-w-[6.5rem] items-center justify-end group-focus-within:invisible group-hover:invisible">
               {ageLabel ? (
                 <span className="text-meta tabular-nums text-muted-foreground" title="Time since posted">
                   {ageLabel}
@@ -177,7 +185,7 @@ export function JobListCard({
           </div>
         </div>
       </div>
-      <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      <div className="invisible absolute bottom-2.5 right-3 flex items-center gap-1.5 focus-within:visible group-focus-within:visible group-hover:visible">
         <button
           type="button"
           title="Hide this role"

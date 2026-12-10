@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import Jobs, {
   isGraduateTraineeCandidate,
@@ -290,7 +290,7 @@ describe("Jobs page", () => {
     expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
     const applyLink = screen.getByRole("link", { name: "Apply" });
     expect(applyLink.querySelector("button")).toBeNull();
-    expect(screen.getByTestId("fact-posted")).toHaveTextContent(/early/);
+    expect(screen.getByTestId("fact-posted")).toHaveTextContent(/^2 days ago$/);
 
     fireEvent.click(screen.getByRole("button", { name: "Close job details" }));
     await waitFor(() => {
@@ -387,6 +387,66 @@ describe("Jobs page", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Show older roles" }));
     expect(await screen.findByRole("button", { name: "Open details for Backend Engineer" })).toBeInTheDocument();
+  });
+
+  it("shows a top pick once: in Top picks, not again in the list below", async () => {
+    window.localStorage.removeItem("swejobs:picks-hidden");
+    supabase.setExtraJobs([
+      {
+        id: 7,
+        headline: "Graduate Software Engineer",
+        employer_name: "Arm",
+        company_canonical: "arm",
+        source_url: "https://arm.com/jobs/7",
+        is_grad_program: true,
+        career_stage: "graduate",
+        years_required_min: null,
+      },
+      {
+        id: 8,
+        headline: "Platform Developer",
+        employer_name: "Small Co",
+        company_canonical: "small co",
+        company_tier: null,
+        source_url: "https://small.example/jobs/8",
+        career_stage: "unknown",
+        career_stage_confidence: 0,
+        years_required_min: null,
+      },
+    ]);
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+
+    const picks = await screen.findByRole("list", { name: "Top picks" });
+    expect(within(picks).getByText("Graduate Software Engineer")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Open details for Platform Developer" })).toBeInTheDocument();
+    for (const title of ["Graduate Software Engineer", "Backend Engineer", "Platform Developer"]) {
+      const inPicks = within(picks).queryAllByText(title).length;
+      const inList = screen.queryAllByRole("button", { name: `Open details for ${title}` }).length;
+      expect(inPicks + inList).toBe(1);
+    }
+    supabase.setExtraJobs([]);
+  });
+
+  it("tags a Swedish-language ad in the list so you check before applying", async () => {
+    supabase.setExtraJobs([
+      { id: 5, headline: "Mjukvaruutvecklare inom AI", employer_name: "AFRY", company_canonical: "afry", company_tier: null, source_url: "https://afry.com/jobs/5", reason_codes: ["lang:sv"] },
+    ]);
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    const row = await screen.findByRole("button", { name: "Open details for Mjukvaruutvecklare inom AI" });
+    expect(within(row).getByText("Check: may need Swedish")).toBeInTheDocument();
+    supabase.setExtraJobs([]);
   });
 
   it("does not label roles without a stated years requirement as no-experience", async () => {

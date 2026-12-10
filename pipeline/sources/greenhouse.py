@@ -140,7 +140,8 @@ def fetch_greenhouse_jobs(
                         "municipality": city,
                     },
                     "source_url": job.get("absolute_url"),
-                    "publication_date": job.get("updated_at") or job.get("created_at"),
+                    # updated_at moves on every edit; first_published is when the ad went up.
+                    "publication_date": job.get("first_published") or job.get("created_at") or job.get("updated_at"),
                     "updated_at": job.get("updated_at") or job.get("created_at"),
                     "source_name": "greenhouse",
                     "source_provider": "greenhouse",

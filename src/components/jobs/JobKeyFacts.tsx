@@ -36,7 +36,8 @@ export function JobKeyFacts({
 }) {
   const timing = jobTimingSummary(deadline ?? null, publishedAt ?? null);
   const posted = timing.postedLabel?.replace(/^Posted /, "");
-  const early = publishedAt && freshnessGroup(publishedAt) !== "earlier" ? postedAgeShort(publishedAt) : null;
+  // Under a day old, the hours say more than "today" (e.g. "3h ago").
+  const age = publishedAt && freshnessGroup(publishedAt) === "today" ? postedAgeShort(publishedAt) : null;
   const where = [remote ? "Remote" : null, location?.trim() || null].filter(Boolean).join(" · ");
 
   const facts: Fact[] = [
@@ -47,7 +48,7 @@ export function JobKeyFacts({
       className: timing.deadlineTone === "urgent" ? "text-danger" : timing.deadlineTone === "none" ? "text-muted-foreground" : undefined,
     },
   ];
-  if (posted) facts.push({ key: "posted", label: "Posted", value: early ? `${posted} · early` : posted });
+  if (posted) facts.push({ key: "posted", label: "Posted", value: age?.endsWith("h") ? `${age} ago` : posted });
   if (where) facts.push({ key: "where", label: "Where", value: where });
   if (language) facts.push({ key: "language", label: "Language", value: language });
   if (experience) facts.push({ key: "experience", label: "Experience", value: experience });
