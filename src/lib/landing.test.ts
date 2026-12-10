@@ -5,14 +5,14 @@ import { landingCopy, landingPicks, landingTags } from "@/lib/landing";
 describe("landingCopy", () => {
   it("puts today's count in the subhead and the button", () => {
     expect(landingCopy(1234)).toEqual({
-      subhead: "1,234 open roles today. None need Swedish, citizenship or clearance. Checked every 3 hours.",
+      subhead: "1,234 open roles today. None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.",
       cta: "Browse 1,234 roles",
     });
   });
 
   it("says role, not roles, for one", () => {
     expect(landingCopy(1)).toEqual({
-      subhead: "1 open role today. None need Swedish, citizenship or clearance. Checked every 3 hours.",
+      subhead: "1 open role today. None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.",
       cta: "Browse 1 role",
     });
   });
@@ -20,7 +20,7 @@ describe("landingCopy", () => {
   it("leaves the number out while it's loading or missing", () => {
     for (const count of [undefined, 0, -3, Number.NaN]) {
       expect(landingCopy(count)).toEqual({
-        subhead: "None need Swedish, citizenship or clearance. Checked every 3 hours.",
+        subhead: "None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.",
         cta: "Browse roles",
       });
     }

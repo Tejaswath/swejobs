@@ -53,7 +53,7 @@ describe("Landing", () => {
   it("says what SweJobs is in one line, with today's count", () => {
     renderLanding();
     expect(screen.getByRole("heading", { level: 1, name: "Software jobs in Sweden you can actually apply to." })).toBeInTheDocument();
-    expect(screen.getByText("1,234 open roles today. None need Swedish, citizenship or clearance. Checked every 3 hours.")).toBeInTheDocument();
+    expect(screen.getByText("1,234 open roles today. None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.")).toBeInTheDocument();
   });
 
   it("has one call to action, to browse the roles", () => {
