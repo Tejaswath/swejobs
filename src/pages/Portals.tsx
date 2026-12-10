@@ -33,7 +33,7 @@ export default function Portals() {
       <div className="mx-auto max-w-5xl">
         <h1 className="text-title">Portals</h1>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">
-          The boards worth checking, Nordics first. Search links open a junior developer search.
+          Boards worth checking, Nordics first.
         </p>
 
         <section className="mt-6 rounded-xl border border-border p-4" aria-labelledby="ats-search">
@@ -44,8 +44,7 @@ export default function Portals() {
             </h2>
           </div>
           <p className="mt-1 text-meta text-muted-foreground">
-            A Google search across Greenhouse, Lever, Ashby, Workable, Personio and Teamtailor for junior software, AI and
-            forward-deployed roles posted in the past week.
+            Junior roles posted this week on Greenhouse, Lever, Ashby and more.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {ATS_SEARCHES.map((search) => (
