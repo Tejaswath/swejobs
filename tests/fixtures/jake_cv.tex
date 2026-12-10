@@ -1,0 +1,85 @@
+%-------------------------
+% Test fixture in Jake Gutierrez's resume layout (fake person, not the owner's CV)
+%-------------------------
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\input{glyphtounicode}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+\begin{document}
+
+\begin{center}
+    \textbf{\Huge Alex Doe} \\ \vspace{1pt}
+    \small Sweden $|$ \href{mailto:alex@example.com}{\underline{alex@example.com}} $|$
+    \href{https://github.com/alex_doe}{\underline{github.com/alex\_doe}}
+\end{center}
+
+\section{Summary}
+\small{Software engineer with an MSc in Computer Science who builds Python services and React interfaces, writes automated tests, and explains technical trade-offs to non-technical colleagues.}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Example Robotics}{Jan. 2026 -- Present}
+      {Software Engineer}{Stockholm, Sweden}
+      \resumeItemListStart
+        \resumeItem{Built a Python service that ingests sensor logs from 40 test rigs and flags failing runs before engineers start their day.}
+        \resumeItem{Wrote integration tests with pytest and GitHub Actions, cutting failed releases from four a month to one.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{Trail Planner} $|$ \emph{Python, FastAPI, PostgreSQL}}{}
+          \resumeItemListStart
+            \resumeItem{Designed a FastAPI backend with PostgreSQL that plans hiking routes from public map data and weather forecasts.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+\section{Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Python, TypeScript, SQL} \\
+     \textbf{Tools}{: FastAPI, React, PostgreSQL, pytest, Docker}
+    }}
+ \end{itemize}
+
+\end{document}

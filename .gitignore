@@ -19,6 +19,7 @@ dist-ssr
 __pycache__/
 *.pyc
 .venv/
+.venv-connector/
 .pytest_cache/
 
 # Pipeline outputs
