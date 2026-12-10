@@ -58,6 +58,43 @@ class CompanySourceVerificationTests(unittest.TestCase):
                 self.assertTrue(feeds[feed_key].enabled)
                 self.assertEqual((feeds[feed_key].provider, feeds[feed_key].slug_or_url), (provider, slug))
 
+    def test_european_ai_lab_feeds_are_enabled_with_eu_locations(self) -> None:
+        # Verified against our own fetchers on 2026-12-10; abroad roles still pass the strict early-career gate.
+        feeds = {feed.feed_key: feed for feed in load_company_feeds("pipeline/config/company_feeds.yaml")}
+        expected = {
+            "black_forest_labs_ashby": ("ashby", "black-forest-labs"),
+            "aleph_alpha_ashby": ("ashby", "alephalpha"),
+            "poolside_ashby": ("ashby", "poolside"),
+            "photoroom_ashby": ("ashby", "photoroom"),
+            "hcompany_ashby": ("ashby", "hcompany"),
+            "dust_ashby": ("ashby", "dust"),
+            "nabla_ashby": ("ashby", "nabla"),
+            "wayve_ashby": ("ashby", "wayve"),
+            "polyai_greenhouse": ("greenhouse", "polyai"),
+            "isomorphiclabs_greenhouse": ("greenhouse", "isomorphiclabs"),
+            "graphcore_greenhouse": ("greenhouse", "graphcore"),
+            "nebius_greenhouse": ("greenhouse", "nebius"),
+            "faculty_ashby": ("ashby", "faculty"),
+            "parloa_ashby": ("ashby", "parloa"),
+            "physicsx_greenhouse": ("greenhouse", "physicsx"),
+            "cradle_ashby": ("ashby", "cradlebio"),
+            "latentlabs_ashby": ("ashby", "latentlabs"),
+            "owkin_ashby": ("ashby", "owkin"),
+            "quantexa_ashby": ("ashby", "quantexa"),
+            "ultralytics_ashby": ("ashby", "ultralytics"),
+            "dataiku_greenhouse": ("greenhouse", "dataiku"),
+        }
+        for feed_key, (provider, slug) in expected.items():
+            with self.subTest(feed_key=feed_key):
+                feed = feeds[feed_key]
+                self.assertTrue(feed.enabled)
+                self.assertEqual(feed.provider, provider)
+                self.assertEqual(feed.slug_or_url, slug)
+                self.assertIn("Europe", feed.location_filters)
+                self.assertIn("Sweden", feed.location_filters)
+        self.assertIn("London", feeds["helsing_greenhouse"].location_filters)
+        self.assertNotIn("stabilityai_greenhouse", feeds)
+
     def test_boards_verified_dead_on_2026_12_08_stay_disabled(self) -> None:
         # These Greenhouse/Lever boards returned 404 in a live probe on 2026-12-08 (companies
         # moved ATS). Re-enable one only after pointing it at a working source.
