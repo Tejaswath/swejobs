@@ -193,7 +193,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-display">{greetingFor()}</h1>
+          <h1 className="font-serif text-page">{greetingFor()}</h1>
           <p className="mt-1 text-meta text-muted-foreground">{subtitle}</p>
         </div>
         <Button asChild>
@@ -408,7 +408,7 @@ function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit:
   return (
     <div role="listitem" className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60">
       <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-        <CompanyAvatar name={company} size="sm" />
+        <CompanyAvatar name={company} sourceUrl={job.source_url} size="sm" />
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-row">
             {isNewSinceVisit ? <StatusDot tone="primary" label="New since your last visit" /> : null}
@@ -441,7 +441,7 @@ function JobRow({ job, meta, urgent }: { job: TodayJob; meta: string; urgent: bo
   const company = companyDisplayName(job.company_canonical, job.employer_name);
   return (
     <Link to={`/jobs?selected=${job.id}`} className={ROW_CLASS}>
-      <CompanyAvatar name={company} size="sm" />
+      <CompanyAvatar name={company} sourceUrl={job.source_url} size="sm" />
       <div className="min-w-0">
         <p className="truncate text-row">{jobDisplayTitle(job)}</p>
         <p className="truncate text-meta text-muted-foreground">{company}</p>

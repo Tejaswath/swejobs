@@ -63,6 +63,8 @@ const supabase = vi.hoisted(() => {
   let extraJobs: Array<typeof job> = [];
   const createThenableBuilder = (result: { data: unknown; error: null; count?: number }) => {
     const builder: Record<string, unknown> = {};
+    // A detail fetch (.eq("id", n).single()) gets that row, not just the first one.
+    let idFilter: unknown = undefined;
     const chain = () => proxy;
     const proxy = new Proxy(builder, {
       get(_target, prop: string) {
@@ -71,7 +73,18 @@ const supabase = vi.hoisted(() => {
             Promise.resolve(result).then(resolve, reject);
         }
         if (prop === "single" || prop === "maybeSingle") {
-          return async () => ({ ...result, data: Array.isArray(result.data) ? result.data[0] ?? null : result.data });
+          return async () => {
+            if (!Array.isArray(result.data)) return result;
+            const rows = result.data as Array<{ id?: unknown }>;
+            const row = idFilter === undefined ? rows[0] : rows.find((item) => String(item.id) === String(idFilter));
+            return { ...result, data: row ?? null };
+          };
+        }
+        if (prop === "eq") {
+          return (column: string, value: unknown) => {
+            if (column === "id") idFilter = value;
+            return proxy;
+          };
         }
         if (
           prop === "select" ||
@@ -446,6 +459,10 @@ describe("Jobs page", () => {
     );
     const row = await screen.findByRole("button", { name: "Open details for Mjukvaruutvecklare inom AI" });
     expect(within(row).getByText("Check: may need Swedish")).toBeInTheDocument();
+
+    // The source's language field says English; the facts must not contradict the tag.
+    fireEvent.keyDown(row, { key: "Enter" });
+    expect(await screen.findByTestId("fact-language")).toHaveTextContent("Swedish");
     supabase.setExtraJobs([]);
   });
 

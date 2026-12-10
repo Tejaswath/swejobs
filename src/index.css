@@ -3,131 +3,134 @@
 @tailwind utilities;
 
 @layer base {
+  /* Paper and ink (UX overhaul, 2026-12-10). One accent, ink-blue, for the single primary action and "new".
+     Green means "sponsors visa", amber "closes soon", red a real problem, and nothing else. */
   :root {
     color-scheme: light;
-    --background: 0 0% 100%;
-    --foreground: 240 10% 9%;
+    --background: 40 37.5% 96.9%; /* paper #FAF8F4 */
+    --foreground: 0 0% 10.2%; /* ink #1A1A1A */
 
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 9%;
+    --card: 36 100% 99%;
+    --card-foreground: 0 0% 10.2%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 9%;
+    --popover-foreground: 0 0% 10.2%;
 
-    --primary: 221 83% 53%;
+    --primary: 216 49.1% 33.1%; /* ink-blue #2B4C7E */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 10% 9%;
+    --secondary: 42 26.3% 92.5%;
+    --secondary-foreground: 0 0% 10.2%;
 
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 44%;
+    --muted: 42 26.3% 92.5%;
+    --muted-foreground: 0 0% 42%; /* graphite #6B6B6B */
 
-    --accent: 240 5% 95%;
-    --accent-foreground: 240 10% 9%;
+    --accent: 40 28.6% 91.8%;
+    --accent-foreground: 0 0% 10.2%;
 
-    --destructive: 0 72% 45%;
+    --destructive: 3 71.3% 41%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 240 6% 90%;
-    --input: 240 5% 84%;
-    --ring: 221 83% 53%;
+    --border: 40 19.4% 87.8%; /* rule #E6E2DA */
+    --input: 40 16.5% 82.2%;
+    --ring: 216 49.1% 33.1%;
 
-    --radius: 0.5rem;
+    --radius: 0.375rem;
 
-    /* Status colours: DEFAULT is for text/icons, -soft for chip and banner surfaces. */
-    --success: 152 60% 30%;
-    --success-soft: 152 50% 96%;
-    --warning: 30 90% 35%;
-    --warning-soft: 40 90% 95%;
-    --danger: 0 72% 45%;
-    --danger-soft: 0 80% 97%;
-    --info: 221 83% 53%;
-    --info-soft: 221 90% 97%;
-    --sun: 240 10% 9%;
-    --brand-soft: 221 90% 97%;
+    /* Status colours: DEFAULT is for text/icons, -soft for surfaces. */
+    --success: 145 39.9% 30%;
+    --success-soft: 135 23.5% 93.3%;
+    --warning: 34 87.3% 31%;
+    --warning-soft: 39 77.8% 92.9%;
+    --danger: 3 71.3% 41%;
+    --danger-soft: 7 68% 95.1%;
+    --info: 216 49.1% 33.1%;
+    --info-soft: 218 40.7% 94.7%;
+    --sun: 0 0% 10.2%;
+    --brand-soft: 218 40.7% 94.7%;
 
-    --shadow: 240 10% 10%;
+    --shadow: 30 20% 20%;
 
-    --chart-1: 221 83% 53%;
-    --chart-2: 152 62% 38%;
-    --chart-3: 38 92% 50%;
-    --chart-4: 0 70% 50%;
-    --chart-5: 262 70% 55%;
+    --chart-1: 216 49.1% 33.1%;
+    --chart-2: 145 39.9% 34%;
+    --chart-3: 34 80% 42%;
+    --chart-4: 3 65% 48%;
+    --chart-5: 0 0% 45%;
 
-    --glow: 221 83% 53%;
+    --glow: 216 49.1% 33.1%;
     --surface-elevated: 0 0% 100%;
 
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 240 4% 30%;
-    --sidebar-primary: 221 83% 53%;
+    --sidebar-background: 40 37.5% 96.9%;
+    --sidebar-foreground: 0 0% 30%;
+    --sidebar-primary: 216 49.1% 33.1%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 95%;
-    --sidebar-accent-foreground: 240 10% 9%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 221 83% 53%;
+    --sidebar-accent: 40 28.6% 91.8%;
+    --sidebar-accent-foreground: 0 0% 10.2%;
+    --sidebar-border: 40 19.4% 87.8%;
+    --sidebar-ring: 216 49.1% 33.1%;
   }
 
+  /* Dark is the same paper and ink, inverted and kept warm. */
   .dark {
     color-scheme: dark;
-    --background: 240 5% 9.5%;
-    --foreground: 240 5% 94%;
+    --background: 30 4.5% 8.6%;
+    --foreground: 38 22.4% 90.4%;
 
-    --card: 240 5% 11.5%;
-    --card-foreground: 240 5% 94%;
+    --card: 40 5.5% 10.8%;
+    --card-foreground: 38 22.4% 90.4%;
 
-    --popover: 240 5% 13%;
-    --popover-foreground: 240 5% 94%;
+    --popover: 30 6.2% 12.5%;
+    --popover-foreground: 38 22.4% 90.4%;
 
-    --primary: 221 83% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 218 49.7% 72%;
+    --primary-foreground: 218 25.6% 8.4%;
 
-    --secondary: 240 4% 15.5%;
-    --secondary-foreground: 240 5% 90%;
+    --secondary: 43 10.1% 13.5%;
+    --secondary-foreground: 38 22.4% 90.4%;
 
-    --muted: 240 4% 14.5%;
-    --muted-foreground: 240 5% 66%;
+    --muted: 43 10.1% 13.5%;
+    --muted-foreground: 40 6.1% 61.2%;
 
-    --accent: 240 4% 16.5%;
-    --accent-foreground: 240 5% 94%;
+    --accent: 40 7.7% 15.3%;
+    --accent-foreground: 38 22.4% 90.4%;
 
-    --destructive: 0 72% 56%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 5 79.5% 71.4%;
+    --destructive-foreground: 218 25.6% 8.4%;
 
-    --border: 240 4% 19%;
-    --input: 240 4% 25%;
-    --ring: 221 83% 60%;
+    --border: 34 8.2% 16.7%;
+    --input: 38 7.4% 21.2%;
+    --ring: 218 49.7% 72%;
 
-    --success: 150 45% 58%;
-    --success-soft: 150 30% 14%;
-    --warning: 38 85% 62%;
-    --warning-soft: 38 35% 14%;
-    --danger: 0 80% 70%;
-    --danger-soft: 0 35% 15%;
-    --info: 221 83% 66%;
-    --info-soft: 221 50% 18%;
-    --sun: 240 5% 94%;
-    --brand-soft: 221 50% 18%;
+    --success: 142 34% 62%;
+    --success-soft: 141 20% 13.7%;
+    --warning: 37 67% 63.1%;
+    --warning-soft: 39 33.3% 13.5%;
+    --danger: 5 79.5% 71.4%;
+    --danger-soft: 6 25.9% 15.9%;
+    --info: 218 49.7% 72%;
+    --info-soft: 217 23.1% 15.3%;
+    --sun: 38 22.4% 90.4%;
+    --brand-soft: 217 23.1% 15.3%;
 
     --shadow: 0 0% 0%;
 
-    --chart-1: 221 83% 62%;
-    --chart-2: 152 55% 52%;
-    --chart-3: 38 92% 58%;
-    --chart-4: 0 80% 64%;
-    --chart-5: 262 70% 66%;
+    --chart-1: 218 49.7% 72%;
+    --chart-2: 142 34% 62%;
+    --chart-3: 37 67% 63%;
+    --chart-4: 5 79.5% 71%;
+    --chart-5: 40 6% 61%;
 
-    --glow: 221 83% 60%;
-    --surface-elevated: 240 5% 13%;
+    --glow: 218 49.7% 72%;
+    --surface-elevated: 30 6.2% 12.5%;
 
-    --sidebar-background: 240 5% 9.5%;
-    --sidebar-foreground: 240 5% 82%;
-    --sidebar-primary: 221 83% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4% 16.5%;
-    --sidebar-accent-foreground: 240 5% 94%;
-    --sidebar-border: 240 4% 19%;
-    --sidebar-ring: 221 83% 60%;
+    --sidebar-background: 30 4.5% 8.6%;
+    --sidebar-foreground: 40 10% 80%;
+    --sidebar-primary: 218 49.7% 72%;
+    --sidebar-primary-foreground: 218 25.6% 8.4%;
+    --sidebar-accent: 40 7.7% 15.3%;
+    --sidebar-accent-foreground: 38 22.4% 90.4%;
+    --sidebar-border: 34 8.2% 16.7%;
+    --sidebar-ring: 218 49.7% 72%;
   }
 
   * {
@@ -156,6 +159,7 @@
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: 0;
   }
 
   /* Theme switches shouldn't animate every surface. */
@@ -203,11 +207,4 @@
     animation: shimmer 1.5s ease-in-out infinite;
   }
 
-  .glow-sm {
-    box-shadow: 0 0 12px 2px hsl(var(--glow) / 0.15);
-  }
-
-  .glow-md {
-    box-shadow: 0 0 24px 4px hsl(var(--glow) / 0.12);
-  }
 }

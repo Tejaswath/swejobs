@@ -320,7 +320,7 @@ export default function Profile() {
     <AppLayout>
       <div className="mx-auto max-w-3xl">
         <div className="pb-2">
-          <h1 className="text-title">Profile</h1>
+          <h1 className="font-serif text-page">Profile</h1>
           <p className="mt-1 text-meta text-muted-foreground">Fills applications and cover letters. Private to you.</p>
         </div>
 

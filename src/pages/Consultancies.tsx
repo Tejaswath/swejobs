@@ -123,7 +123,7 @@ export default function Consultancies() {
     <AppLayout>
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-title">Outreach</h1>
+          <h1 className="font-serif text-page">Outreach</h1>
           <OutreachSegments />
         </div>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">

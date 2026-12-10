@@ -31,7 +31,7 @@ export default function Portals() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl">
-        <h1 className="text-title">Portals</h1>
+        <h1 className="font-serif text-page">Portals</h1>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">
           Boards worth checking, Nordics first.
         </p>
@@ -65,7 +65,7 @@ export default function Portals() {
         <div className="mt-8 grid gap-x-8 gap-y-8 md:grid-cols-2">
           {PORTAL_GROUPS.map((group) => (
             <section key={group.key} aria-labelledby={`portals-${group.key}`}>
-              <h2 id={`portals-${group.key}`} className="px-3 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
+              <h2 id={`portals-${group.key}`} className="px-3 text-2xs font-medium text-muted-foreground">
                 {group.title}
               </h2>
               <ul className="mt-1">
@@ -78,7 +78,7 @@ export default function Portals() {
         </div>
 
         <section className="mt-10" aria-labelledby="check-by-hand">
-          <h2 id="check-by-hand" className="px-3 text-2xs font-medium uppercase tracking-wider text-muted-foreground">
+          <h2 id="check-by-hand" className="px-3 text-2xs font-medium text-muted-foreground">
             Check by hand
           </h2>
           <p className="mt-1 px-3 text-meta text-muted-foreground">

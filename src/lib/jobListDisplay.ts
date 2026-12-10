@@ -201,6 +201,21 @@ export function formatDeadlineDisplay(deadline: string | null | undefined): stri
   return `Closes ${targetDay.toLocaleDateString("en-SE", { month: "long", day: "numeric" })}`;
 }
 
+/** Short deadline for rows: "Closes today", "Closes Fri" this week, "Closes 24 Dec" later; null when unknown or past. */
+export function deadlineShort(deadline: string | null | undefined): string | null {
+  if (!deadline) return null;
+  const parsed = new Date(`${deadline}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const today = startOfLocalDay(new Date());
+  const targetDay = startOfLocalDay(parsed);
+  const diffDays = Math.round((targetDay.getTime() - today.getTime()) / 86_400_000);
+  if (diffDays < 0) return null;
+  if (diffDays === 0) return "Closes today";
+  if (diffDays === 1) return "Closes tomorrow";
+  if (diffDays <= 6) return `Closes ${targetDay.toLocaleDateString("en-GB", { weekday: "short" })}`;
+  return `Closes ${targetDay.getDate()} ${targetDay.toLocaleDateString("en-GB", { month: "short" })}`;
+}
+
 /** English headline for Swedish-language postings when we have one. */
 export function jobDisplayTitle(job: { headline: string; headline_en?: string | null; lang?: string | null }): string {
   if (job.lang !== "sv") return job.headline;

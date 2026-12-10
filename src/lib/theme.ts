@@ -6,12 +6,13 @@ export const THEME_STORAGE_KEY = "swejobs-theme";
 
 type ReadableStorage = Pick<Storage, "getItem">;
 
+/** Light (paper) unless you chose dark or "follow the system". */
 export function readThemePref(storage: ReadableStorage): ThemePref {
   try {
     const value = storage.getItem(THEME_STORAGE_KEY);
-    return value === "light" || value === "dark" ? value : "system";
+    return value === "dark" || value === "system" ? value : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 

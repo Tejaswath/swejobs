@@ -80,7 +80,7 @@ export function DeadlineRadarPanel({
                 )}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/90">{bucket.label}</p>
+                  <p className="font-mono text-[11px] text-foreground/90">{bucket.label}</p>
                   <span className={cn("rounded-full border px-2.5 py-1 text-[11px] font-medium", bucket.badgeClassName)}>
                     {bucket.count}
                   </span>

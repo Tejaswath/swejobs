@@ -31,3 +31,11 @@ export function roleKindLabel(reasonCodes: Codes): string | null {
   if (codes.includes("kind:product")) return "Product role";
   return null;
 }
+
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", sv: "Swedish", mixed: "English & Swedish" };
+
+/** The language the ad is written in: the pipeline's own read of the text ("lang:sv") wins over the source's field. */
+export function adLanguageLabel(lang: string | null | undefined, reasonCodes: Codes): string | null {
+  if ((reasonCodes ?? []).includes("lang:sv")) return LANGUAGE_NAMES.sv;
+  return (lang && LANGUAGE_NAMES[lang]) || null;
+}

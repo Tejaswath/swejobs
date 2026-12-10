@@ -64,12 +64,21 @@ export default {
         },
       },
       boxShadow: {
-        card: "0 1px 2px hsl(var(--shadow) / 0.04)",
+        card: "none",
         raised: "0 4px 12px -2px hsl(var(--shadow) / 0.08), 0 2px 4px -2px hsl(var(--shadow) / 0.06)",
         overlay: "0 16px 40px -8px hsl(var(--shadow) / 0.18), 0 4px 12px -4px hsl(var(--shadow) / 0.1)",
       },
+      fontFamily: {
+        sans: ["Inter Variable", "Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        // Page titles and the wordmark only.
+        serif: ["Instrument Serif", "Georgia", "serif"],
+        // Data: dates, counts, ages, deadlines, skill tags.
+        mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "monospace"],
+      },
       fontSize: {
         "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+        // Page titles, set in Instrument Serif (regular weight only).
+        page: ["2.25rem", { lineHeight: "2.5rem", letterSpacing: "-0.01em", fontWeight: "400" }],
         // Calm & crisp type scale (council Artisan, 2026-12-09)
         display: ["1.75rem", { lineHeight: "2.125rem", letterSpacing: "-0.025em", fontWeight: "600" }],
         title: ["1.375rem", { lineHeight: "1.75rem", letterSpacing: "-0.02em", fontWeight: "600" }],

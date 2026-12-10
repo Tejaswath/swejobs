@@ -24,7 +24,7 @@ export function HowItWorks() {
   return (
     <Card className="rounded-[24px] border-border/60 bg-card/80">
       <CardContent className="p-5">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">How it works</p>
+        <p className="text-xs font-medium text-muted-foreground">How it works</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {STEPS.map((step) => (
             <div key={step.title} className="space-y-2">

@@ -88,7 +88,7 @@ export default function Auth() {
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-          <h1 className="text-2xl font-semibold tracking-tight">{isRegister ? "Create your account" : "Welcome back"}</h1>
+          <h1 className="font-serif text-page">{isRegister ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {isRegister ? "Track every application in one calm place. Free." : "Sign in to pick up where you left off."}
           </p>
@@ -178,8 +178,6 @@ export default function Auth() {
       </div>
 
       <aside className="relative hidden overflow-hidden border-l border-border bg-brand-soft lg:flex lg:flex-col lg:justify-center lg:px-16">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-sun/20 blur-3xl" />
         <div className="relative max-w-md">
           <p className="text-sm font-medium text-primary">For tech job seekers in Sweden</p>
           <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight">

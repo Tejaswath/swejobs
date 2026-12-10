@@ -213,7 +213,7 @@ export default function Admin() {
     <AppLayout>
       <div className="space-y-8">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Pipeline Admin</h1>
+          <h1 className="font-serif text-page">Pipeline Admin</h1>
           <p className="text-sm text-muted-foreground">Operational sync and source coverage status</p>
         </div>
 
@@ -244,7 +244,7 @@ export default function Admin() {
 
         <section className="grid gap-3 md:grid-cols-5">
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Last sync</p>
+            <p className="text-xs text-muted-foreground">Last sync</p>
             <p className="mt-1 text-sm font-medium">
               {isLoading
                 ? "Loading..."
@@ -252,25 +252,25 @@ export default function Admin() {
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Last compaction</p>
+            <p className="text-xs text-muted-foreground">Last compaction</p>
             <p className="mt-1 text-sm font-medium">{formatMaybeDate(freshnessState?.lastCompactionAt ?? null)}</p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Ranking refresh</p>
+            <p className="text-xs text-muted-foreground">Ranking refresh</p>
             <p className="mt-1 text-sm font-medium">{formatMaybeDate(freshnessState?.lastRankingAt ?? null)}</p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Failing company feeds</p>
+            <p className="text-xs text-muted-foreground">Failing company feeds</p>
             <p className={`mt-1 text-sm font-medium ${Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-warning" : ""}`}>
               {Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0)}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Connected company sources</p>
+            <p className="text-xs text-muted-foreground">Connected company sources</p>
             <p className="mt-1 text-sm font-medium">{connectedSources}</p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Last ATS sync</p>
+            <p className="text-xs text-muted-foreground">Last ATS sync</p>
             <p className="mt-1 text-sm font-medium">
               {isLoading ? "Loading..." : formatMaybeDate(freshnessState?.lastAtsSync ?? null)}
             </p>
@@ -288,7 +288,7 @@ export default function Admin() {
 
         {resourceAlerts ? (
           <section className="rounded-lg border border-border bg-card px-4 py-4">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">System alerts</p>
+            <p className="text-xs text-muted-foreground">System alerts</p>
             <h2 className="mt-1 text-base font-medium">Storage and egress guardrails</h2>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
               <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
@@ -316,7 +316,7 @@ export default function Admin() {
         <section className="rounded-lg border border-border bg-card px-4 py-4">
           <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Coverage status</p>
+              <p className="text-xs text-muted-foreground">Coverage status</p>
               <h2 className="mt-1 text-base font-medium">Connected company sources</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 SweJobs has {coverageCounts.connected} direct ATS connections and {coverageCounts.connected_jobtech} companies
@@ -332,7 +332,7 @@ export default function Admin() {
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Live now</p>
+              <p className="text-xs text-muted-foreground">Live now</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {connectedCompanies.map((company) => (
                   <Badge key={company.company_canonical} variant="secondary" className="gap-1 font-normal">
@@ -344,7 +344,7 @@ export default function Admin() {
             </div>
 
             <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Connected via JobTech</p>
+              <p className="text-xs text-muted-foreground">Connected via JobTech</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {connectedViaJobTech.slice(0, 20).map((company) => (
                   <Badge key={company.company_canonical} variant="outline" className="font-normal">
@@ -356,7 +356,7 @@ export default function Admin() {
           </div>
 
           <div className="mt-4">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Next planned targets</p>
+            <p className="text-xs text-muted-foreground">Next planned targets</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {plannedCompanies.slice(0, 20).map((company) => (
                 <Badge key={company.company_canonical} variant="outline" className="font-normal">
@@ -370,7 +370,7 @@ export default function Admin() {
         <section className="rounded-lg border border-border bg-card px-4 py-4">
           <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">Company activity</p>
+              <p className="text-xs text-muted-foreground">Company activity</p>
               <h2 className="mt-1 text-base font-medium">Per-company active job counts</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 Counts are derived from active jobs in the current dataset and combined with ingestion freshness markers.
@@ -380,7 +380,7 @@ export default function Admin() {
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-muted-foreground">
+              <thead className="text-xs text-muted-foreground">
                 <tr>
                   <th className="pb-2 pr-3 font-medium">Company</th>
                   <th className="pb-2 pr-3 font-medium">Tier</th>
@@ -409,7 +409,7 @@ export default function Admin() {
         </section>
 
         <section className="rounded-lg border border-border bg-card px-4 py-4">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Coverage gaps</p>
+          <p className="text-xs text-muted-foreground">Coverage gaps</p>
           <h2 className="mt-1 text-base font-medium">Tracked companies with zero active jobs</h2>
           {coverageGapRows.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">No coverage gaps in the current active dataset.</p>

@@ -215,7 +215,7 @@ export default function SavedSearches() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Saved searches</h1>
+            <h1 className="font-serif text-page">Saved searches</h1>
             {unreadAlerts > 0 ? <p className="text-sm text-muted-foreground">{unreadAlerts} unread alerts</p> : null}
           </div>
           <div className="flex items-center gap-2">
@@ -227,7 +227,7 @@ export default function SavedSearches() {
               }}
             >
               <DialogTrigger asChild>
-                <Button size="sm" className="gap-1.5">
+                <Button size="sm" variant="outline" className="gap-1.5">
                   <Plus className="h-4 w-4" /> New search
                 </Button>
               </DialogTrigger>

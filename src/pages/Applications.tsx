@@ -1267,7 +1267,7 @@ export default function Applications() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Pipeline</h1>
+            <h1 className="font-serif text-page">Pipeline</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="View">
@@ -1309,7 +1309,7 @@ export default function Applications() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button className="h-10 gap-2" onClick={openCreateDialog}>
+            <Button variant="outline" className="h-10 gap-2" onClick={openCreateDialog}>
               <Plus className="h-4 w-4" /> Add application
             </Button>
           </div>
@@ -1803,7 +1803,7 @@ export default function Applications() {
 
             {editingApplication ? (
               <div className="rounded-md border border-border bg-muted/50 px-3 py-2">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Status timeline</p>
+                <p className="text-xs font-medium text-muted-foreground">Status timeline</p>
                 <div className="mt-2 space-y-1">
                   {editingStatusTimeline.length > 0 ? (
                     editingStatusTimeline.map((entry) => (
@@ -2042,19 +2042,19 @@ export default function Applications() {
                   <div className="grid gap-3 md:grid-cols-3">
                     <Card className="border-border bg-card">
                       <CardContent className="p-4">
-                        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Keyword match</p>
+                        <p className="text-xs text-muted-foreground">Keyword match</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.score}%</p>
                       </CardContent>
                     </Card>
                     <Card className="border-border bg-card">
                       <CardContent className="p-4">
-                        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Matched</p>
+                        <p className="text-xs text-muted-foreground">Matched</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.matchedKeywords.length}</p>
                       </CardContent>
                     </Card>
                     <Card className="border-border bg-card">
                       <CardContent className="p-4">
-                        <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Missing</p>
+                        <p className="text-xs text-muted-foreground">Missing</p>
                         <p className="mt-2 text-2xl font-semibold">{atsResult.missingKeywords.length}</p>
                       </CardContent>
                     </Card>

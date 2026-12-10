@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, BellRing, CalendarClock, Check, Filter, MapPin, Puzzle, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, Check, Filter, MapPin, Puzzle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
@@ -87,10 +87,6 @@ export function Landing() {
     <div className="-mt-6 sm:-mt-8">
       {/* Hero */}
       <section className="relative isolate overflow-x-clip">
-        <div className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-[520px] overflow-hidden">
-          <div className="absolute left-[8%] top-0 h-[360px] w-[360px] rounded-full bg-primary/15 blur-3xl dark:bg-primary/10" />
-          <div className="absolute right-[6%] top-24 h-[280px] w-[280px] rounded-full bg-sun/20 blur-3xl dark:bg-sun/10" />
-        </div>
 
         <div className="grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24 lg:pt-20">
           <div className="min-w-0">
@@ -98,10 +94,6 @@ export function Landing() {
               to="/jobs"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-card transition-colors hover:text-foreground"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-              </span>
               {countLabel}
               <ArrowRight className="h-3 w-3" />
             </Link>
@@ -185,7 +177,6 @@ export function Landing() {
       {/* Final call to action */}
       <section className="pb-16 lg:pb-20">
         <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-sun/30 blur-3xl" />
           <h2 className="relative text-2xl font-semibold tracking-tight sm:text-3xl">Start your search with less noise.</h2>
           <p className="relative mx-auto mt-3 max-w-lg text-primary-foreground/80">
             Free, private, and built for people looking for software roles in Sweden.
@@ -208,11 +199,7 @@ function ProductPreview({ jobs, loading }: { jobs: PreviewJob[]; loading: boolea
     <div className="relative min-w-0">
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-overlay">
         <div className="flex items-center gap-2 border-b border-border bg-muted/50 px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-danger/50" />
-          <span className="h-2.5 w-2.5 rounded-full bg-warning/50" />
-          <span className="h-2.5 w-2.5 rounded-full bg-success/50" />
-          <span className="ml-3 text-xs font-medium text-muted-foreground">Fresh roles</span>
-          <Sparkles className="ml-auto h-3.5 w-3.5 text-sun" />
+          <span className="text-xs font-medium text-muted-foreground">Fresh roles</span>
         </div>
         <ul className="divide-y divide-border">
           {loading

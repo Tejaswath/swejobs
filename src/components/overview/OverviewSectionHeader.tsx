@@ -18,7 +18,7 @@ export function OverviewSectionHeader({
 }) {
   return (
     <div className={cn("flex items-center justify-between gap-3", className)}>
-      <h2 className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
+      <h2 className="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </h2>

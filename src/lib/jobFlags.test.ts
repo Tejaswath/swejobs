@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLAGGED_CODES, isFlagged, jobFlags, roleKindLabel } from "@/lib/jobFlags";
+import { FLAGGED_CODES, adLanguageLabel, isFlagged, jobFlags, roleKindLabel } from "@/lib/jobFlags";
 
 describe("job flags from the pipeline's reason codes", () => {
   it("names the check you should make before applying", () => {
@@ -30,5 +30,20 @@ describe("job flags from the pipeline's reason codes", () => {
     expect(roleKindLabel(["kind:product"])).toBe("Product role");
     expect(roleKindLabel(["role_family_matched"])).toBeNull();
     expect(roleKindLabel(null)).toBeNull();
+  });
+});
+
+describe("adLanguageLabel", () => {
+  it("trusts what the ad is written in over the source's language field", () => {
+    expect(adLanguageLabel("en", ["lang:sv"])).toBe("Swedish");
+    expect(adLanguageLabel(null, ["lang:sv"])).toBe("Swedish");
+  });
+
+  it("falls back to the source's language, and says nothing when it's unknown", () => {
+    expect(adLanguageLabel("en", [])).toBe("English");
+    expect(adLanguageLabel("sv", null)).toBe("Swedish");
+    expect(adLanguageLabel("mixed", undefined)).toBe("English & Swedish");
+    expect(adLanguageLabel(null, [])).toBeNull();
+    expect(adLanguageLabel("xx", [])).toBeNull();
   });
 });

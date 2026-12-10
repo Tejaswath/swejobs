@@ -2,21 +2,19 @@ import { ArrowUpRight, Bookmark, CheckCircle2, EyeOff, Star } from "lucide-react
 import type { KeyboardEvent } from "react";
 
 import { FitIndicator } from "@/components/jobs/FitIndicator";
-import { PickBadges } from "@/components/jobs/PickBadges";
+import { flagTags, pickTags } from "@/components/jobs/PickBadges";
+import { TagLine, type Tag } from "@/components/jobs/TagLine";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { StatusDot } from "@/components/ui/status-dot";
-import { Badge } from "@/components/ui/badge";
 import {
+  deadlineShort,
   deadlineShowsInList,
-  deadlineUrgencyClass,
-  formatDeadlineDisplay,
   isNewPosting,
   jobDisplayTitle,
   listLocationHint,
   postedAgeShort,
 } from "@/lib/jobListDisplay";
 import type { TopPick } from "@/lib/topPick";
-import { jobFlags } from "@/lib/jobFlags";
 import { cn } from "@/lib/utils";
 
 export type JobListCardJob = {
@@ -77,11 +75,23 @@ export function JobListCard({
 }: JobListCardProps) {
   const title = jobDisplayTitle(job);
   const locationHint = listLocationHint(job);
-  const deadlineClass = deadlineUrgencyClass(job.application_deadline);
-  const showDeadline = deadlineShowsInList(job.application_deadline);
+  const deadline = deadlineShowsInList(job.application_deadline) ? deadlineShort(job.application_deadline) : null;
   const ageLabel = postedAgeShort(job.published_at);
   const isNew = isNewPosting(job.published_at);
-  const flags = jobFlags(job.reason_codes);
+
+  // One line of plain facts. Green only for "Sponsors visa", amber only for "Closes …", and only one of them.
+  const tags: Tag[] = [...pickTags(pick, 1), ...flagTags(job.reason_codes)];
+  if (careerLabel) tags.push({ key: "level", label: careerLabel });
+  if (sectorLabel && !pick) tags.push({ key: "sector", label: sectorLabel });
+  if (visa?.label && !(pick && visa.tier === "sponsor")) {
+    tags.push({
+      key: "visa",
+      label: visa.label,
+      title: visa.reason ?? undefined,
+      tone: visa.tier === "sponsor" ? "sponsor" : visa.tier === "no" ? "struck" : visa.tier === "likely" ? "muted" : undefined,
+    });
+  }
+  if (deadline) tags.push({ key: "deadline", label: deadline, tone: "soon" });
 
   const statusIcons: Array<{ key: string; node: JSX.Element }> = [];
   if (isApplied) {
@@ -122,7 +132,7 @@ export function JobListCard({
               : "hover:bg-accent/60",
         )}
       >
-        <CompanyAvatar name={displayEmployer || "?"} size="sm" className="mt-0.5" />
+        <CompanyAvatar name={displayEmployer} sourceUrl={applyUrl} size="sm" className="mt-0.5" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
             <h3
@@ -154,30 +164,11 @@ export function JobListCard({
             ) : null}
           </p>
 
-          <div className="mt-2 flex min-h-5 flex-wrap items-center gap-1.5">
-            <PickBadges pick={pick} max={1} />
-            {flags.map((flag) => (
-              <Badge key={flag.code} variant="check" title={flag.title}>
-                {flag.label}
-              </Badge>
-            ))}
-            {careerLabel ? <Badge variant="neutral">{careerLabel}</Badge> : null}
-            {sectorLabel && !pick ? <Badge variant="neutral">{sectorLabel}</Badge> : null}
-            {visa?.label && !(pick && visa.tier === "sponsor") ? (
-              <Badge
-                variant="neutral"
-                title={visa.reason ?? undefined}
-                className={visa.tier === "no" ? "text-muted-foreground line-through decoration-muted-foreground/50" : visa.tier === "likely" ? "text-muted-foreground" : undefined}
-              >
-                {visa.label}
-              </Badge>
-            ) : null}
-            {showDeadline ? (
-              <Badge variant={deadlineClass ? "danger" : "neutral"}>{formatDeadlineDisplay(job.application_deadline)}</Badge>
-            ) : null}
-            <span className="ml-auto flex min-w-[6.5rem] items-center justify-end group-focus-within:invisible group-hover:invisible">
+          <div className="mt-1.5 flex min-h-5 items-start gap-3">
+            <TagLine tags={tags} className="flex-1" />
+            <span className="ml-auto flex min-w-[6.5rem] shrink-0 items-center justify-end group-focus-within:invisible group-hover:invisible">
               {ageLabel ? (
-                <span className="text-meta tabular-nums text-muted-foreground" title="Time since posted">
+                <span className="font-mono text-micro text-muted-foreground" title="Time since posted">
                   {ageLabel}
                 </span>
               ) : null}

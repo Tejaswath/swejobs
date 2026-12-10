@@ -101,7 +101,7 @@ export default function People() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">People</h1>
+          <h1 className="font-serif text-page">People</h1>
           {counts.due > 0 ? (
             <p className="mt-1 text-sm text-warning">
               {counts.due} follow-up{counts.due === 1 ? "" : "s"} due

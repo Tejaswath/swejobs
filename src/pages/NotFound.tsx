@@ -19,7 +19,7 @@ const NotFound = () => {
           <Compass className="h-7 w-7" />
         </span>
         <p className="text-sm font-medium text-primary">404</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">This page doesn&apos;t exist</h1>
+        <h1 className="mt-1 font-serif text-page">This page doesn&apos;t exist</h1>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
           <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{location.pathname}</code> may have moved, or the link
           is out of date.

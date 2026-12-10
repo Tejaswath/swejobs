@@ -221,6 +221,7 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
                 {contact.email ? (
                   <Button
                     size="sm"
+                    variant="outline"
                     className="h-7 gap-1 text-xs"
                     disabled={!userId || emailWithCv.isPending}
                     onClick={() => emailWithCv.mutate(contact)}
@@ -307,6 +308,7 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
         {personContact.includes("@") ? (
           <Button
             size="sm"
+            variant="outline"
             className="h-8 w-full gap-1 text-xs"
             disabled={!userId || emailWithCv.isPending}
             onClick={() =>
