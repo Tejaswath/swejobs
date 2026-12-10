@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { useHiddenJobs } from "@/hooks/useHiddenJobs";
+import { useJobQuickActions } from "@/hooks/useJobQuickActions";
 import { applyHref } from "@/lib/applyLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
@@ -121,6 +123,8 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
     },
   });
 
+  const { hiddenIds } = useHiddenJobs();
+  const quickActions = useJobQuickActions();
   const applications = useMemo(() => applicationsQuery.data ?? [], [applicationsQuery.data]);
   const appliedJobIds = useMemo(
     () => new Set(applications.map((app) => app.job_id).filter((id): id is number => typeof id === "number")),
@@ -128,18 +132,19 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   );
   const stats = quickStats(applications);
   const closing = closingThisWeek(
-    (closingQuery.data ?? []).filter((job) => experienceTier(job) < 3),
+    (closingQuery.data ?? []).filter((job) => experienceTier(job) < 3 && !hiddenIds.has(job.id)),
     appliedJobIds,
   );
   // Junior-friendly first (no experience, then 0-2 years, then roles that don't say); senior and 3+ years hidden.
   const newJobs = (newJobsQuery.data ?? [])
-    .filter((job) => !appliedJobIds.has(job.id) && experienceTier(job) < 3)
+    .filter((job) => !appliedJobIds.has(job.id) && !hiddenIds.has(job.id) && experienceTier(job) < 3)
     .sort(compareForOwner)
     .slice(0, NEW_LIMIT);
 
   const picks = useMemo(
-    () => selectTopPicks(picksQuery.data ?? [], { limit: 6, exclude: appliedJobIds }),
-    [picksQuery.data, appliedJobIds],
+    // Roles you applied to or marked "Not relevant" leave the picks, making room for the next ones.
+    () => selectTopPicks(picksQuery.data ?? [], { limit: 6, exclude: new Set([...appliedJobIds, ...hiddenIds]) }),
+    [picksQuery.data, appliedJobIds, hiddenIds],
   );
 
   const followUps = useMemo(() => {
@@ -212,6 +217,8 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
 
       <TopPicks
         jobs={picks}
+        onHide={(job) => quickActions.hide(job)}
+        onMarkApplied={user ? (job) => quickActions.markApplied.mutate(job) : undefined}
         renderOpen={(job, children, className) => (
           <Link to={`/jobs?selected=${job.id}`} className={className}>
             {children}

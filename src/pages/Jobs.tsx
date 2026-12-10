@@ -3,6 +3,8 @@ import { applyHref, applyLink } from "@/lib/applyLink";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useHiddenJobs } from "@/hooks/useHiddenJobs";
+import { type QuickActionJob, useJobQuickActions } from "@/hooks/useJobQuickActions";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { AppLayout } from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
@@ -52,6 +54,7 @@ import {
   FileUp,
   RotateCcw,
   FileText,
+  EyeOff,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -389,28 +392,10 @@ export default function Jobs() {
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState(-1);
-  const [hiddenJobIds, setHiddenJobIds] = useState<Set<number>>(() => {
-    if (typeof window === "undefined") return new Set<number>();
-    try {
-      const raw = window.localStorage.getItem("swejobs.jobs.hidden-ids");
-      const parsed = raw ? (JSON.parse(raw) as number[]) : [];
-      return new Set(parsed.filter((value) => Number.isFinite(value)));
-    } catch {
-      return new Set<number>();
-    }
-  });
+  const { hiddenIds: hiddenJobIds, hide: hideJobId, clear: clearHiddenJobs } = useHiddenJobs();
+  const quickActions = useJobQuickActions();
   const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
   const [reachNudgeId, setReachNudgeId] = useState<number | null>(null);
-  const hideJobId = useCallback((jobId: number) => {
-    setHiddenJobIds((previous) => {
-      const next = new Set(previous);
-      next.add(jobId);
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("swejobs.jobs.hidden-ids", JSON.stringify(Array.from(next)));
-      }
-      return next;
-    });
-  }, []);
   const [tipDismissed, setTipDismissed] = useState(
     () => typeof window !== "undefined" && window.localStorage.getItem("swejobs.explore.tip-dismissed") === "true",
   );
@@ -1347,7 +1332,7 @@ export default function Jobs() {
     setHideConsultancies(true);
     setConfirmedGraduateOnly(false);
     setIncludeJobtechInHighSignal(false);
-    setHiddenJobIds(new Set());
+    clearHiddenJobs();
     setSortBy(DEFAULT_VIEW_PREFS.sortBy as JobSort);
     setPostedWithin(DEFAULT_VIEW_PREFS.postedWithin);
     setHideSeen(false);
@@ -2080,10 +2065,7 @@ export default function Jobs() {
                 <button
                   type="button"
                   onClick={() => {
-                    setHiddenJobIds(new Set());
-                    if (typeof window !== "undefined") {
-                      window.localStorage.setItem("swejobs.jobs.hidden-ids", "[]");
-                    }
+                    clearHiddenJobs();
                   }}
                   className="hover:text-foreground"
                   aria-label="Unhide all jobs"
@@ -2165,6 +2147,14 @@ export default function Jobs() {
               onApply={(job: { id: number; headline: string; source_url?: string | null }) =>
                 notePostingOpened({ jobId: job.id, title: job.headline, company: "", url: job.source_url ?? null })
               }
+              onHide={(job: QuickActionJob) => {
+                quickActions.hide(job);
+                if (selectedId === job.id) {
+                  setSelectedId(null);
+                  setSelectedIdx(-1);
+                }
+              }}
+              onMarkApplied={user ? (job: QuickActionJob) => quickActions.markApplied.mutate(job) : undefined}
               action={
                 <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={togglePicks}>
                   Hide
@@ -2535,6 +2525,17 @@ export default function Jobs() {
                           </Button>
                         </>
                       )}
+                      <Button
+                        variant="ghost"
+                        className="text-muted-foreground"
+                        onClick={() => {
+                          quickActions.hide({ id: detail.id, headline: detail.headline, employer_name: detail.employer_name, source_url: detail.source_url, role_family: detail.role_family });
+                          setSelectedId(null);
+                          setSelectedIdx(-1);
+                        }}
+                      >
+                        <EyeOff /> Not relevant
+                      </Button>
                       <div className="ml-auto flex items-center gap-1">
                         {user && detailDisplayEmployer && (
                           <Button

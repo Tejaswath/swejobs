@@ -61,6 +61,13 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
             nav_http_budget=getattr(settings, "nav_http_budget", 25),
             arbeitnow_enabled=getattr(settings, "arbeitnow_enabled", False),
         )
+        # Platsbanken ads whose employer posting is gone (Ericsson's site then shows an unrelated job).
+        # Best effort: a failed check is logged and never fails the run.
+        try:
+            report["closed_postings"] = pipeline.deactivate_closed_employer_postings()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("closed-posting check skipped: %s", exc)
+            report["closed_postings"] = {"skipped": str(exc)[:200]}
 
     retention = _safe(lambda: storage.run_retention(), report, "retention")
     if retention is None and "retention_error" not in report:

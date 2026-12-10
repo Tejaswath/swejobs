@@ -1,4 +1,4 @@
-import { ArrowUpRight, Flame } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, EyeOff, Flame } from "lucide-react";
 import { applyHref } from "@/lib/applyLink";
 import type { ReactNode } from "react";
 
@@ -34,10 +34,22 @@ type TopPicksProps<T extends PickJob> = {
   className?: string;
   /** Explore: no subtitle, tighter cards, Apply on the badge row. */
   compact?: boolean;
+  /** Quick actions on the card, so you don't have to open a role to dismiss or log it. */
+  onHide?: (job: T) => void;
+  onMarkApplied?: (job: T) => void;
 };
 
 /** "Top picks": cards for sponsors, graduate programmes and target companies, above the regular list. */
-export function TopPicks<T extends PickJob>({ jobs, renderOpen, onApply, action, className, compact = false }: TopPicksProps<T>) {
+export function TopPicks<T extends PickJob>({
+  jobs,
+  renderOpen,
+  onApply,
+  action,
+  className,
+  compact = false,
+  onHide,
+  onMarkApplied,
+}: TopPicksProps<T>) {
   if (jobs.length === 0) return null;
   return (
     <section className={cn("space-y-3", className)} aria-labelledby="top-picks-title">
@@ -92,21 +104,50 @@ export function TopPicks<T extends PickJob>({ jobs, renderOpen, onApply, action,
                   <Badge variant="neutral">{formatDeadlineDisplay(job.application_deadline ?? null)}</Badge>
                 ) : null}
               </div>
-              {job.source_url ? (
-                <a
-                  href={applyHref(job) ?? job.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Apply to ${title}`}
-                  onClick={() => onApply?.(job)}
-                  className={cn(
-                    "inline-flex items-center justify-center gap-1 self-start rounded-md bg-primary text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    compact ? "absolute bottom-3 right-3 h-7 px-2.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100" : "mt-4 h-8 px-3",
-                  )}
-                >
-                  Apply <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              ) : null}
+              <div className={cn("flex items-center gap-1.5", compact ? "mt-2.5" : "mt-auto pt-4")}>
+                {job.source_url ? (
+                  <a
+                    href={applyHref(job) ?? job.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Apply to ${title}`}
+                    onClick={() => onApply?.(job)}
+                    className={cn(
+                      "inline-flex items-center justify-center gap-1 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      compact ? "h-7" : "h-8",
+                    )}
+                  >
+                    Apply <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
+                {onMarkApplied ? (
+                  <button
+                    type="button"
+                    aria-label={`I applied to ${title}`}
+                    onClick={() => onMarkApplied(job)}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      compact ? "h-7" : "h-8",
+                    )}
+                  >
+                    <CheckCircle2 className="h-3.5 w-3.5" /> I applied
+                  </button>
+                ) : null}
+                {onHide ? (
+                  <button
+                    type="button"
+                    aria-label={`Not relevant: ${title}`}
+                    title="Not relevant"
+                    onClick={() => onHide(job)}
+                    className={cn(
+                      "ml-auto inline-flex items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      compact ? "h-7" : "h-8",
+                    )}
+                  >
+                    <EyeOff className="h-3.5 w-3.5" /> <span className={compact ? "sr-only" : undefined}>Not relevant</span>
+                  </button>
+                ) : null}
+              </div>
             </li>
           );
         })}
