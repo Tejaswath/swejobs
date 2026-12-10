@@ -718,6 +718,12 @@ export default function Applications() {
     return filteredApplications.slice(start, start + pageSizeValue);
   }, [filteredApplications, page, pageSizeValue]);
 
+  // Stage group headers count what the current filters leave, not every application.
+  const visibleStageCounts = useMemo(
+    () => countByStage(filteredApplications as unknown as Array<{ status: string }>, 0),
+    [filteredApplications],
+  );
+
   const selectedApplicationSet = useMemo(() => new Set(selectedApplicationIds), [selectedApplicationIds]);
   const selectedOnPage = useMemo(
     () => pageItems.map((application) => application.id).filter((id) => selectedApplicationSet.has(id)),
@@ -1586,7 +1592,7 @@ export default function Applications() {
                           <li className="bg-muted/40 px-4 py-1.5 sm:px-5">
                             <h3 className="text-meta font-medium text-muted-foreground">
                               {PIPELINE_STAGES.find((item) => item.id === rowStage)?.label ?? rowStage}
-                              <span className="ml-2 font-mono text-micro">{stageCounts[rowStage]}</span>
+                              <span className="ml-2 font-mono text-micro">{visibleStageCounts[rowStage]}</span>
                             </h3>
                           </li>
                         ) : null}

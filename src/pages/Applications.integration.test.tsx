@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import Applications from "@/pages/Applications";
 
@@ -94,6 +94,7 @@ const supabase = vi.hoisted(() => {
   };
 
   return {
+    applicationRows,
     from: (table: string) => createThenableBuilder({
       data: table === "applications" ? applicationRows : [],
       error: null,
@@ -164,6 +165,20 @@ describe("Pipeline list", () => {
     renderPipeline();
     const list = await screen.findByRole("list", { name: "Applications" });
     expect(within(list).getByRole("heading", { level: 3, name: /^Applied/ })).toBeInTheDocument();
+  });
+
+  it("counts each stage group from what the search leaves", async () => {
+    supabase.applicationRows.push({ ...supabase.applicationRows[0], id: "application-second", company: "Second AB", job_title: "Data Engineer" });
+    try {
+      renderPipeline("/applications");
+      await screen.findByText("Data Engineer");
+      fireEvent.change(screen.getByLabelText("Search applications"), { target: { value: "Data" } });
+      const list = await screen.findByRole("list", { name: "Applications" });
+      await waitFor(() => expect(within(list).queryByText("Backend Engineer")).not.toBeInTheDocument());
+      expect(within(list).getByRole("heading", { level: 3, name: /^Applied/ })).toHaveTextContent(/^Applied\s*1$/);
+    } finally {
+      supabase.applicationRows.pop();
+    }
   });
 
   it("shows the next step on an application waiting for a reply", async () => {

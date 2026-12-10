@@ -320,9 +320,9 @@ export default function Outreach() {
             ) : null}
 
             {isLoading ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="space-y-2" aria-busy>
                 {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className="h-[132px] animate-pulse rounded-xl border border-border bg-card" />
+                  <div key={index} className="h-14 animate-pulse rounded-lg bg-muted/60" />
                 ))}
               </div>
             ) : total === 0 ? (
