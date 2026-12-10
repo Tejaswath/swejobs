@@ -59,3 +59,11 @@ export function toggleCountry(selected: CountryCode[], code: CountryCode): Count
   if (!next.length) return selected;
   return COUNTRIES.map((country) => country.code).filter((value) => next.includes(value));
 }
+
+/** "Sweden + 3" for the Where menu: the first country picked, then how many more; "Everywhere" for all of them. */
+export function whereLabel(selected: CountryCode[]): string {
+  const picked = COUNTRIES.filter((country) => selected.includes(country.code));
+  if (picked.length === COUNTRIES.length) return "Everywhere";
+  if (!picked.length) return COUNTRIES[0].label;
+  return picked.length === 1 ? picked[0].label : `${picked[0].label} + ${picked.length - 1}`;
+}
