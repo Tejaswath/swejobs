@@ -1,18 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Linkedin, Mail, Search, Send, Users } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
 import { PeopleSheet, type PeopleApplication } from "@/components/people/PeopleSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useOutreachTouches, useRecruiters, type OutreachTouch } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyInitials } from "@/lib/avatar";
 import { toLocalIsoDate } from "@/lib/outreach";
-import { CONTACT_STATES, contactState, countByContactState, sameCompany, type ContactState } from "@/lib/people";
+import {
+  CONTACT_STATES,
+  PEOPLE_FILTERS_FROM,
+  contactState,
+  countByContactState,
+  parseLinkedInProfile,
+  sameCompany,
+  type ContactState,
+} from "@/lib/people";
 import { cn } from "@/lib/utils";
 
 function formatDay(value: string | null | undefined): string {
@@ -33,6 +42,64 @@ function stateLabel(state: ContactState, last: OutreachTouch | null): string {
   if (state === "replied") return `Replied ${formatDay(last?.replied_at)}`;
   if (state === "waiting") return last?.follow_up_on ? `Follow up ${formatDay(last.follow_up_on)}` : "Waiting";
   return "Not contacted";
+}
+
+function AddPersonForm({ userId, className }: { userId: string; className?: string }) {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const profile = parseLinkedInProfile(url);
+    if (!profile) {
+      setError("Paste a LinkedIn profile link, like linkedin.com/in/name.");
+      return;
+    }
+    setError(null);
+    setSaving(true);
+    const { error: insertError } = await supabase
+      .from("recruiters")
+      .insert({ user_id: userId, name: profile.name, linkedin_url: profile.url });
+    setSaving(false);
+    if (insertError) {
+      toast({ title: "Couldn't add this person", description: insertError.message, variant: "destructive" });
+      return;
+    }
+    setUrl("");
+    toast({ title: `Added ${profile.name}` });
+    void queryClient.invalidateQueries({ queryKey: ["recruiters", userId] });
+  };
+
+  return (
+    <form onSubmit={submit} className={cn("w-full max-w-md text-left", className)} noValidate>
+      <div className="flex gap-2">
+        <Input
+          value={url}
+          onChange={(event) => {
+            setUrl(event.target.value);
+            if (error) setError(null);
+          }}
+          placeholder="linkedin.com/in/…"
+          aria-label="LinkedIn profile URL"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "add-person-error" : undefined}
+          inputMode="url"
+          autoComplete="off"
+        />
+        <Button type="submit" variant="outline" disabled={saving || !url.trim()}>
+          Add person
+        </Button>
+      </div>
+      {error ? (
+        <p id="add-person-error" role="alert" className="mt-2 text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
 }
 
 export default function People() {
@@ -109,7 +176,7 @@ export default function People() {
           ) : null}
         </div>
 
-        {rows.length > 0 ? (
+        {rows.length >= PEOPLE_FILTERS_FROM ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label="Filter people">
               {CONTACT_STATES.map((state) => (
@@ -145,9 +212,9 @@ export default function People() {
         ) : null}
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {[0, 1, 2, 3].map((key) => (
-              <div key={key} className="h-[116px] animate-pulse rounded-xl border border-border bg-card" />
+          <div className="space-y-2">
+            {[0, 1, 2].map((key) => (
+              <div key={key} className="h-16 animate-pulse rounded-lg bg-muted/60" />
             ))}
           </div>
         ) : rows.length === 0 ? (
@@ -155,44 +222,42 @@ export default function People() {
             <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-primary">
               <Users className="h-6 w-6" />
             </span>
-            <p className="font-medium">No contacts yet</p>
+            <p className="font-medium">No people yet</p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              Add people from an application in your Pipeline.
+              Add people from LinkedIn with the extension, or paste a profile URL.
             </p>
-            <Button asChild className="mt-5">
-              <Link to="/applications">Go to Pipeline</Link>
-            </Button>
+            {user ? <AddPersonForm userId={user.id} className="mt-5" /> : null}
           </div>
         ) : visible.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
             Nobody matches this filter.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-label="People">
+          <ul className="divide-y divide-border/70 border-y border-border" aria-label="People">
             {visible.map(({ contact, last, state, application }) => (
-              <li key={contact.id} className="flex flex-col rounded-xl border border-border bg-card p-4 shadow-card">
-                <div className="flex items-start gap-3">
-                  <span
-                    aria-hidden
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground"
-                  >
-                    {companyInitials(contact.name)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{contact.name}</p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {[contact.title, contact.company].filter(Boolean).join(" at ")}
-                    </p>
-                  </div>
-                  <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", STATE_PILL[state])}>
-                    {stateLabel(state, last)}
-                  </span>
-                </div>
-                <div className="mt-4 flex items-center gap-2 border-t border-border/70 pt-3">
-                  <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
-                    {application ? application.job_title : "No linked application"}
+              <li
+                key={contact.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto]"
+              >
+                <span
+                  aria-hidden
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground"
+                >
+                  {companyInitials(contact.name)}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{contact.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {[contact.title, contact.company].filter(Boolean).join(" at ") || "No title yet"}
+                    {application ? ` · ${application.job_title}` : ""}
                     {last ? ` · contacted ${formatDay(last.sent_at)}` : ""}
                   </p>
+                </div>
+                <span className={cn("shrink-0 justify-self-end whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", STATE_PILL[state])}>
+                  {stateLabel(state, last)}
+                </span>
+                {contact.email || contact.linkedin_url || application ? (
+                <div className="col-span-3 flex items-center justify-end gap-1 sm:col-span-1">
                   {contact.email ? (
                     <Button asChild variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
                       <a href={`mailto:${contact.email}`} aria-label={`Email ${contact.name}`}>
@@ -219,10 +284,13 @@ export default function People() {
                     </Button>
                   ) : null}
                 </div>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
+
+        {!isLoading && rows.length > 0 && user ? <AddPersonForm userId={user.id} /> : null}
       </div>
       <PeopleSheet
         application={sheet?.application ?? null}

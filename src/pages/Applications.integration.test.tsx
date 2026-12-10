@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import Applications from "@/pages/Applications";
 
@@ -113,6 +113,72 @@ vi.mock("@/components/AppLayout", () => ({
 vi.mock("@/integrations/supabase/client", () => ({
   supabase,
 }));
+
+function setWideScreen(wide: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches: wide && query.includes("min-width"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => {},
+    }),
+  });
+}
+
+function renderPipeline(path = "/applications") {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+        <Applications />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe("Pipeline list", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    setWideScreen(false);
+  });
+
+  it("starts as a list, even on a wide screen, while you have under 30 applications", async () => {
+    setWideScreen(true);
+    renderPipeline();
+    expect(await screen.findByRole("list", { name: "Applications" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the view you picked", async () => {
+    window.localStorage.setItem("swejobs.pipeline.view", "board");
+    renderPipeline();
+    await screen.findByRole("heading", { name: "Pipeline" });
+    expect(screen.getByRole("button", { name: "Board" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("groups the list by stage", async () => {
+    renderPipeline();
+    const list = await screen.findByRole("list", { name: "Applications" });
+    expect(within(list).getByRole("heading", { level: 3, name: /^Applied/ })).toBeInTheDocument();
+  });
+
+  it("shows the next step on an application waiting for a reply", async () => {
+    renderPipeline();
+    const list = await screen.findByRole("list", { name: "Applications" });
+    expect(within(list).getByText("Follow up now")).toBeInTheDocument();
+  });
+
+  it("holds back the response rate until it means something", async () => {
+    renderPipeline();
+    await screen.findByRole("heading", { name: "Pipeline" });
+    expect(screen.getByText("Response rate appears after your first applications are 2 weeks old.")).toBeInTheDocument();
+    expect(screen.queryByText(/^\d+%$/)).not.toBeInTheDocument();
+  });
+});
 
 describe("Applications page", () => {
   it("renders tracker shell and actions without crashing", async () => {
