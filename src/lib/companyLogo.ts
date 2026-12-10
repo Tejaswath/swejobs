@@ -202,8 +202,11 @@ function siteMatchesCompany(domain: string, companyKey: string): boolean {
   const tokens = companyKey.split(" ").filter(Boolean);
   if (!label || tokens.length === 0) return false;
   const joined = tokens.join("");
-  if (label === joined || label.includes(joined) || (label.length >= 4 && joined.includes(label))) return true;
-  return tokens.some((token) => token === label || (token.length >= 4 && label.includes(token)));
+  // "sigma.se" for "Sigma Industry South", "metabytes.se" for "Meta Bytes", "sennagroup.se" for "Senna".
+  if (label === joined || label.startsWith(joined) || (label.length >= 4 && joined.startsWith(label))) return true;
+  // "qbemanning.se" for "Quattro Bemanning": a long word of the name inside the site's. Not the other way round:
+  // "adeptus.se" sits inside "Radeptus" but is another firm.
+  return tokens.some((token) => token === label || (token.length >= 4 && label.startsWith(token)) || (token.length >= 5 && label.includes(token)));
 }
 
 export function companyLogoDomain({ name, sourceUrl }: { name: string | null | undefined; sourceUrl?: string | null }): string | null {

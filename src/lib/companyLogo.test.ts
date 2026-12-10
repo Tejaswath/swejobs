@@ -25,6 +25,9 @@ describe("companyLogoDomain", () => {
     expect(companyLogoDomain({ name: "Senna AB", sourceUrl: "https://sennagroup.se/jobb" })).toBe("sennagroup.se");
     expect(companyLogoDomain({ name: "Sigma Industry South AB", sourceUrl: "https://sigma.se/jobb/1" })).toBe("sigma.se");
     expect(companyLogoDomain({ name: "Done Sweden AB", sourceUrl: "https://careers.done.green/jobs/1" })).toBe("done.green");
+    expect(companyLogoDomain({ name: "Quattro Bemanning & Rekrytering AB", sourceUrl: "https://careers.qbemanning.se/jobs/1" })).toBe("qbemanning.se");
+    // A site whose name only sits inside the company's: another firm's.
+    expect(companyLogoDomain({ name: "Radeptus i Sverige AB", sourceUrl: "https://rekrytering.adeptus.se/jobs/1" })).toBeNull();
   });
 
   it("never uses a job board or ATS host as the company's logo", () => {
