@@ -1,4 +1,5 @@
 import { ArrowUpRight, Flame } from "lucide-react";
+import { applyHref } from "@/lib/applyLink";
 import type { ReactNode } from "react";
 
 import { PickBadges } from "@/components/jobs/PickBadges";
@@ -93,7 +94,7 @@ export function TopPicks<T extends PickJob>({ jobs, renderOpen, onApply, action,
               </div>
               {job.source_url ? (
                 <a
-                  href={job.source_url}
+                  href={applyHref(job) ?? job.source_url}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Apply to ${title}`}

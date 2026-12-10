@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { applyHref } from "@/lib/applyLink";
 import { ArrowLeft, Bookmark, ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -251,7 +252,7 @@ export default function JobDetail() {
           <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             {job.source_url ? (
               <Button asChild size="lg" className="hidden w-full gap-2 lg:inline-flex">
-                <a href={job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
+                <a href={applyHref(job) ?? job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
                   Apply on employer site <ExternalLink className="h-4 w-4" />
                 </a>
               </Button>
@@ -323,7 +324,7 @@ export default function JobDetail() {
       {job.source_url ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur lg:hidden">
           <Button asChild size="lg" className="w-full gap-2">
-            <a href={job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
+            <a href={applyHref(job) ?? job.source_url} target="_blank" rel="noopener noreferrer" onClick={onApply}>
               Apply on employer site <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
