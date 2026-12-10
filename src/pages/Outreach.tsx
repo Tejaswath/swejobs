@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Mail, Plus, RefreshCw, Rocket, Search, Settings2 } from "lucide-react";
+import { ChevronDown, Mail, Plus, RefreshCw, Rocket, Search, Settings2 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 
@@ -11,6 +11,7 @@ import { FreshRoleRow, OutreachCard } from "@/components/outreach/StartupCards";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useOutreachGmail } from "@/hooks/useOutreachGmail";
@@ -92,6 +93,7 @@ export default function Outreach() {
   const [tab, setTab] = useState<Tab>("discover");
   const [search, setSearch] = useState("");
   const [nearby, setNearby] = useState(true);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [dismissed, setDismissed] = useState<Set<string>>(() => (typeof window === "undefined" ? new Set() : loadDismissed()));
   const [shown, setShown] = useState(PAGE);
   const [adding, setAdding] = useState(false);
@@ -171,6 +173,10 @@ export default function Outreach() {
     return result;
   }, [discover.length, rows]);
 
+  // Fresh is always there; other statuses show as tabs only when they hold something (or are open).
+  const shownTabs = TABS.filter((item) => item.id === "discover" || item.id === tab || counts[item.id] > 0);
+  const moreTabs = TABS.filter((item) => !shownTabs.includes(item));
+
   const visibleDiscover = useMemo(
     () => discover.filter((role) => matches(needle, role.company, role.role, role.location)),
     [discover, needle],
@@ -204,10 +210,12 @@ export default function Outreach() {
               <Settings2 className="h-4 w-4" />
             </Button>
             {gmail.connected ? (
-              <Button size="sm" onClick={() => gmail.generate.mutate(BATCH)} disabled={!readyCount || gmail.generate.isPending}>
-                <Mail className="h-4 w-4" />
-                {readyCount ? `Generate ${readyCount} draft${readyCount === 1 ? "" : "s"}` : "Generate drafts"}
-              </Button>
+              readyCount ? (
+                <Button size="sm" onClick={() => gmail.generate.mutate(BATCH)} disabled={gmail.generate.isPending}>
+                  <Mail className="h-4 w-4" />
+                  {`Generate ${readyCount} draft${readyCount === 1 ? "" : "s"}`}
+                </Button>
+              ) : null
             ) : (
               <Button size="sm" variant="outline" onClick={() => setSettingsOpen(true)} disabled={gmail.settingsLoading}>
                 <Mail className="h-4 w-4" />
@@ -225,7 +233,7 @@ export default function Outreach() {
           <>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" role="tablist" aria-label="Outreach status">
-                {TABS.map((item) => (
+                {shownTabs.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -243,6 +251,35 @@ export default function Outreach() {
                     <span className="text-xs tabular-nums opacity-70">{counts[item.id]}</span>
                   </button>
                 ))}
+                {moreTabs.length ? (
+                  <Popover open={moreOpen} onOpenChange={setMoreOpen}>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="More statuses"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      >
+                        More <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="w-48 p-1">
+                      {moreTabs.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setTab(item.id);
+                            setMoreOpen(false);
+                          }}
+                          className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-accent"
+                        >
+                          {item.label}
+                          <span className="font-mono text-xs text-muted-foreground">{counts[item.id]}</span>
+                        </button>
+                      ))}
+                    </PopoverContent>
+                  </Popover>
+                ) : null}
               </div>
               <div className="flex items-center gap-1.5 lg:w-72">
                 {gmail.connected && (tab === "drafted" || tab === "sent") ? (
@@ -258,28 +295,34 @@ export default function Outreach() {
             </div>
 
             {tab === "discover" ? (
-              <div className="flex gap-1.5">
-                {[{ on: nearby, set: setNearby, label: "Europe & remote" }].map((chip) => (
-                  <button
-                    key={chip.label}
-                    type="button"
-                    aria-pressed={chip.on}
-                    onClick={() => chip.set(!chip.on)}
-                    className={cn(
-                      "rounded-full border px-2.5 py-0.5 text-xs transition-colors",
-                      chip.on ? "border-primary/30 bg-brand-soft text-primary" : "border-border text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span aria-hidden>Where</span>
+                <div role="group" aria-label="Where" className="inline-flex rounded-lg bg-muted p-0.5">
+                  {([
+                    { on: true, label: "Europe & remote" },
+                    { on: false, label: "Anywhere" },
+                  ] as const).map((option) => (
+                    <button
+                      key={option.label}
+                      type="button"
+                      aria-pressed={nearby === option.on}
+                      onClick={() => setNearby(option.on)}
+                      className={cn(
+                        "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                        nearby === option.on ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : null}
 
             {isLoading ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="space-y-2" aria-busy>
                 {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className="h-[132px] animate-pulse rounded-xl border border-border bg-card" />
+                  <div key={index} className="h-14 animate-pulse rounded-lg bg-muted/60" />
                 ))}
               </div>
             ) : total === 0 ? (
