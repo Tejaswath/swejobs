@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -38,11 +38,19 @@ const baseTables = (): Record<string, unknown[]> => ({
 });
 
 let tables = baseTables();
+let failing: string[] = [];
+const writes: Array<{ table: string; row: unknown }> = [];
 
 function chain(table: string) {
-  const result = { data: tables[table] ?? [], error: null, count: (tables[table] ?? []).length };
+  const result = failing.includes(table)
+    ? { data: null, error: { message: "network down" }, count: 0 }
+    : { data: tables[table] ?? [], error: null, count: (tables[table] ?? []).length };
   const proxy: Record<string, unknown> = {};
   for (const method of ["select", "eq", "gte", "lte", "order", "limit", "in", "not"]) proxy[method] = () => proxy;
+  proxy.upsert = async (row: unknown) => {
+    writes.push({ table, row });
+    return { error: null };
+  };
   proxy.maybeSingle = async () => ({ data: null, error: null });
   proxy.then = (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve);
   return proxy;
@@ -70,7 +78,12 @@ function renderToday(previousVisitIso: string | null = null) {
 
 afterEach(() => {
   tables = baseTables();
+  failing = [];
+  writes.length = 0;
   auth.user.user_metadata = {};
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe("Today", () => {
@@ -146,5 +159,35 @@ describe("Today", () => {
     renderToday();
     expect(screen.queryByText("Nothing waiting.")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Loading")).toBeInTheDocument();
+  });
+
+  it("leaves saved roles whose posting is gone out of Decide", async () => {
+    (tables.tracked_jobs[0] as { jobs: Record<string, unknown> }).jobs.is_active = false;
+    renderToday();
+    await screen.findByRole("list", { name: "New matches" });
+    expect(screen.queryByRole("list", { name: "Decide" })).not.toBeInTheDocument();
+  });
+
+  it("asks if you applied when you come back from a posting, and logs it", async () => {
+    renderToday();
+    const fresh = await screen.findByRole("list", { name: "New matches" });
+    const opened = Date.now();
+    fireEvent.click(within(fresh).getByRole("link", { name: "Apply to Graduate Developer" }));
+    vi.spyOn(Date, "now").mockReturnValue(opened + 60_000);
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(await screen.findByText(/Did you apply to/)).toHaveTextContent("Graduate Developer");
+    fireEvent.click(screen.getByRole("button", { name: /Yes, I applied/ }));
+    await waitFor(() => expect(writes.map((write) => write.table)).toEqual(["tracked_jobs", "applications"]));
+    expect(writes[0].row).toMatchObject({ user_id: "user-1", job_id: 21, status: "applied" });
+  });
+
+  it("says the list failed instead of claiming nothing is waiting", async () => {
+    tables = { applications: [], jobs: [], tracked_jobs: [], startup_outreach: [] };
+    failing = ["jobs"];
+    renderToday();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing waiting.")).not.toBeInTheDocument();
   });
 });

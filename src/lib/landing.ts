@@ -3,7 +3,8 @@ import { experienceLabel, experienceTier, type ExperienceFields } from "@/lib/ex
 import { jobCountry } from "@/lib/jobCountry";
 import { deadlineShort, listLocationHint } from "@/lib/jobListDisplay";
 
-const PROMISE = "None need Swedish, citizenship or clearance. Checked every 3 hours.";
+// The count includes roles flagged "Check: may need Swedish" (Explore shows the same number), so the promise says so.
+const PROMISE = "None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.";
 
 /** The landing page's subhead and button, with today's count when there is one. */
 export function landingCopy(count: number | undefined): { subhead: string; cta: string } {

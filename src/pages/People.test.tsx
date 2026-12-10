@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   recruiters: [] as Array<Record<string, unknown>>,
+  recruitersFail: false,
   inserted: [] as Array<Record<string, unknown>>,
 }));
 
@@ -13,7 +14,7 @@ vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, lo
 vi.mock("@/components/AppLayout", () => ({ AppLayout: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/components/people/PeopleSheet", () => ({ PeopleSheet: () => null }));
 vi.mock("@/hooks/useOutreach", () => ({
-  useRecruiters: () => ({ data: state.recruiters, isLoading: false }),
+  useRecruiters: () => (state.recruitersFail ? { data: undefined, isLoading: false, isError: true } : { data: state.recruiters, isLoading: false }),
   useOutreachTouches: () => ({ data: { touches: [], tableMissing: false }, isLoading: false }),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
@@ -50,6 +51,7 @@ function renderPeople() {
 beforeEach(() => {
   state.recruiters = [];
   state.inserted = [];
+  state.recruitersFail = false;
   toast.mockClear();
 });
 
@@ -89,5 +91,22 @@ describe("People", () => {
     renderPeople();
     expect(screen.getByRole("tablist", { name: "Filter people" })).toBeInTheDocument();
     expect(screen.getByLabelText("Search people")).toBeInTheDocument();
+  });
+
+  it("doesn't add someone who is already in People", async () => {
+    state.recruiters = [{ ...person(1), name: "Anna Svensson", linkedin_url: "https://www.linkedin.com/in/anna-svensson-1a2b3c" }];
+    renderPeople();
+    fireEvent.change(screen.getByLabelText("LinkedIn profile URL"), { target: { value: "https://se.linkedin.com/in/anna-svensson-1a2b3c/" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add person" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Anna Svensson is already in People.");
+    expect(state.inserted).toHaveLength(0);
+  });
+
+  it("says People couldn't load instead of showing an empty list to add to", () => {
+    state.recruitersFail = true;
+    renderPeople();
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load your people. Reload the page to try again.");
+    expect(screen.queryByText("No people yet")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("LinkedIn profile URL")).not.toBeInTheDocument();
   });
 });
