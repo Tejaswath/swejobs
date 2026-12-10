@@ -2,12 +2,14 @@ import { ArrowUpRight, CheckCircle2, EyeOff, Flame } from "lucide-react";
 import { applyHref } from "@/lib/applyLink";
 import type { ReactNode } from "react";
 
+import { LikeButton } from "@/components/jobs/LikeButton";
 import { PickBadges } from "@/components/jobs/PickBadges";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Badge } from "@/components/ui/badge";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { experienceLabel, experienceTierFromRow } from "@/lib/experienceTier";
 import { deadlineShowsInList, formatDeadlineDisplay, jobDisplayTitle, listLocationHint, postedAgeShort } from "@/lib/jobListDisplay";
+import type { Taste } from "@/lib/taste";
 import { topPick } from "@/lib/topPick";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +25,7 @@ export type PickJob = {
   published_at?: string | null;
   application_deadline?: string | null;
   source_url?: string | null;
+  role_family?: string | null;
 };
 
 type TopPicksProps<T extends PickJob> = {
@@ -37,6 +40,10 @@ type TopPicksProps<T extends PickJob> = {
   /** Quick actions on the card, so you don't have to open a role to dismiss or log it. */
   onHide?: (job: T) => void;
   onMarkApplied?: (job: T) => void;
+  /** "More like this": the owner's taste explains picks; the heart trains it. */
+  taste?: Taste | null;
+  likedIds?: Set<number>;
+  onToggleLike?: (job: T) => void;
 };
 
 /** "Top picks": cards for sponsors, graduate programmes and target companies, above the regular list. */
@@ -49,6 +56,9 @@ export function TopPicks<T extends PickJob>({
   compact = false,
   onHide,
   onMarkApplied,
+  taste = null,
+  likedIds,
+  onToggleLike,
 }: TopPicksProps<T>) {
   if (jobs.length === 0) return null;
   return (
@@ -59,7 +69,7 @@ export function TopPicks<T extends PickJob>({
             <Flame className="h-4 w-4 text-primary" aria-hidden /> Top picks
             <span className="text-micro tabular-nums text-muted-foreground">{jobs.length}</span>
           </h2>
-          {compact ? null : <p className="text-meta text-muted-foreground">Visa sponsors, graduate programmes and companies you target.</p>}
+          {compact ? null : <p className="text-meta text-muted-foreground">Visa sponsors, graduate programmes, companies you target and roles like the ones you like.</p>}
         </div>
         {action}
       </div>
@@ -98,7 +108,7 @@ export function TopPicks<T extends PickJob>({
                 "block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",
               )}
               <div className={cn("flex flex-wrap items-center gap-1.5", compact ? "mt-2" : "mt-3")}>
-                <PickBadges pick={topPick(job)} />
+                <PickBadges pick={topPick(job, taste)} />
                 {level ? <Badge variant="neutral">{level}</Badge> : null}
                 {deadlineShowsInList(job.application_deadline ?? null) ? (
                   <Badge variant="neutral">{formatDeadlineDisplay(job.application_deadline ?? null)}</Badge>
@@ -133,6 +143,14 @@ export function TopPicks<T extends PickJob>({
                     <CheckCircle2 className="h-3.5 w-3.5" /> I applied
                   </button>
                 ) : null}
+                {onToggleLike ? (
+                  <LikeButton
+                    liked={likedIds?.has(job.id) ?? false}
+                    onToggle={() => onToggleLike(job)}
+                    title={title}
+                    className={cn("ml-auto", compact ? "h-7" : "h-8")}
+                  />
+                ) : null}
                 {onHide ? (
                   <button
                     type="button"
@@ -140,7 +158,8 @@ export function TopPicks<T extends PickJob>({
                     title="Not relevant"
                     onClick={() => onHide(job)}
                     className={cn(
-                      "ml-auto inline-flex items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "inline-flex items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      onToggleLike ? null : "ml-auto",
                       compact ? "h-7" : "h-8",
                     )}
                   >

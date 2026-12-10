@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useHiddenJobs } from "@/hooks/useHiddenJobs";
 import { useJobQuickActions } from "@/hooks/useJobQuickActions";
+import { useTaste } from "@/hooks/useTaste";
 import { applyHref } from "@/lib/applyLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
@@ -125,6 +126,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
 
   const { hiddenIds } = useHiddenJobs();
   const quickActions = useJobQuickActions();
+  const { taste, likedIds, toggleLike } = useTaste();
   const applications = useMemo(() => applicationsQuery.data ?? [], [applicationsQuery.data]);
   const appliedJobIds = useMemo(
     () => new Set(applications.map((app) => app.job_id).filter((id): id is number => typeof id === "number")),
@@ -138,13 +140,13 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   // Junior-friendly first (no experience, then 0-2 years, then roles that don't say); senior and 3+ years hidden.
   const newJobs = (newJobsQuery.data ?? [])
     .filter((job) => !appliedJobIds.has(job.id) && !hiddenIds.has(job.id) && experienceTier(job) < 3)
-    .sort(compareForOwner)
+    .sort((a, b) => compareForOwner(a, b, taste))
     .slice(0, NEW_LIMIT);
 
   const picks = useMemo(
     // Roles you applied to or marked "Not relevant" leave the picks, making room for the next ones.
-    () => selectTopPicks(picksQuery.data ?? [], { limit: 6, exclude: new Set([...appliedJobIds, ...hiddenIds]) }),
-    [picksQuery.data, appliedJobIds, hiddenIds],
+    () => selectTopPicks(picksQuery.data ?? [], { limit: 6, exclude: new Set([...appliedJobIds, ...hiddenIds]), taste }),
+    [picksQuery.data, appliedJobIds, hiddenIds, taste],
   );
 
   const followUps = useMemo(() => {
@@ -219,6 +221,9 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
         jobs={picks}
         onHide={(job) => quickActions.hide(job)}
         onMarkApplied={user ? (job) => quickActions.markApplied.mutate(job) : undefined}
+        taste={taste}
+        likedIds={likedIds}
+        onToggleLike={user ? (job) => toggleLike(job) : undefined}
         renderOpen={(job, children, className) => (
           <Link to={`/jobs?selected=${job.id}`} className={className}>
             {children}

@@ -413,6 +413,7 @@ export type Database = {
           id: number
           job_external_key: string
           job_id: number | null
+          job_title: string | null
           role_family: string | null
           signal_type: string
           user_id: string
@@ -423,6 +424,7 @@ export type Database = {
           id?: number
           job_external_key: string
           job_id?: number | null
+          job_title?: string | null
           role_family?: string | null
           signal_type: string
           user_id: string
@@ -433,6 +435,7 @@ export type Database = {
           id?: number
           job_external_key?: string
           job_id?: number | null
+          job_title?: string | null
           role_family?: string | null
           signal_type?: string
           user_id?: string

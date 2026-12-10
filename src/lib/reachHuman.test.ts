@@ -80,6 +80,12 @@ describe("buildReachMessages", () => {
     expect(messages.emailBody).toContain("I've attached my CV");
   });
 
+  it("puts the job reference in the email subject", () => {
+    expect(buildReachMessages({ ...base, reference: "Platsbanken ad 31808164" }).emailSubject).toBe(
+      "Application: Junior Backend Developer (Platsbanken ad 31808164) – Tejas Barla",
+    );
+  });
+
   it("falls back to a neutral greeting without a name", () => {
     expect(buildReachMessages({ ...base, firstName: "" }).linkedinMessage.startsWith("Hi,")).toBe(true);
   });

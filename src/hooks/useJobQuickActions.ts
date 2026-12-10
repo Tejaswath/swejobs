@@ -24,6 +24,7 @@ async function recordFeedback(userId: string, job: QuickActionJob, signalType: "
     signal_type: signalType,
     employer_name: job.employer_name ?? null,
     role_family: job.role_family ?? null,
+    job_title: job.headline,
   });
   if (error) console.warn("job_feedback_events insert failed", error.message);
 }
@@ -56,7 +57,7 @@ export function useJobQuickActions() {
       void recordFeedback(user.id, job, "apply");
     },
     onSuccess: (_data, job) => {
-      for (const key of ["today-applications", "applications", "applied-job-ids", "tracked-statuses", "overview-recent-activity"]) {
+      for (const key of ["today-applications", "applications", "applied-job-ids", "tracked-statuses", "overview-recent-activity", "taste"]) {
         void qc.invalidateQueries({ queryKey: [key, user?.id] });
       }
       void qc.invalidateQueries({ queryKey: ["tracked", job.id] });
@@ -68,14 +69,15 @@ export function useJobQuickActions() {
   const hide = useCallback(
     (job: QuickActionJob) => {
       hideLocally(job.id);
-      if (user) void recordFeedback(user.id, job, "hide");
+      // Two hides of the same kind of role drop that kind from Top picks (see lib/taste.ts).
+      if (user) void recordFeedback(user.id, job, "hide").then(() => qc.invalidateQueries({ queryKey: ["taste", user.id] }));
       toast({
         title: "Hidden",
         description: "You won't see this role again.",
       });
       return () => unhide(job.id);
     },
-    [hideLocally, unhide, toast, user],
+    [hideLocally, unhide, toast, user, qc],
   );
 
   return { markApplied, hide };

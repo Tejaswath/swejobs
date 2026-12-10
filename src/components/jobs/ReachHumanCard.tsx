@@ -6,27 +6,30 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useJobtechAd } from "@/hooks/useJobtechAd";
 import { useOutreachSettings } from "@/hooks/useOutreachGmail";
 import { supabase } from "@/integrations/supabase/client";
 import { createAppsScriptClient, gmailComposeUrl, gmailDraftUrl } from "@/lib/appsScript";
+import { copyText } from "@/lib/clipboard";
+import { jobReference } from "@/lib/jobtechAd";
 import { buildDraft } from "@/lib/outreachDraft";
 import { getUserProfile } from "@/lib/profile";
 import {
-  blobToBase64,
   buildReachMessages,
   CONNECT_NOTE_LIMIT,
   extractEmailsFromText,
   followUpDate,
   linkedinSearches,
-  parseJobtechContacts,
   type ReachContact,
 } from "@/lib/reachHuman";
-import { RESUME_BUCKET } from "@/lib/resumes";
+import { defaultResumeAttachment } from "@/lib/resumes";
 import { cn } from "@/lib/utils";
 
 type ReachHumanCardProps = {
   jobId: number;
   sourceName: string | null;
+  /** For the ATS job ID in email subjects. */
+  sourceUrl?: string | null;
   description: string | null;
   company: string;
   role: string;
@@ -35,42 +38,14 @@ type ReachHumanCardProps = {
   nudge?: boolean;
 };
 
-const JOBTECH_AD_URL = "https://jobsearch.api.jobtechdev.se/ad/";
-
-/** Contacts the employer lists in a JobTech ad. Fetched live, never stored in the shared jobs table. */
-function useListedContacts(jobId: number, sourceName: string | null) {
-  return useQuery({
-    queryKey: ["jobtech-contacts", jobId],
-    enabled: sourceName === "jobtech",
-    staleTime: 60 * 60_000,
-    retry: false,
-    queryFn: async () => {
-      const response = await fetch(`${JOBTECH_AD_URL}${jobId}`, { headers: { accept: "application/json" } });
-      if (!response.ok) return [];
-      return parseJobtechContacts(await response.json());
-    },
-  });
-}
-
-async function defaultResume(userId: string) {
-  const { data } = await supabase
-    .from("resume_versions")
-    .select("label, file_name, storage_path, mime_type, is_default, created_at")
-    .eq("user_id", userId)
-    .order("is_default", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data ?? null;
-}
-
 export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(function ReachHumanCard(
-  { jobId, sourceName, description, company, role, userId, nudge = false },
+  { jobId, sourceName, sourceUrl = null, description, company, role, userId, nudge = false },
   ref,
 ) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const listed = useListedContacts(jobId, sourceName);
+  const listed = useJobtechAd(jobId, sourceName);
+  const reference = jobReference({ id: jobId, source_name: sourceName, source_url: sourceUrl }, listed.data?.application);
   const settingsQuery = useOutreachSettings(userId);
   const profileQuery = useQuery({
     queryKey: ["user-profile", userId],
@@ -83,7 +58,7 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
   const [draftLink, setDraftLink] = useState<string | null>(null);
 
   const contacts = useMemo<ReachContact[]>(() => {
-    const fromAd = listed.data ?? [];
+    const fromAd = listed.data?.contacts ?? [];
     const known = new Set(fromAd.map((contact) => contact.email).filter(Boolean));
     const fromText = extractEmailsFromText(description)
       .filter((email) => !known.has(email))
@@ -98,7 +73,7 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
   // Until you type someone, messages greet the person the ad names.
   const listedName = contacts.find((contact) => contact.source === "ad" && !contact.name.includes("@"))?.name ?? "";
   const greetName = personName.trim() || listedName;
-  const messages = buildReachMessages({ firstName: greetName, role, company, ownerName, pitch });
+  const messages = buildReachMessages({ firstName: greetName, role, company, ownerName, pitch, reference });
   const settings = settingsQuery.data ?? null;
   const gmailReady = !!settings?.apps_script_url && !!settings?.apps_script_secret;
 
@@ -141,7 +116,7 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
   const emailWithCv = useMutation({
     mutationFn: async (contact: ReachContact) => {
       if (!userId || !contact.email) throw new Error("No email for this person");
-      const personal = buildReachMessages({ firstName: contact.name.includes("@") ? "" : contact.name, role, company, ownerName, pitch });
+      const personal = buildReachMessages({ firstName: contact.name.includes("@") ? "" : contact.name, role, company, ownerName, pitch, reference });
       const built = buildDraft({
         subject: personal.emailSubject,
         body: personal.emailBody,
@@ -159,14 +134,8 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
         window.open(gmailComposeUrl(contact.email, built.subject, built.text), "_blank", "noopener,noreferrer");
         return { opened: "compose" as const, attached: false };
       }
-      const resume = await defaultResume(userId);
-      let attachments;
-      if (resume?.storage_path) {
-        const { data: file } = await supabase.storage.from(RESUME_BUCKET).download(resume.storage_path);
-        if (file) {
-          attachments = [{ name: resume.file_name || "CV.pdf", mimeType: resume.mime_type || "application/pdf", base64: await blobToBase64(file) }];
-        }
-      }
+      const resume = await defaultResumeAttachment(supabase, userId);
+      const attachments = resume ? [resume.attachment] : undefined;
       const client = createAppsScriptClient(settings.apps_script_url!, settings.apps_script_secret!);
       const [result] = await client.createDrafts([{ key: `job-${jobId}`, to: contact.email, ...built, attachments }]);
       if (!result?.draftId) throw new Error(result?.error || "Gmail didn't create the draft");
@@ -207,14 +176,12 @@ export const ReachHumanCard = forwardRef<HTMLElement, ReachHumanCardProps>(funct
   });
 
   async function copy(kind: string, value: string, channel: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(kind);
-      window.setTimeout(() => setCopied((current) => (current === kind ? null : current)), 1500);
-    } catch {
-      toast({ title: "Couldn't copy", description: "Your browser blocked the clipboard.", variant: "destructive" });
+    if (!(await copyText(value))) {
+      toast({ title: "Couldn't copy", description: "Your browser blocked the clipboard. Select the text and copy it yourself.", variant: "destructive" });
       return;
     }
+    setCopied(kind);
+    window.setTimeout(() => setCopied((current) => (current === kind ? null : current)), 1500);
     const name = personName.trim();
     if (name && userId) {
       const contact = personContact.trim();

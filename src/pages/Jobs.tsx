@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useHiddenJobs } from "@/hooks/useHiddenJobs";
 import { type QuickActionJob, useJobQuickActions } from "@/hooks/useJobQuickActions";
+import { useTaste } from "@/hooks/useTaste";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { AppLayout } from "@/components/AppLayout";
 import { Input } from "@/components/ui/input";
@@ -42,7 +43,6 @@ import {
   MapPin,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Building,
   X,
   Star,
@@ -73,6 +73,8 @@ import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, ta
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
+import { ApplyButton, PrepareWithClaudeButton } from "@/components/jobs/ApplyKit";
+import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { TopPicks } from "@/components/jobs/TopPicks";
 import { topPick } from "@/lib/topPick";
@@ -394,6 +396,7 @@ export default function Jobs() {
   const [selectedIdx, setSelectedIdx] = useState(-1);
   const { hiddenIds: hiddenJobIds, hide: hideJobId, clear: clearHiddenJobs } = useHiddenJobs();
   const quickActions = useJobQuickActions();
+  const { taste, likedIds, toggleLike } = useTaste();
   const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
   const [reachNudgeId, setReachNudgeId] = useState<number | null>(null);
   const [tipDismissed, setTipDismissed] = useState(
@@ -1182,7 +1185,7 @@ export default function Jobs() {
 
     if (sortBy === "relevance") {
       return rows.sort((a, b) => {
-        const ownerDiff = compareForOwner(a, b);
+        const ownerDiff = compareForOwner(a, b, taste);
         if (ownerDiff !== 0) return ownerDiff;
         const diff = (suitabilityByJobId[b.id]?.score ?? 0) - (suitabilityByJobId[a.id]?.score ?? 0);
         if (diff !== 0) return diff;
@@ -1196,7 +1199,7 @@ export default function Jobs() {
         const groupDiff =
           FRESHNESS_ORDER[freshnessGroup(textField(a, "published_at"))] - FRESHNESS_ORDER[freshnessGroup(textField(b, "published_at"))];
         if (groupDiff !== 0) return groupDiff;
-        const ownerDiff = compareForOwner(a, b);
+        const ownerDiff = compareForOwner(a, b, taste);
         if (ownerDiff !== 0) return ownerDiff;
         const diff = timeValue(String(b.published_at || "")) - timeValue(String(a.published_at || ""));
         if (diff !== 0) return diff;
@@ -1223,7 +1226,7 @@ export default function Jobs() {
       if (diff !== 0) return diff;
       return baseOrderDiff(a.id, b.id);
     });
-  }, [activeAtsResume?.parsed_text, atsByJobId, rankAndFilterJobs, sortBy, suitabilityByJobId]);
+  }, [activeAtsResume?.parsed_text, atsByJobId, rankAndFilterJobs, sortBy, suitabilityByJobId, taste]);
 
   const visibleJobs = useMemo(
     () => sortedJobs.filter((job) => !hiddenJobIds.has(job.id)),
@@ -1248,8 +1251,13 @@ export default function Jobs() {
     });
   };
   const topPicks = useMemo(
-    () => selectTopPicks(visibleJobs as unknown as Array<Parameters<typeof topPick>[0] & { id: number; headline: string }>, { limit: 3, exclude: appliedJobIds }),
-    [visibleJobs, appliedJobIds],
+    () =>
+      selectTopPicks(visibleJobs as unknown as Array<Parameters<typeof topPick>[0] & { id: number; headline: string }>, {
+        limit: 3,
+        exclude: appliedJobIds,
+        taste,
+      }),
+    [visibleJobs, appliedJobIds, taste],
   );
 
   const total = visibleJobs.length;
@@ -2155,6 +2163,9 @@ export default function Jobs() {
                 }
               }}
               onMarkApplied={user ? (job: QuickActionJob) => quickActions.markApplied.mutate(job) : undefined}
+              taste={taste}
+              likedIds={likedIds}
+              onToggleLike={user ? (job: QuickActionJob) => toggleLike(job) : undefined}
               action={
                 <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={togglePicks}>
                   Hide
@@ -2484,27 +2495,31 @@ export default function Jobs() {
                       </p>
                     ) : null}
                     <div className="flex flex-wrap items-center gap-2">
-                      {detail.source_url && (
-                        <Button asChild variant="default" className="px-5">
-                          <a
-                            href={applyHref(detail) ?? detail.source_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => {
-                              if (!detailTarget) return;
-                              setReachNudgeId(detailTarget.jobId);
-                              notePostingOpened({
-                                jobId: detailTarget.jobId,
-                                title: detailTarget.title,
-                                company: detailDisplayEmployer || detailTarget.company,
-                                url: detailTarget.url,
-                              });
-                            }}
-                          >
-                            Apply <ExternalLink />
-                          </a>
-                        </Button>
-                      )}
+                      <ApplyButton
+                        key={detail.id}
+                        className="px-5"
+                        job={{
+                          id: detail.id,
+                          headline: detail.headline,
+                          title: jobDisplayTitle(detail),
+                          company: detailDisplayEmployer || detail.employer_name || "",
+                          source_name: (detail as { source_name?: string | null }).source_name ?? null,
+                          source_url: detail.source_url,
+                        }}
+                        userId={user?.id}
+                        applied={appliedJobIds.has(detail.id)}
+                        onMarkApplied={user && detailTarget ? () => upsertTracking.mutate({ status: "applied", notes, target: detailTarget }) : undefined}
+                        onOpenPosting={() => {
+                          if (!detailTarget) return;
+                          setReachNudgeId(detailTarget.jobId);
+                          notePostingOpened({
+                            jobId: detailTarget.jobId,
+                            title: detailTarget.title,
+                            company: detailDisplayEmployer || detailTarget.company,
+                            url: detailTarget.url,
+                          });
+                        }}
+                      />
                       {user && (
                         <>
                           <Button
@@ -2525,6 +2540,17 @@ export default function Jobs() {
                           </Button>
                         </>
                       )}
+                      {user ? (
+                        <LikeButton
+                          withLabel
+                          className="h-9 px-3 text-sm"
+                          liked={likedIds.has(detail.id)}
+                          title={jobDisplayTitle(detail)}
+                          onToggle={() =>
+                            toggleLike({ id: detail.id, headline: detail.headline, employer_name: detail.employer_name, source_url: detail.source_url, role_family: detail.role_family })
+                          }
+                        />
+                      ) : null}
                       <Button
                         variant="ghost"
                         className="text-muted-foreground"
@@ -2536,6 +2562,9 @@ export default function Jobs() {
                       >
                         <EyeOff /> Not relevant
                       </Button>
+                      <PrepareWithClaudeButton
+                        job={{ id: detail.id, headline: detail.headline, title: jobDisplayTitle(detail), company: detailDisplayEmployer || detail.employer_name || "" }}
+                      />
                       <div className="ml-auto flex items-center gap-1">
                         {user && detailDisplayEmployer && (
                           <Button
@@ -2716,6 +2745,7 @@ export default function Jobs() {
                       key={detail.id}
                       jobId={detail.id}
                       sourceName={(detail as { source_name?: string | null }).source_name ?? null}
+                      sourceUrl={detail.source_url}
                       description={detail.description}
                       company={detailDisplayEmployer || detail.employer_name || ""}
                       role={jobDisplayTitle(detail)}
