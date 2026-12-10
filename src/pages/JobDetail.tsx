@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 import { ApplyButton, PrepareWithClaudeButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
+import { JobFlagTags } from "@/components/jobs/JobFlagTags";
 import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
 import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
@@ -49,6 +50,7 @@ type JobRecord = {
   source_url: string | null;
   application_deadline: string | null;
   source_name?: string | null;
+  reason_codes?: string[] | null;
 };
 
 /** "software_engineering" → "Software engineering". */
@@ -85,7 +87,7 @@ export default function JobDetail() {
         .from("jobs")
         .select(
           "id, headline, headline_en, description, description_en, employer_name, company_canonical, municipality, region, lang, " +
-            "published_at, remote_flag, employment_type, working_hours, occupation_label, source_url, application_deadline, source_name",
+            "published_at, remote_flag, employment_type, working_hours, occupation_label, source_url, application_deadline, source_name, reason_codes",
         )
         .eq("id", Number(id))
         .maybeSingle();
@@ -218,6 +220,9 @@ export default function JobDetail() {
               <div className="min-w-0">
                 <h1 className="text-2xl font-semibold leading-tight tracking-tight">{jobDisplayTitle(job)}</h1>
                 <p className="mt-1 text-muted-foreground">{company}</p>
+                <div className="mt-2">
+                  <JobFlagTags reasonCodes={job.reason_codes} />
+                </div>
                 {facts.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {facts.map((fact) => (

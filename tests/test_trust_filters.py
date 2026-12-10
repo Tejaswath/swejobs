@@ -216,3 +216,43 @@ class JunkTitleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FullStackTests(unittest.TestCase):
+    """Full-stack roles were only soft-included, so junior full-stack ads never counted as targets (Dec 2026)."""
+
+    def test_full_stack_titles_are_target_roles(self) -> None:
+        cases = (
+            ("Fullstack Developer – Backstage (Stockholm)", "Build web features in React and Node.js with our team.", "en"),
+            ("Junior Fullstackutvecklare", SWEDISH_TEXT, "sv"),
+            ("Full Stack Engineer, Demos - R&D", "Build demos in TypeScript and Python.", "en"),
+        )
+        for headline, description, lang in cases:
+            with self.subTest(headline=headline):
+                result = _classify(headline, description, lang=lang)
+                self.assertTrue(result.is_target_role, result.reason_codes)
+                self.assertEqual(result.role_family, "full_stack")
+
+    def test_full_stack_in_the_ad_text_does_not_make_a_software_role(self) -> None:
+        cases = (
+            ("Critical Facilities Engineer", "You will own the full stack of mechanical and electrical systems in our data center."),
+            ("Chief Power Engineer (Data Centers)", "Lead the full-stack power design for our data centers, from grid to rack."),
+        )
+        for headline, description in cases:
+            with self.subTest(headline=headline):
+                result = _classify(headline, description)
+                self.assertFalse(result.is_target_role, result.reason_codes)
+
+    def test_generic_titles_still_take_their_family_from_other_software_words(self) -> None:
+        result = _classify("Product Engineer - Canvas", "Build backend services and APIs in Go, and full-stack features in React.")
+        self.assertTrue(result.is_target_role, result.reason_codes)
+        self.assertNotEqual(result.role_family, "full_stack")
+
+    def test_hardware_and_facilities_titles_stay_out_even_when_the_company_blurb_mentions_ai(self) -> None:
+        blurb = "Nebius builds infrastructure for applied AI and machine learning teams."
+        for headline in ("Chief Power Engineer (Data Centers)", "Critical Facilities Engineer", "Quantum Hardware Engineer"):
+            with self.subTest(headline=headline):
+                self.assertFalse(_classify(headline, blurb).is_target_role)
+
+    def test_chief_is_a_senior_title(self) -> None:
+        self.assertEqual(_classify("Chief Software Engineer", "Build our platform in Go.").career_stage, "senior")

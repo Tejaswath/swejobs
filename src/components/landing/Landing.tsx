@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
+import { useRoleCounts } from "@/hooks/useRoleCounts";
+import { FLAGGED_CODES } from "@/lib/jobFlags";
+import { landingCountLabel } from "@/lib/roleCounts";
 import { cn } from "@/lib/utils";
 
 type PreviewJob = {
@@ -24,23 +27,7 @@ type PreviewJob = {
 const PREVIEW_COLUMNS = "id, headline, headline_en, lang, employer_name, company_canonical, municipality, published_at, application_deadline";
 
 function useLandingData() {
-  const countQuery = useQuery({
-    queryKey: ["landing-count"],
-    staleTime: 10 * 60_000,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("jobs")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true)
-        .eq("is_target_role", true)
-        .eq("is_noise", false)
-        .eq("swedish_required", false)
-        .eq("citizenship_required", false)
-        .eq("security_clearance_required", false);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
+  const countQuery = useRoleCounts();
 
   const previewQuery = useQuery({
     queryKey: ["landing-preview"],
@@ -55,6 +42,8 @@ function useLandingData() {
         .eq("swedish_required", false)
         .eq("citizenship_required", false)
         .eq("security_clearance_required", false)
+        // Never feature a role flagged "check: may need Swedish / clearance" on the landing page.
+        .not("reason_codes", "ov", `{${FLAGGED_CODES.join(",")}}`)
         .not("published_at", "is", null)
         .order("published_at", { ascending: false })
         .limit(5);
@@ -70,7 +59,7 @@ const FEATURES = [
   {
     icon: Filter,
     title: "Only roles you can actually get",
-    body: "Swedish-only, citizenship and security-clearance roles are filtered out before you ever see them.",
+    body: "Roles that require Swedish, citizenship or security clearance are filtered out. Ones that might are marked, so you can check first.",
   },
   {
     icon: CalendarClock,
@@ -92,7 +81,7 @@ const STEPS = [
 
 export function Landing() {
   const { count, preview, previewLoading } = useLandingData();
-  const countLabel = typeof count === "number" && count > 0 ? `${count} open roles` : "Open roles";
+  const countLabel = landingCountLabel(count);
 
   return (
     <div className="-mt-6 sm:-mt-8">
@@ -113,7 +102,7 @@ export function Landing() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
               </span>
-              {countLabel} · refreshed every 3 hours
+              {countLabel}
               <ArrowRight className="h-3 w-3" />
             </Link>
             <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">

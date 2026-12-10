@@ -153,7 +153,7 @@ function hoursSince(publishedAt: string | null | undefined, now: Date): number |
 export function postedAgeShort(publishedAt: string | null | undefined, now: Date = new Date()): string | null {
   const hours = hoursSince(publishedAt, now);
   if (hours === null) return null;
-  if (hours < 1) return "now";
+  if (hours < 1) return "<1h";
   const days = Math.floor(hours / 24);
   if (days < 1) return `${Math.floor(hours)}h`;
   if (days < 14) return `${days}d`;

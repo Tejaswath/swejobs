@@ -240,6 +240,19 @@ export function isLinkedInJobPage(href: string | null | undefined): boolean {
   return String(href ?? "").includes("linkedin.com/jobs");
 }
 
+/** SweJobs' own pages (production, Vercel previews, local dev on :8080): the capture button has nothing to capture there. */
+export function isSweJobsAppUrl(href: string | null | undefined): boolean {
+  let url: URL;
+  try {
+    url = new URL(String(href ?? ""));
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  if (/^swejobs(?:-[a-z0-9-]+)?\.vercel\.app$/.test(host)) return true;
+  return (host === "localhost" || host === "127.0.0.1") && url.port === "8080";
+}
+
 export function shouldShowCaptureFab(href: string | null | undefined): boolean {
   const url = String(href ?? "").toLowerCase();
   if (!url.startsWith("http")) return false;

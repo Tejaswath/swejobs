@@ -17,6 +17,7 @@ import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { eligibilityNote, experienceLabel, experienceTier, joinLabels } from "@/lib/experienceTier";
+import { jobFlags } from "@/lib/jobFlags";
 import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
 import { formatDeadlineDisplay, jobDisplayTitle, jobTimingSummary, postedAgeShort } from "@/lib/jobListDisplay";
@@ -398,7 +399,12 @@ function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit:
   const company = companyDisplayName(job.company_canonical, job.employer_name);
   const age = postedAgeShort(job.published_at);
   const visa = jobVisa(job);
-  const level = joinLabels(experienceLabel(experienceTier(job)), eligibilityNote(job), visa.tier === "unknown" ? null : visa.label);
+  const level = joinLabels(
+    experienceLabel(experienceTier(job)),
+    eligibilityNote(job),
+    ...jobFlags(job.reason_codes).map((flag) => flag.label),
+    visa.tier === "unknown" ? null : visa.label,
+  );
   return (
     <div role="listitem" className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent/60">
       <Link to={`/jobs?selected=${job.id}`} className="flex min-w-0 flex-1 items-center gap-3">
