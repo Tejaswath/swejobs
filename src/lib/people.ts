@@ -59,7 +59,9 @@ export function parseLinkedInProfile(input: string): { url: string; name: string
   }
   // LinkedIn adds a short id after the name ("-1a2b3c", "-77"): any part with a digit isn't a name.
   const words = slug.split("-").filter((word) => word && !/\d/.test(word));
-  if (!words.length) return null;
-  const name = words.map((word) => word.charAt(0).toLocaleUpperCase("sv") + word.slice(1)).join(" ");
+  // Some profile links are only an id ("/in/a1b2c3"): still a person, with a name to fill in later.
+  const name = !words.length
+    ? "LinkedIn contact"
+    : words.map((word) => word.charAt(0).toLocaleUpperCase("sv") + word.slice(1)).join(" ");
   return { url: `https://www.linkedin.com/in/${match[1]}`, name };
 }

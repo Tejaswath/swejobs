@@ -69,3 +69,27 @@ Done: Pipeline opens as a list grouped by stage while there are under 30 applica
 - Ruling: the landing list prefers Swedish roles and uses other Nordic roles only to fill, and never shows senior or mid-level roles — the headline promises Sweden and the audience is junior — cost if wrong: the list can be a few hours older than the newest role overall.
 - Ruling: the landing count stays the app-wide "roles you can apply to" count (all Nordic countries), same number as Explore — cost if wrong: "in Sweden" is slightly generous.
 - Ruling: the footer line shows signed in too — one footer — cost if wrong: none.
+
+## Final review (step 11) — fresh reviewer on Opus, range ed19ac7..40d56bf
+
+Verdict: no Critical; five Important; ten Minor. Re-graded by what a person using it gets: four Minors moved up (duplicate people, empty states shown on errors, connector guessing the account, 6th closing saved role vanishing), plus the compose-mode "I sent it" since it shares the fix.
+
+- Final: fixed signed-out "Apply by email" dead end — signed out, Apply goes to the ad — `ApplyKit.test` "signed out, sends you to the ad…" RED→GREEN, suite 100/100 files.
+- Final: fixed no "I sent it" after Gmail's compose window — `ApplyKit.test` "asks you to log it after opening Gmail's compose window" RED→GREEN.
+- Final: fixed Today and Pipeline disagreeing on follow-ups — one rule in `src/lib/followUp.ts` (calendar days from the last change, status "applied" only, DST-safe) — `followUp.test` 3 cases RED→GREEN.
+- Final: fixed closed saved roles staying in Decide — deadline passed or posting gone (`is_active`) — `today.test` + `Today.test` RED→GREEN.
+- Final: fixed Today rows that couldn't be cleared — Apply now records the opened posting and Today asks "Did you apply?" on return, like Explore (shared `useTrackJob`) — `Today.test` "asks if you applied…" RED→GREEN.
+- Final: fixed the 6th closing saved role disappearing — overflow stays behind See all for New matches but a saved one stays in Decide — `today.test` RED→GREEN.
+- Final: fixed "Nothing waiting." showing when the lists failed; loading now waits on all of Today's lists — `Today.test` RED→GREEN.
+- Final: fixed People duplicates from a pasted URL, the empty state on a load error, and id-only profile links — `People.test` + `people.test` RED→GREEN.
+- Final: fixed the connector guessing whose data to use — SWEJOBS_USER_ID is required; the owner's id was pinned in the repo's gitignored .env first so the connector keeps working — `test_connector_store` RED→GREEN, pytest 402 passed.
+- Final: Ruling: landing count — kept one count (same as Explore) and changed the promise to "None require Swedish, citizenship or clearance; roles that might are marked." instead of a landing-only count that would disagree with Explore — cost if wrong: the subhead is one clause longer than the spec's.
+- Final: Ruling (declined list): Google favicon logos, Gmail compose URL body, hard-coded starting interests, "…tekniker" exclusion, hiding FI/NO/DK/DE-language ads, Nordic count under a Sweden headline, follow-up clock from last change, Escape on wide screens, connector drafts under prompt injection, unchecked http(s) on feed links, dead CountryChips.tsx — all stand as previously ruled or as owner product choices; feed links only produce http(s) today — cost if wrong: a non-http link from a feed would render as a link.
+- Final: minor (deferred): saved searches don't keep Where, My companies, topics, deadline or posted-within; `jobtech=1` isn't re-read when picking a saved search while on Explore (needs a new column — a migration needs your OK).
+- Final: minor (deferred): ranking runs taste regexes inside the sort comparator; precompute per job if Explore feels slow on phones.
+- Final: minor (deferred): Pipeline briefly shows the list before flipping to the board for 30+ applications while loading.
+- Final: minor (deferred): on JobTech ads, Apply shows as a link for a moment before switching to "Apply by email".
+- Final: minor (deferred): likes vanish after 180 days with the feedback retention purge (matches the 180-day taste window, not stated anywhere).
+- Final: minor (deferred): migration 20261214120000 is dated after today; a new migration made before 14 Dec would sort before it.
+- Final: minor (deferred): the connector's tailor_cv/write_cover_letter raise a raw PermissionError if the PDF is open in a viewer on Windows.
+- Final: minor (deferred): for non-JobTech jobs the connector can't warn that a draft address isn't in the ad, and may save the ad's application address to People.

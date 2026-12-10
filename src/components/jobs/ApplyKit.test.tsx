@@ -126,6 +126,27 @@ describe("ApplyButton", () => {
     open.mockRestore();
   });
 
+  it("asks you to log it after opening Gmail's compose window", async () => {
+    adWithEmail();
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const { onMarkApplied } = renderButton();
+    fireEvent.click(await screen.findByRole("button", { name: /Apply by email/ }));
+    await waitFor(() => expect((screen.getByLabelText("Subject") as HTMLInputElement).value).toContain("Tejaswath Barla"));
+    fireEvent.click(screen.getByRole("button", { name: /Open in Gmail/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /I sent it/ }));
+    expect(onMarkApplied).toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it("signed out, sends you to the ad instead of a draft you can't make", async () => {
+    adWithEmail();
+    renderButton({ userId: undefined });
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole("button", { name: /Apply by email/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Apply/ })).toHaveAttribute("href", SPAZA.source_url);
+  });
+
   it("copies a one-line prompt for Claude", async () => {
     adWithEmail();
     const writeText = vi.fn(async () => undefined);
