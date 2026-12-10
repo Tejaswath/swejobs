@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { applyHref } from "@/lib/applyLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -409,7 +410,7 @@ function FreshJobRow({ job, isNewSinceVisit }: { job: TodayJob; isNewSinceVisit:
       {age ? <span className="shrink-0 text-meta tabular-nums text-muted-foreground">{age}</span> : null}
       {job.source_url ? (
         <Button asChild variant="ghost" size="xs" className="shrink-0 text-muted-foreground hover:text-foreground">
-          <a href={job.source_url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${jobDisplayTitle(job)}`}>
+          <a href={applyHref(job) ?? job.source_url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${jobDisplayTitle(job)}`}>
             Apply <ArrowUpRight />
           </a>
         </Button>
