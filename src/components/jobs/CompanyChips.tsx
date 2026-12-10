@@ -9,8 +9,17 @@ const chip = (active: boolean) =>
       : "border-border text-muted-foreground hover:bg-accent/70 hover:text-foreground",
   );
 
-/** "My companies" and sector chips for Explore. A sector chip implies My companies. */
-export function CompanyChips({ scope, onChange }: { scope: CompanyScope; onChange: (next: CompanyScope) => void }) {
+/** Only the companies on your list. */
+export function MyCompaniesToggle({ scope, onChange }: { scope: CompanyScope; onChange: (next: CompanyScope) => void }) {
+  return (
+    <button type="button" aria-pressed={scope.mine} onClick={() => onChange({ ...scope, mine: !scope.mine })} className={chip(scope.mine)}>
+      My companies
+    </button>
+  );
+}
+
+/** Topic chips (Health, Climate, …): companies working on that topic. Picking one implies My companies. */
+export function TopicChips({ scope, onChange }: { scope: CompanyScope; onChange: (next: CompanyScope) => void }) {
   const toggleSector = (sector: Sector) => {
     const sectors = scope.sectors.includes(sector)
       ? scope.sectors.filter((value) => value !== sector)
@@ -18,11 +27,7 @@ export function CompanyChips({ scope, onChange }: { scope: CompanyScope; onChang
     onChange({ ...scope, sectors });
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Companies">
-      <button type="button" aria-pressed={scope.mine} onClick={() => onChange({ ...scope, mine: !scope.mine })} className={chip(scope.mine)}>
-        My companies
-      </button>
-      <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Topics">
       {SECTORS.map((sector) => {
         const active = scope.sectors.includes(sector.key);
         return (

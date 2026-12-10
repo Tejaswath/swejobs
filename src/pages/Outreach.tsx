@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
+import { ExploreLenses } from "@/components/explore/ExploreLenses";
 import { OutreachSegments } from "@/components/outreach/OutreachSegments";
 import { OutreachSettingsSheet } from "@/components/outreach/OutreachSettingsSheet";
 import { FreshRoleRow, OutreachCard } from "@/components/outreach/StartupCards";
@@ -102,7 +103,7 @@ export default function Outreach() {
   const { toast } = useToast();
 
   useEffect(() => {
-    document.title = "Outreach | SweJobs";
+    document.title = "Startups | SweJobs";
   }, []);
   useEffect(() => setShown(PAGE), [tab, search, nearby]);
 
@@ -189,11 +190,12 @@ export default function Outreach() {
   return (
     <AppLayout>
       <div className="space-y-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-serif text-page">Explore</h1>
+          <ExploreLenses current="startups" signedIn />
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="font-serif text-page">Outreach</h1>
-            <OutreachSegments />
-          </div>
+          <OutreachSegments />
           <div className="flex items-center gap-1.5">
             <Button variant="ghost" size="icon" onClick={() => setAdding(true)} aria-label="Add a startup" title="Add a startup">
               <Plus className="h-4 w-4" />

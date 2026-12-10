@@ -221,3 +221,15 @@ export function jobDisplayTitle(job: { headline: string; headline_en?: string | 
   if (job.lang !== "sv") return job.headline;
   return job.headline_en || glossTitle(job.headline) || job.headline;
 }
+
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Applied ✓ 10 Dec" (with the year when it isn't this year); just "Applied ✓" when the date is unknown. */
+export function appliedOnLabel(appliedAt: string | null | undefined, now: Date = new Date()): string {
+  if (!appliedAt) return "Applied ✓";
+  // A bare date is a calendar day, not midnight UTC.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(appliedAt) ? new Date(`${appliedAt}T00:00:00`) : new Date(appliedAt);
+  if (Number.isNaN(date.getTime())) return "Applied ✓";
+  const day = `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
+  return `Applied ✓ ${date.getFullYear() === now.getFullYear() ? day : `${day} ${date.getFullYear()}`}`;
+}

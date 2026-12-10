@@ -4,6 +4,7 @@ import { Navigate } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
 import { ConsultancyList } from "@/components/outreach/ConsultancyList";
+import { ExploreLenses } from "@/components/explore/ExploreLenses";
 import { OutreachSegments } from "@/components/outreach/OutreachSegments";
 import { useAuth } from "@/hooks/useAuth";
 import { useConsultancyJobs } from "@/hooks/useConsultancyJobs";
@@ -123,7 +124,10 @@ export default function Consultancies() {
     <AppLayout>
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="font-serif text-page">Outreach</h1>
+          <h1 className="font-serif text-page">Explore</h1>
+          <ExploreLenses current="startups" signedIn />
+        </div>
+        <div className="mt-4">
           <OutreachSegments />
         </div>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">

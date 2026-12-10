@@ -1,6 +1,9 @@
+import { useEffect } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 
 import { AppLayout } from "@/components/AppLayout";
+import { ExploreLenses } from "@/components/explore/ExploreLenses";
+import { useAuth } from "@/hooks/useAuth";
 import { COUNTRIES } from "@/lib/jobCountry";
 import { ATS_SEARCHES, PORTAL_GROUPS, PORTALS_VERIFIED_AT, type Portal } from "@/lib/portals";
 import { handCheckCompanies, sectorLabel } from "@/lib/targetCompanies";
@@ -28,12 +31,19 @@ function PortalRow({ portal }: { portal: Portal }) {
 }
 
 export default function Portals() {
+  const { user } = useAuth();
+  useEffect(() => {
+    document.title = "Other job boards | SweJobs";
+  }, []);
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl">
-        <h1 className="font-serif text-page">Portals</h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-serif text-page">Explore</h1>
+          <ExploreLenses current="elsewhere" signedIn={!!user} />
+        </div>
         <p className="mt-1 max-w-2xl text-meta text-muted-foreground">
-          Boards worth checking, Nordics first.
+          Other job boards worth checking, Nordics first.
         </p>
 
         <section className="mt-6 rounded-xl border border-border p-4" aria-labelledby="ats-search">

@@ -15,7 +15,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -45,19 +44,13 @@ import {
 } from "@/lib/exploreViewState";
 import {
   MapPin,
-  ChevronLeft,
-  ChevronRight,
   Building,
   X,
-  Star,
   Search,
   SlidersHorizontal,
-  ChevronsUpDown,
   Bookmark,
-  CheckCircle2,
   FileUp,
   RotateCcw,
-  FileText,
   EyeOff,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -71,8 +64,12 @@ import {
 } from "@/lib/companyRegistry";
 import { TranslatableDescription } from "@/components/jobs/TranslatableDescription";
 import { eligibilityNote, experienceLabel, experienceTierFromRow, joinLabels } from "@/lib/experienceTier";
-import { CountryChips } from "@/components/jobs/CountryChips";
-import { CompanyChips } from "@/components/jobs/CompanyChips";
+import { MyCompaniesToggle, TopicChips } from "@/components/jobs/CompanyChips";
+import { ExploreLenses } from "@/components/explore/ExploreLenses";
+import { SavedSearchMenu } from "@/components/explore/SavedSearchMenu";
+import { WhereMenu } from "@/components/explore/WhereMenu";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { fitSummary } from "@/lib/fitSummary";
 import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, targetCompanyFor, type CompanyScope } from "@/lib/targetCompanies";
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
@@ -83,11 +80,12 @@ import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { TopPicks } from "@/components/jobs/TopPicks";
 import { topPick } from "@/lib/topPick";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
-import { FitIndicator } from "@/components/jobs/FitIndicator";
+import { FitLine } from "@/components/jobs/FitLine";
 import { buildSweJobsApplication } from "@/lib/applications";
 import { jobRecordToAtsKeywordInput, matchResumeToJob, type AtsScanResult } from "@/lib/ats";
 import {
   POSTED_WITHIN_OPTIONS,
+  appliedOnLabel,
   jobDisplayTitle,
   listCareerLabel,
   freshnessGroup,
@@ -112,7 +110,8 @@ import {
 } from "@/lib/personalRanking";
 import { cn } from "@/lib/utils";
 
-const PAGE_SIZE = 25;
+/** Rows shown at first, and added by each "Show more". */
+const LIST_STEP = 20;
 // Every role you can apply to fits in one fetch (about 500 rows, under 50 KB gzipped); counts stay honest.
 const LIST_FETCH_LIMIT = 1000;
 
@@ -136,12 +135,6 @@ function normalizeLanguageParam(value: string | null): "all" | "en" | "sv" | "mi
   return value === "en" || value === "sv" || value === "mixed" ? value : "all";
 }
 
-const LENSES: Array<{ id: Lens; label: string; description: string }> = [
-  { id: "high_signal", label: "High Signal", description: "ATS-first, high-confidence relevant roles" },
-  { id: "broad", label: "For You", description: "ATS plus useful JobTech discovery, ranked for fit" },
-  { id: "graduate_trainee", label: "Graduate / Trainee", description: "Early-career and program roles" },
-];
-
 const JOB_SORT_OPTIONS: Array<{ id: JobSort; label: string }> = [
   { id: "newest", label: "Newest first" },
   { id: "relevance", label: "Best match" },
@@ -149,7 +142,7 @@ const JOB_SORT_OPTIONS: Array<{ id: JobSort; label: string }> = [
   { id: "deadline", label: "Closing soon" },
 ];
 
-const FRESHNESS_LABELS = { today: "New today", week: "This week", earlier: "Earlier" } as const;
+const FRESHNESS_LABELS = { today: "New today", week: "This week", earlier: "Older" } as const;
 
 /** Reads a text column from a loosely typed job row ("" and null become null). */
 function textField(row: unknown, key: string): string | null {
@@ -392,14 +385,13 @@ export default function Jobs() {
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState(-1);
+  // Wide screens show the list and a role side by side, so there's always a role open.
+  const wide = useMediaQuery("(min-width: 768px)");
   const { hiddenIds: hiddenJobIds, hide: hideJobId, clear: clearHiddenJobs } = useHiddenJobs();
   const quickActions = useJobQuickActions();
   const { taste, likedIds, toggleLike } = useTaste();
   const [applyPrompt, setApplyPrompt] = useState<PendingApply | null>(null);
   const [reachNudgeId, setReachNudgeId] = useState<number | null>(null);
-  const [tipDismissed, setTipDismissed] = useState(
-    () => typeof window !== "undefined" && window.localStorage.getItem("swejobs.explore.tip-dismissed") === "true",
-  );
   const syncingFromUrlRef = useRef(false);
   const debouncedSearch = useDebouncedValue(search, 275);
   const isSearchPending = search.trim() !== debouncedSearch.trim();
@@ -1043,7 +1035,7 @@ export default function Jobs() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("applications")
-        .select("job_id")
+        .select("job_id, applied_at")
         .eq("user_id", user!.id)
         .not("job_id", "is", null)
         .in("job_id", rankedJobIds);
@@ -1058,6 +1050,13 @@ export default function Jobs() {
         .map((row) => row.job_id)
         .filter((jobId): jobId is number => typeof jobId === "number" && jobId > 0),
     );
+  }, [appliedJobIdRows]);
+  const appliedAtByJobId = useMemo(() => {
+    const map = new Map<number, string | null>();
+    for (const row of (appliedJobIdRows ?? []) as Array<{ job_id: number | null; applied_at?: string | null }>) {
+      if (typeof row.job_id === "number") map.set(row.job_id, row.applied_at ?? null);
+    }
+    return map;
   }, [appliedJobIdRows]);
 
   const atsByJobId = useMemo(() => {
@@ -1256,12 +1255,9 @@ export default function Jobs() {
     const pickIds = new Set(topPicks.map((job) => job.id));
     return visibleJobs.filter((job) => !pickIds.has(job.id));
   }, [picksShown, topPicks, visibleJobs]);
-  const totalPages = Math.max(1, Math.ceil(listJobs.length / PAGE_SIZE));
-
-  const jobs = useMemo(() => {
-    const start = page * PAGE_SIZE;
-    return listJobs.slice(start, start + PAGE_SIZE);
-  }, [page, listJobs]);
+  // One scrolling list: the first LIST_STEP rows, then LIST_STEP more per "Show more" (page counts the extra steps).
+  const jobs = useMemo(() => listJobs.slice(0, (page + 1) * LIST_STEP), [page, listJobs]);
+  const moreCount = Math.min(LIST_STEP, listJobs.length - jobs.length);
 
   useEffect(() => {
     setPage(0);
@@ -1281,18 +1277,30 @@ export default function Jobs() {
   ]);
 
   useEffect(() => {
-    if (page >= totalPages) {
-      setPage(Math.max(0, totalPages - 1));
-    }
-  }, [page, totalPages]);
-
-  useEffect(() => {
     if (isLoading) return;
     if (selectedId == null) return;
     if (!jobs.some((job) => job.id === selectedId)) {
       setSelectedIdx(-1);
     }
   }, [jobs, selectedId, isLoading]);
+
+  // Wide screens: open the first role rather than an empty pane. A role you opened stays open,
+  // even when it isn't in the list (a link from Today, or one a filter now hides).
+  useEffect(() => {
+    if (!wide || selectedId !== null || isLoading || jobs.length === 0) return;
+    setSelectedId(jobs[0].id);
+    setSelectedIdx(0);
+  }, [wide, selectedId, isLoading, jobs]);
+
+  /** After a role leaves the list (Not relevant): open its neighbour on wide screens, else close. */
+  const selectAfterRemoving = (jobId: number) => {
+    const index = jobs.findIndex((job) => job.id === jobId);
+    const below = index >= 0 ? jobs[index + 1] : undefined;
+    const above = index > 0 ? jobs[index - 1] : undefined;
+    const next = wide ? below ?? above : undefined;
+    setSelectedId(next ? next.id : null);
+    setSelectedIdx(next ? (below ? index : index - 1) : -1);
+  };
 
   const hasActiveFilters =
     deadlineFocus !== "none" ||
@@ -1469,7 +1477,6 @@ export default function Jobs() {
 
   const [notes, setNotes] = useState("");
   const [appliedFeedbackJobId, setAppliedFeedbackJobId] = useState<number | null>(null);
-  const [showAtsDetails, setShowAtsDetails] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
 
   useEffect(() => {
@@ -1482,7 +1489,6 @@ export default function Jobs() {
 
   useEffect(() => {
     setAppliedFeedbackJobId(null);
-    setShowAtsDetails(false);
     setShowNotes(false);
   }, [selectedId]);
 
@@ -1558,38 +1564,6 @@ export default function Jobs() {
     },
   });
 
-  const watchCompany = useMutation({
-    mutationFn: async (name: string) => {
-      const { error } = await supabase.from("watched_companies").upsert(
-        {
-          user_id: user!.id,
-          employer_name: name,
-        },
-        { onConflict: "user_id,employer_name", ignoreDuplicates: true },
-      );
-      if (error) throw error;
-    },
-    onSuccess: (_data, name) => {
-      qc.invalidateQueries({ queryKey: ["watched-companies", user?.id] });
-      if (selectedId && detail) {
-        void pushFeedbackEvent({
-          signalType: "follow_company",
-          jobId: selectedId,
-          employerName: detail.company_canonical || detail.employer_name,
-          roleFamily: detail.role_family,
-          sourceUrl: detail.source_url,
-        });
-      }
-      toast({
-        title: `Following ${name}`,
-        description: "This company now gets extra ranking priority.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({ title: "Error", description: error.message, variant: "destructive" });
-    },
-  });
-
   useEffect(() => {
     if (!jobs.length) return;
     const handler = (event: KeyboardEvent) => {
@@ -1616,6 +1590,7 @@ export default function Jobs() {
           return next;
         });
       } else if (event.key === "Escape") {
+        if (wide) return; // Side by side, there's nothing to close back to.
         setSelectedId(null);
         setSelectedIdx(-1);
       } else if (event.key === "Enter") {
@@ -1633,7 +1608,7 @@ export default function Jobs() {
 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [jobs, selectedIdx]);
+  }, [jobs, selectedIdx, wide]);
 
   useEffect(() => {
     if (selectedIdx >= 0 && listRef.current) {
@@ -1654,9 +1629,6 @@ export default function Jobs() {
       trackedSkills: userSkills ?? [],
     });
   }, [activeAtsResume?.parsed_text, detail, detailTags, userSkills]);
-  const visibleMatchedKeywords = detailAtsResult?.matchedKeywords.slice(0, 6) ?? [];
-  const visibleMissingKeywords = detailAtsResult?.missingKeywords.slice(0, 6) ?? [];
-  const previewMissingKeywords = detailAtsResult?.missingKeywords.slice(0, 3) ?? [];
   const detailSuitability = useMemo(() => {
     if (!detail?.id) return null;
     const cached = suitabilityByJobId[detail.id as number];
@@ -1667,15 +1639,10 @@ export default function Jobs() {
       watched: watchedSet.has(canonical),
     });
   }, [detail, detailAtsResult?.score, suitabilityByJobId, watchedSet]);
-  const detailFitReason = useMemo(() => {
-    if (!detailSuitability) return null;
-    return (
-      detailSuitability.reasons.find(
-        (candidate) =>
-          candidate !== "Relevant software role" && !/resume match/i.test(candidate),
-      ) ?? null
-    );
-  }, [detailSuitability]);
+  const detailFit = useMemo(
+    () => (detail ? fitSummary({ suitability: detailSuitability, ats: detailAtsResult, visaTier: jobVisa(detail).tier }) : null),
+    [detail, detailSuitability, detailAtsResult],
+  );
   const detailRestrictions = useMemo(() => {
     if (!detail) return [];
     const restrictions: string[] = [];
@@ -1758,23 +1725,11 @@ export default function Jobs() {
                   : exploreCountLabel(total, lens === "broad" ? roleCounts.data?.eligible : undefined)}
           </p>
         </div>
-        <div className="inline-flex rounded-lg bg-muted p-1" role="group" aria-label="Lens">
-          {LENSES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={lens === item.id}
-              onClick={() => selectLens(item.id)}
-              title={item.description}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                lens === item.id ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <ExploreLenses
+          current={lens === "broad" ? "for_you" : lens === "graduate_trainee" ? "graduate" : null}
+          signedIn={!!user}
+          onJobLens={selectLens}
+        />
         </div>
 
         {deadlineFocus !== "none" && (
@@ -1970,6 +1925,14 @@ export default function Jobs() {
             </PopoverContent>
           </Popover>
 
+          <WhereMenu selected={countries} onChange={changeCountries} />
+          {user ? (
+            <SavedSearchMenu
+              userId={user.id}
+              view={{ search, remoteOnly, lang, lens, includeJobtech: includeJobtechInHighSignal }}
+            />
+          ) : null}
+
           <Select value={postedWithin} onValueChange={(value) => { setPostedWithin(value as PostedWithin); setPage(0); }}>
             <SelectTrigger className="hidden h-10 w-40 sm:flex" aria-label="Posted within">
               <SelectValue />
@@ -2025,9 +1988,10 @@ export default function Jobs() {
         </div>
 
         {/* Phones: one row that scrolls sideways, faded at the right edge so it reads as "more this way". */}
-        <div className="-mx-4 flex items-center gap-x-4 gap-y-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] [&>div]:shrink-0 [&>div]:flex-nowrap sm:[&>div]:flex-wrap">
-          <CountryChips selected={countries} onChange={changeCountries} />
-          <CompanyChips scope={companyScope} onChange={changeCompanyScope} />
+        <div className="-mx-4 flex items-center gap-x-4 gap-y-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-2.5rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 sm:[mask-image:none] [&>*]:shrink-0 [&>div]:flex-nowrap sm:[&>div]:flex-wrap">
+          <MyCompaniesToggle scope={companyScope} onChange={changeCompanyScope} />
+          <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
+          <TopicChips scope={companyScope} onChange={changeCompanyScope} />
         </div>
 
         {hasActiveFilters && (
@@ -2171,11 +2135,11 @@ export default function Jobs() {
           )
         ) : null}
 
-        <div className="flex min-w-0 flex-col gap-4 md:h-[calc(100vh-15.5rem)] md:min-h-[520px] md:flex-row">
+        <div className="flex min-w-0 flex-col md:h-[calc(100vh-15.5rem)] md:min-h-[520px] md:flex-row">
           <div
             className={cn(
-              "min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card md:w-[400px] md:shrink-0",
-              selectedId ? "hidden md:flex" : "flex w-full",
+              "min-w-0 flex-col overflow-hidden border-t border-border",
+              selectedId ? "hidden md:flex md:w-[400px] md:shrink-0 md:border-r" : "flex w-full",
             )}
           >
             {searchParams.get("coverage") === "1" && coverageBanner && (
@@ -2282,7 +2246,7 @@ export default function Jobs() {
                       return (
                         <Fragment key={job.id}>
                         {showHeader ? (
-                          <div className="sticky top-0 z-10 border-b border-border/60 bg-card/95 px-4 py-1.5 text-2xs font-semibold text-muted-foreground backdrop-blur">
+                          <div className="sticky top-0 z-10 border-b border-border/60 bg-background/95 px-4 pb-1.5 pt-3 text-meta font-medium text-muted-foreground backdrop-blur">
                             {FRESHNESS_LABELS[group]}
                           </div>
                         ) : null}
@@ -2335,74 +2299,22 @@ export default function Jobs() {
                         </Fragment>
                       );
                     })}
+                    {moreCount > 0 ? (
+                      <div className="px-4 py-3">
+                        <Button variant="ghost" size="sm" className="w-full text-muted-foreground" onClick={() => setPage((prev) => prev + 1)}>
+                          Show {moreCount} more
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
                 </ScrollArea>
 
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3 py-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Previous page"
-                      disabled={page === 0}
-                      onClick={() => setPage((prev) => Math.max(0, prev - 1))}
-                      className="h-7 w-7 p-0"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                    </Button>
-                    <span className="text-xs tabular-nums text-muted-foreground">
-                      Page {page + 1} of {totalPages}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label="Next page"
-                      disabled={page >= totalPages - 1}
-                      onClick={() => setPage((prev) => Math.min(totalPages - 1, prev + 1))}
-                      className="h-7 w-7 p-0"
-                    >
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                )}
                 <p className="hidden border-t border-border/60 px-4 py-2 text-center text-2xs text-muted-foreground lg:block">
-                  <kbd className="font-sans">↑</kbd> <kbd className="font-sans">↓</kbd> to move · Enter to open · Esc to close
+                  <kbd className="font-sans">↑</kbd> <kbd className="font-sans">↓</kbd> or <kbd className="font-sans">j</kbd> <kbd className="font-sans">k</kbd> to move between roles
                 </p>
               </>
             )}
           </div>
-
-          {!selectedId && (
-            <div className="hidden min-w-0 flex-1 items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-8 md:flex">
-              <div className="max-w-sm text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <p className="mt-4 text-base font-semibold text-foreground">Pick a role</p>
-                {!tipDismissed ? (
-                  <div className="mt-6 rounded-lg border border-border bg-card p-3 text-left text-xs text-muted-foreground shadow-card">
-                    <div className="flex items-start gap-2">
-                      <span className="font-medium text-foreground">Tip</span>
-                      <span className="flex-1">
-                        The SweJobs browser extension logs applications from LinkedIn, Greenhouse, Lever and other career pages in two clicks.
-                      </span>
-                      <button
-                        type="button"
-                        className="shrink-0 text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          window.localStorage.setItem("swejobs.explore.tip-dismissed", "true");
-                          setTipDismissed(true);
-                        }}
-                        aria-label="Dismiss explore tip"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          )}
 
           <AnimatePresence>
             {selectedId && detailLoading && (
@@ -2410,7 +2322,7 @@ export default function Jobs() {
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
-                className="min-h-[50vh] min-w-0 flex-1 space-y-4 rounded-lg border border-border/40 bg-card p-5 md:min-h-0"
+                className="min-h-[50vh] min-w-0 flex-1 space-y-4 p-5 md:min-h-0 md:border-t md:border-border"
               >
                 <Skeleton className="h-7 w-2/3" />
                 <Skeleton className="h-4 w-1/2" />
@@ -2452,7 +2364,7 @@ export default function Jobs() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
                 transition={{ duration: 0.15 }}
-                className="h-[calc(100vh-9rem)] min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-card shadow-card md:h-auto"
+                className="h-[calc(100vh-9rem)] min-w-0 flex-1 overflow-hidden md:h-auto md:border-t md:border-border"
               >
                 <ScrollArea className="h-full">
                   <div className="space-y-6 p-5 sm:p-7">
@@ -2475,18 +2387,20 @@ export default function Jobs() {
                           <JobFlagTags reasonCodes={detail.reason_codes as string[] | null | undefined} />
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Close job details"
-                        className="-mr-2 -mt-1 h-8 w-8 shrink-0 text-muted-foreground"
-                        onClick={() => {
-                          setSelectedId(null);
-                          setSelectedIdx(-1);
-                        }}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
+                      {!wide ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Close job details"
+                          className="-mr-2 -mt-1 h-8 w-8 shrink-0 text-muted-foreground"
+                          onClick={() => {
+                            setSelectedId(null);
+                            setSelectedIdx(-1);
+                          }}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      ) : null}
                     </div>
 
                     {applyLink(detail)?.generic ? (
@@ -2523,21 +2437,25 @@ export default function Jobs() {
                       {user && (
                         <>
                           <Button
-                            variant={tracking?.status === "saved" ? "secondary" : "outline"}
+                            variant="outline"
                             onClick={() => detailTarget && upsertTracking.mutate({ status: "saved", notes, target: detailTarget })}
                             disabled={upsertTracking.isPending}
                           >
                             <Bookmark className={cn(tracking?.status === "saved" && "fill-current")} />
                             {tracking?.status === "saved" ? "Saved" : "Save"}
                           </Button>
-                          <Button
-                            variant="outline"
-                            onClick={() => detailTarget && upsertTracking.mutate({ status: "applied", notes, target: detailTarget })}
-                            disabled={upsertTracking.isPending || (selectedId != null && appliedJobIds.has(selectedId))}
-                          >
-                            <CheckCircle2 className={cn(selectedId && appliedJobIds.has(selectedId) && "text-success")} />
-                            {selectedId && appliedJobIds.has(selectedId) ? "Applied" : "I applied"}
-                          </Button>
+                          {appliedJobIds.has(detail.id) ? (
+                            <span className="px-2 text-meta font-medium text-success">{appliedOnLabel(appliedAtByJobId.get(detail.id))}</span>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              className="text-foreground"
+                              onClick={() => detailTarget && upsertTracking.mutate({ status: "applied", notes, target: detailTarget })}
+                              disabled={upsertTracking.isPending}
+                            >
+                              I applied
+                            </Button>
+                          )}
                         </>
                       )}
                       {user ? (
@@ -2556,8 +2474,7 @@ export default function Jobs() {
                         className="text-muted-foreground"
                         onClick={() => {
                           quickActions.hide({ id: detail.id, headline: detail.headline, employer_name: detail.employer_name, source_url: detail.source_url, role_family: detail.role_family });
-                          setSelectedId(null);
-                          setSelectedIdx(-1);
+                          selectAfterRemoving(detail.id);
                         }}
                       >
                         <EyeOff /> Not relevant
@@ -2565,20 +2482,6 @@ export default function Jobs() {
                       <PrepareWithClaudeButton
                         job={{ id: detail.id, headline: detail.headline, title: jobDisplayTitle(detail), company: detailDisplayEmployer || detail.employer_name || "" }}
                       />
-                      <div className="ml-auto flex items-center gap-1">
-                        {user && detailDisplayEmployer && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Follow this company"
-                            aria-label={`Follow ${detailDisplayEmployer}`}
-                            className="text-muted-foreground"
-                            onClick={() => watchCompany.mutate(detail.company_canonical || detailDisplayEmployer)}
-                          >
-                            <Star />
-                          </Button>
-                        )}
-                      </div>
                     </div>
 
                     <div className="border-t border-border pt-5">
@@ -2638,107 +2541,12 @@ export default function Jobs() {
                       </div>
                     ) : null}
 
-                    {activeAtsResume?.parsed_text && detailSuitability ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <FitIndicator label={detailSuitability.label} score={detailSuitability.score} />
-                        {detailFitReason ? (
-                          <span className="text-xs text-muted-foreground">— {detailFitReason}</span>
-                        ) : null}
-                      </div>
-                    ) : null}
+                    {activeAtsResume?.parsed_text && detailFit ? <FitLine summary={detailFit} /> : null}
 
                     {user && !activeAtsResume?.parsed_text ? (
                       <Button size="sm" variant="ghost" className="-ml-2 gap-1.5 text-muted-foreground" onClick={() => setResumeUploadOpen(true)}>
                         <FileUp className="h-3.5 w-3.5" /> Check your fit
                       </Button>
-                    ) : null}
-
-                    {detailAtsResult && detailAtsResult.keywordCount > 0 ? (
-                      <Collapsible open={showAtsDetails} onOpenChange={setShowAtsDetails}>
-                        <div className="rounded-lg border border-border bg-muted/30 p-4">
-                          <div className="flex items-center justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-semibold text-foreground">Keyword match</p>
-                              <p className="text-xs text-muted-foreground">
-                                Résumé keyword match: <span className="font-semibold text-foreground">{detailAtsResult.score}%</span>
-                              </p>
-                            </div>
-                            <CollapsibleTrigger asChild>
-                              <Button variant="outline" size="sm" className="h-7 gap-1.5 px-2 text-xs">
-                                {showAtsDetails ? "Hide keyword analysis" : "Show keyword analysis"}
-                                <ChevronsUpDown className="h-3.5 w-3.5" />
-                              </Button>
-                            </CollapsibleTrigger>
-                          </div>
-                          <CollapsibleContent className="space-y-3 pt-3">
-                            <div className="flex flex-wrap gap-1.5 text-[10px]">
-                              <Badge variant="secondary">
-                                Career stage: {effectiveCareerStage(detail.career_stage, detail.career_stage_confidence)}
-                              </Badge>
-                              {detailRestrictions.length === 0 ? (
-                                <Badge variant="outline" className="border-success/30 text-success">
-                                  No detected restrictions
-                                </Badge>
-                              ) : null}
-                            </div>
-                            {(visibleMatchedKeywords.length > 0 || visibleMissingKeywords.length > 0) && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                <div>
-                                  <p className="mb-1 text-[11px] font-medium text-success">Keywords found</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {visibleMatchedKeywords.length > 0 ? (
-                                      visibleMatchedKeywords.map((keyword) => (
-                                        <Badge key={keyword} variant="secondary" className="text-[10px] font-normal">
-                                          {keyword}
-                                        </Badge>
-                                      ))
-                                    ) : (
-                                      <span className="text-[11px] text-muted-foreground">No direct keyword matches yet</span>
-                                    )}
-                                  </div>
-                                </div>
-                                <div>
-                                  <p className="mb-1 text-[11px] font-medium text-warning">Keyword gaps</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {visibleMissingKeywords.length > 0 ? (
-                                      visibleMissingKeywords.map((keyword) => (
-                                        <Badge key={keyword} variant="outline" className="text-[10px] font-normal">
-                                          {keyword}
-                                        </Badge>
-                                      ))
-                                    ) : (
-                                      <span className="text-[11px] text-muted-foreground">No obvious keyword gaps</span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            )}
-                            <p className="text-[11px] text-muted-foreground">
-                              Keyword overlap supports your decision; it does not predict hiring outcomes.
-                            </p>
-                            <div>
-                              <p className="mb-1 text-xs text-muted-foreground">All matched keywords</p>
-                              <div className="flex flex-wrap gap-1">
-                                {detailAtsResult.matchedKeywords.slice(0, 10).map((keyword) => (
-                                  <Badge key={keyword} variant="secondary" className="text-[10px] font-normal">
-                                    {keyword}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
-                            <div>
-                              <p className="mb-1 text-xs text-muted-foreground">All missing keywords</p>
-                              <div className="flex flex-wrap gap-1">
-                                {detailAtsResult.missingKeywords.slice(0, 10).map((keyword) => (
-                                  <Badge key={keyword} variant="outline" className="text-[10px] font-normal">
-                                    {keyword}
-                                  </Badge>
-                                ))}
-                              </div>
-                            </div>
-                          </CollapsibleContent>
-                        </div>
-                      </Collapsible>
                     ) : null}
 
                     <ReachHumanCard

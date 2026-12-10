@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  appliedOnLabel,
   deadlineShort,
   deadlineShowsInList,
   deadlineUrgencyClass,
@@ -150,5 +151,20 @@ describe("deadlineShort", () => {
     expect(deadlineShort(null)).toBeNull();
     expect(deadlineShort("soon")).toBeNull();
     expect(deadlineShort(iso(inDays(-1)))).toBeNull();
+  });
+});
+
+describe("appliedOnLabel", () => {
+  const now = new Date(2026, 11, 10, 12);
+  it("says when you applied", () => {
+    expect(appliedOnLabel("2026-12-10T08:00:00Z", now)).toBe("Applied ✓ 10 Dec");
+    expect(appliedOnLabel("2026-11-02", now)).toBe("Applied ✓ 2 Nov");
+  });
+  it("adds the year when it isn't this year", () => {
+    expect(appliedOnLabel("2025-12-30", now)).toBe("Applied ✓ 30 Dec 2025");
+  });
+  it("leaves the date out when it isn't known", () => {
+    expect(appliedOnLabel(null, now)).toBe("Applied ✓");
+    expect(appliedOnLabel("not a date", now)).toBe("Applied ✓");
   });
 });

@@ -61,6 +61,7 @@ const supabase = vi.hoisted(() => {
   };
 
   let extraJobs: Array<typeof job> = [];
+  let applications: Array<{ job_id: number; applied_at: string }> = [];
   const createThenableBuilder = (result: { data: unknown; error: null; count?: number }) => {
     const builder: Record<string, unknown> = {};
     // A detail fetch (.eq("id", n).single()) gets that row, not just the first one.
@@ -130,6 +131,7 @@ const supabase = vi.hoisted(() => {
           count: resumeRows.length,
         });
       }
+      if (table === "applications") return createThenableBuilder({ data: applications, error: null, count: applications.length });
       if (table === "user_skills") {
         return createThenableBuilder({ data: [{ skill: "backend" }], error: null, count: 1 });
       }
@@ -140,6 +142,9 @@ const supabase = vi.hoisted(() => {
     },
     setJobPublishedAt: (value: string) => {
       job.published_at = value;
+    },
+    setApplications: (rows: Array<{ job_id: number; applied_at: string }>) => {
+      applications = rows;
     },
     setExtraJobs: (rows: Array<Partial<typeof job>>) => {
       extraJobs = rows.map((row) => ({ ...job, source_feed_registry: { ...job.source_feed_registry }, ...row }));
@@ -159,11 +164,40 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase,
 }));
 
+function setWideScreen(wide: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string) => ({
+      matches: wide && query.includes("min-width"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => {},
+    }),
+  });
+}
+
+function renderJobs(path = "/jobs") {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
+        <Jobs />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
 describe("Jobs page", () => {
   beforeEach(() => {
     window.localStorage.clear();
     // These tests look at the list and panel; the Top picks row repeats titles above them.
     window.localStorage.setItem("swejobs:picks-hidden", "1");
+    setWideScreen(false);
+    supabase.setApplications([]);
+    supabase.setExtraJobs([]);
     supabase.setJobPublishedAt(new Date(Date.now() - 2 * 86_400_000).toISOString());
     supabase.setResumeRows([
       {
@@ -241,8 +275,83 @@ describe("Jobs page", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole("heading", { name: "Explore" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "High Signal" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "For You" })).toBeInTheDocument();
+    const lenses = screen.getByRole("navigation", { name: "Explore lenses" });
+    expect(lenses).toHaveTextContent(/^For youGraduateStartupsElsewhere$/);
+    expect(within(lenses).getByRole("button", { name: "For you" })).toHaveAttribute("aria-current", "page");
+    expect(within(lenses).getByRole("link", { name: "Startups" })).toHaveAttribute("href", "/outreach");
+    expect(screen.queryByRole("button", { name: "High Signal" })).not.toBeInTheDocument();
+  });
+
+  it("keeps High Signal links working though it left the lens bar", async () => {
+    render(
+      <MemoryRouter initialEntries={["/jobs?lens=high_signal"]}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <Jobs />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("button", { name: "Open details for Backend Engineer" })).toBeInTheDocument();
+    const lenses = screen.getByRole("navigation", { name: "Explore lenses" });
+    expect(within(lenses).getByRole("button", { name: "For you" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("filters by place from one Where menu, with topics apart from My companies", async () => {
+    renderJobs();
+    expect(await screen.findByRole("button", { name: "Where: Sweden + 3" })).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Countries" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "My companies" })).toHaveAttribute("aria-pressed", "false");
+    const topics = screen.getByRole("group", { name: "Topics" });
+    expect(within(topics).queryByRole("button", { name: "My companies" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Saved searches" })).toBeInTheDocument();
+  });
+
+  it("opens the first role on a wide screen instead of an empty pane", async () => {
+    setWideScreen(true);
+    renderJobs();
+    expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
+    expect(screen.queryByText("Pick a role")).not.toBeInTheDocument();
+    // Nothing to close into: the list and the role sit side by side.
+    expect(screen.queryByRole("button", { name: "Close job details" })).not.toBeInTheDocument();
+  });
+
+  it("leaves the list in front on a phone until you pick a role", async () => {
+    renderJobs();
+    await screen.findByRole("button", { name: "Open details for Backend Engineer" });
+    expect(screen.queryByRole("heading", { name: "Backend Engineer", level: 2 })).not.toBeInTheDocument();
+  });
+
+  it("shows 20 roles, then 20 more at a time, instead of pages", async () => {
+    supabase.setExtraJobs(
+      Array.from({ length: 24 }, (_, index) => ({
+        id: 100 + index,
+        headline: `Developer ${index + 1}`,
+        employer_name: `Firm ${index + 1}`,
+        company_canonical: `firm ${index + 1}`,
+        source_url: `https://firm${index + 1}.example/jobs/${index}`,
+      })),
+    );
+    renderJobs();
+    await screen.findByRole("button", { name: "Open details for Backend Engineer" });
+    expect(screen.getAllByRole("button", { name: /^Open details for / })).toHaveLength(20);
+    expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show 5 more" }));
+    expect(screen.getAllByRole("button", { name: /^Open details for / })).toHaveLength(25);
+    expect(screen.queryByRole("button", { name: /^Show \d+ more$/ })).not.toBeInTheDocument();
+    supabase.setExtraJobs([]);
+  });
+
+  it("keeps one filled button in the role: Apply; I applied is plain text, and no follow star", async () => {
+    renderJobs("/jobs?selected=1");
+    expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I applied" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Follow / })).not.toBeInTheDocument();
+  });
+
+  it("says when you applied, in place of I applied", async () => {
+    supabase.setApplications([{ job_id: 1, applied_at: new Date().toISOString() }]);
+    renderJobs("/jobs?selected=1");
+    expect(await screen.findByText(/^Applied ✓ \d{1,2} [A-Z][a-z]{2}$/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I applied" })).not.toBeInTheDocument();
   });
 
   it("does not claim zero matches while jobs are still loading", async () => {
@@ -276,8 +385,10 @@ describe("Jobs page", () => {
     const jobTitle = await screen.findByText("Backend Engineer");
     fireEvent.click(jobTitle);
 
-    expect(await screen.findByRole("button", { name: "Show keyword analysis" })).toBeInTheDocument();
-    expect(screen.getByText("Keyword match")).toBeInTheDocument();
+    const fit = await screen.findByTestId("fit-line");
+    expect(fit.textContent).toMatch(/^(Good fit|Possible fit|Stretch)/);
+    expect(fit).toHaveTextContent("1 of your skills");
+    expect(screen.queryByRole("button", { name: "Show keyword analysis" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Job description" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Key facts" })).toBeInTheDocument();
     expect(screen.getByText("Build reliable backend services.")).toBeInTheDocument();

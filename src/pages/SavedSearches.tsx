@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { applyHref } from "@/lib/applyLink";
+import { savedSearchHref } from "@/lib/savedSearchLink";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -198,14 +199,7 @@ export default function SavedSearches() {
     lens: "high_signal" | "broad" | "graduate_trainee" | null;
     include_jobtech_in_high_signal: boolean | null;
   }) => {
-    const params = new URLSearchParams();
-    const query = (search.keywords ?? []).join(" ").trim();
-    if (query) params.set("search", query);
-    if (search.remote_only) params.set("remote", "1");
-    if (search.english_only) params.set("lang", "en");
-    if (search.lens) params.set("lens", search.lens);
-    if (search.include_jobtech_in_high_signal) params.set("jobtech", "1");
-    navigate(`/jobs${params.toString() ? `?${params.toString()}` : ""}`);
+    navigate(savedSearchHref(search));
   };
 
   const alertsEnabledOnAnySearch = (searches ?? []).some((search) => search.alerts_enabled);

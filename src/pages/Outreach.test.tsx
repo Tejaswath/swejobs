@@ -156,6 +156,14 @@ describe("Outreach", () => {
     connected = true;
   });
 
+  it("sits under Explore as its Startups lens", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Explore" })).toBeInTheDocument();
+    const lenses = screen.getByRole("navigation", { name: "Explore lenses" });
+    expect(within(lenses).getByRole("link", { name: "Startups" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("navigation", { name: "Outreach views" })).toBeInTheDocument();
+  });
+
   it("lists fresh roles newest first, near you, without companies already in your outreach", () => {
     renderPage();
     const list = screen.getByRole("list", { name: "Fresh roles" });
