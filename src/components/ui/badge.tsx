@@ -19,6 +19,8 @@ const badgeVariants = cva(
         /** Top-pick signals: visa sponsorship is the one green in lists. */
         sponsor: "border-success/30 bg-success-soft text-success font-medium",
         pick: "border-primary/25 bg-brand-soft text-primary font-medium",
+        /** "Check: may need …": a dashed edge says the pipeline isn't sure. */
+        check: "border-dashed border-foreground/35 bg-transparent text-foreground/80",
       },
     },
     defaultVariants: {

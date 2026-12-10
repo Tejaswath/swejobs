@@ -9,6 +9,7 @@ import {
   parseLinkedInDocumentTitle,
   sanitizeRecruiterName,
   shouldShowCaptureFab,
+  isSweJobsAppUrl,
 } from "@/lib/extensionCapture";
 
 function cleanText(value) {
@@ -499,6 +500,8 @@ function isLinkedInPage() {
 function shouldMountCaptureFab() {
   // No injected overlays on LinkedIn (User Agreement); use the extension popup there.
   if (isLinkedInPage()) return false;
+  // Not on SweJobs itself: its Profile form looked like an application form and the button covered Save.
+  if (isSweJobsAppUrl(location.href)) return false;
   if (shouldShowCaptureFab(location.href)) return true;
   return countApplicationLikeFields() >= 2;
 }

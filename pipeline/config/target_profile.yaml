@@ -12,8 +12,9 @@ role_families:
     - devops_platform
     - qa_test
     - security
-  soft_include:
+    # Full-stack roles count as targets (Dec 2026). Before this they were soft, so junior full-stack ads never surfaced.
     - full_stack
+  soft_include: []
   exclude_domains:
     - mechanical
     - mechanical engineer
@@ -98,6 +99,10 @@ role_families:
     - electrical engineer
     - electrical design engineer
     - power systems
+    # Non-software engineering titles that take an AI or software family from a company blurb (Dec 2026).
+    - power engineer
+    - facilities engineer
+    - hardware engineer
     - researcher
     - research scientist
     - coordinator
