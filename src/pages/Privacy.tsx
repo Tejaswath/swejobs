@@ -11,7 +11,7 @@ export default function Privacy() {
     <AppLayout>
       <div className="mx-auto max-w-3xl space-y-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Privacy Policy</h1>
+          <h1 className="font-serif text-page">Privacy Policy</h1>
           <p className="text-sm text-muted-foreground">Last updated: April 12, 2026</p>
         </div>
 

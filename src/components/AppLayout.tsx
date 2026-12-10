@@ -130,7 +130,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   {navItems.map((item) => (
                     <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path)} onNavigate={() => setMobileOpen(false)} />
                   ))}
-                  <p className="mb-1 mt-5 px-3 text-2xs font-medium uppercase tracking-wider text-muted-foreground">More</p>
+                  <p className="mb-1 mt-5 px-3 text-2xs font-medium text-muted-foreground">More</p>
                   {moreItems.map((item) => (
                     <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path)} onNavigate={() => setMobileOpen(false)} />
                   ))}

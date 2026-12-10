@@ -191,7 +191,7 @@ export default function Outreach() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-4">
-            <h1 className="text-title">Outreach</h1>
+            <h1 className="font-serif text-page">Outreach</h1>
             <OutreachSegments />
           </div>
           <div className="flex items-center gap-1.5">
@@ -300,7 +300,7 @@ export default function Outreach() {
                   return (
                     <Fragment key={role.id}>
                       {header ? (
-                        <li className="border-b border-border/60 bg-muted/40 px-4 py-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <li className="border-b border-border/60 bg-muted/40 px-4 py-1.5 text-2xs font-semibold text-muted-foreground">
                           {GROUP_LABELS[group]}
                         </li>
                       ) : null}

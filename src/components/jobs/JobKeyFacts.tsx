@@ -61,7 +61,7 @@ export function JobKeyFacts({
       <dl role="list" aria-label="Key facts" className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
         {facts.map((fact) => (
           <div role="listitem" key={fact.key} className="min-w-0">
-            <dt className="text-micro uppercase tracking-wide text-muted-foreground">{fact.label}</dt>
+            <dt className="text-micro text-muted-foreground">{fact.label}</dt>
             <dd
               data-testid={`fact-${fact.key}`}
               className={cn("mt-0.5 flex items-center gap-1 text-sm font-medium tabular-nums", fact.className)}
