@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { applyHref } from "@/lib/applyLink";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -450,7 +451,7 @@ export default function SavedSearches() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {alert.jobs?.source_url && (
-                      <a href={alert.jobs.source_url} target="_blank" rel="noopener noreferrer">
+                      <a href={applyHref(alert.jobs) ?? alert.jobs.source_url} target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" size="sm" className="h-7 gap-1 text-[11px]">
                           <ExternalLink className="h-3 w-3" /> Open
                         </Button>
