@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countryRank, DEFAULT_COUNTRIES, jobCountry, loadCountries, saveCountries, toggleCountry } from "./jobCountry";
+import { countryRank, DEFAULT_COUNTRIES, jobCountry, loadCountries, saveCountries, toggleCountry, whereLabel } from "./jobCountry";
 
 function memoryStorage() {
   const map = new Map<string, string>();
@@ -47,5 +47,18 @@ describe("country selection", () => {
     expect(toggleCountry(["SE", "DK"], "DK")).toEqual(["SE"]);
     expect(toggleCountry(["SE"], "XX")).toEqual(["SE", "XX"]);
     expect(toggleCountry(["SE"], "SE")).toEqual(["SE"]);
+  });
+});
+
+describe("whereLabel", () => {
+  it("names the first country and counts the rest", () => {
+    expect(whereLabel(["SE", "DK", "NO", "FI"])).toBe("Sweden + 3");
+    expect(whereLabel(["SE"])).toBe("Sweden");
+    expect(whereLabel(["DK", "XX"])).toBe("Denmark + 1");
+    expect(whereLabel(["XX"])).toBe("Abroad");
+  });
+
+  it("says Everywhere when every option is on", () => {
+    expect(whereLabel(["SE", "DK", "NO", "FI", "XX"])).toBe("Everywhere");
   });
 });

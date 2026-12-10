@@ -41,28 +41,36 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
-type NavItem = { path: string; label: string; icon: typeof Activity };
+/** `also`: other pages that belong to this tab (Explore's Startups and Elsewhere lenses). */
+type NavItem = { path: string; label: string; icon: typeof Activity; also?: string[] };
 
+// Explore holds every way to find work: roles, startups to reach out to (Outreach) and other boards (Portals).
 const SIGNED_IN_NAV: NavItem[] = [
   { path: "/", label: "Today", icon: Activity },
-  { path: "/jobs", label: "Explore", icon: Compass },
-  { path: "/outreach", label: "Outreach", icon: Mail },
+  { path: "/jobs", label: "Explore", icon: Compass, also: ["/outreach", "/portals"] },
   { path: "/applications", label: "Pipeline", icon: ClipboardList },
   { path: "/people", label: "People", icon: Users },
 ];
 
 const SIGNED_OUT_NAV: NavItem[] = [
   { path: "/", label: "Home", icon: Activity },
-  { path: "/jobs", label: "Explore", icon: Compass },
+  { path: "/jobs", label: "Explore", icon: Compass, also: ["/portals"] },
 ];
 
+// The account menu: only things about your account.
 const MORE_ITEMS: NavItem[] = [
-  { path: "/portals", label: "Portals", icon: Globe },
-  { path: "/resumes", label: "Profile & resumes", icon: FileText },
-  { path: "/searches", label: "Saved searches", icon: Bookmark },
-  { path: "/export", label: "Export data", icon: Download },
+  { path: "/resumes", label: "Profile & CVs", icon: FileText },
+  { path: "/export", label: "Export", icon: Download },
   { path: "/privacy", label: "Privacy", icon: ShieldCheck },
 ];
+
+// Not tabs or menu items any more, but still a Ctrl K away.
+const JUMP_ITEMS_SIGNED_IN: NavItem[] = [
+  { path: "/outreach", label: "Startups", icon: Mail },
+  { path: "/portals", label: "Other job boards", icon: Globe },
+  { path: "/searches", label: "Saved searches", icon: Bookmark },
+];
+const JUMP_ITEMS_SIGNED_OUT: NavItem[] = [{ path: "/portals", label: "Other job boards", icon: Globe }];
 
 /** Admin is for whoever runs the pipeline: an account given the admin role (app_metadata is set server-side only), or local dev. */
 function canSeeAdmin(user: { app_metadata?: Record<string, unknown> } | null): boolean {
@@ -71,8 +79,9 @@ function canSeeAdmin(user: { app_metadata?: Record<string, unknown> } | null): b
   return meta.role === "admin" || (Array.isArray(meta.roles) && meta.roles.includes("admin"));
 }
 
-function isActivePath(pathname: string, path: string) {
-  return path === "/" ? pathname === "/" : pathname.startsWith(path);
+function isActivePath(pathname: string, path: string, also: string[] = []) {
+  if (path === "/") return pathname === "/";
+  return [path, ...also].some((prefix) => pathname.startsWith(prefix));
 }
 
 function shortcutLabel() {
@@ -90,7 +99,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const userInitial = userEmail.charAt(0).toUpperCase() || "U";
   const navItems = user ? SIGNED_IN_NAV : SIGNED_OUT_NAV;
   const moreItems = user && canSeeAdmin(user) ? [...MORE_ITEMS, { path: "/admin", label: "Admin", icon: Settings }] : MORE_ITEMS;
-  const commandItems = [...navItems, ...moreItems];
+  const commandItems = [...navItems, ...(user ? JUMP_ITEMS_SIGNED_IN : JUMP_ITEMS_SIGNED_OUT), ...moreItems];
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -128,7 +137,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </SheetHeader>
                 <nav className="mt-6 flex flex-col gap-0.5">
                   {navItems.map((item) => (
-                    <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path)} onNavigate={() => setMobileOpen(false)} />
+                    <MobileNavLink key={item.path} item={item} active={isActivePath(location.pathname, item.path, item.also)} onNavigate={() => setMobileOpen(false)} />
                   ))}
                   <p className="mb-1 mt-5 px-3 text-2xs font-medium text-muted-foreground">More</p>
                   {moreItems.map((item) => (
@@ -145,7 +154,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
             {navItems.map((item) => {
-              const active = isActivePath(location.pathname, item.path);
+              const active = isActivePath(location.pathname, item.path, item.also);
               return (
                 <Link
                   key={item.path}
