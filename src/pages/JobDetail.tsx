@@ -7,6 +7,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { ApplyButton, PrepareWithClaudeButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
 import { JobFlagTags } from "@/components/jobs/JobFlagTags";
+import { adLanguageLabel } from "@/lib/jobFlags";
 import { JobTimingStrip } from "@/components/jobs/JobTimingStrip";
 import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
@@ -57,13 +58,6 @@ type JobRecord = {
 function tagLabel(tag: string): string {
   const spaced = tag.replace(/[_-]+/g, " ").trim();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
-
-function languageLabel(lang: string | null): string | null {
-  if (!lang) return null;
-  if (lang === "en") return "English";
-  if (lang === "sv") return "Swedish";
-  return "English and Swedish";
 }
 
 export default function JobDetail() {
@@ -180,7 +174,7 @@ export default function JobDetail() {
     return (
       <AppLayout>
         <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
-          <h1 className="text-xl font-semibold">This role is no longer listed</h1>
+          <h1 className="font-serif text-page">This role is no longer listed</h1>
           <p className="mt-1 text-sm text-muted-foreground">It may have been filled or taken down by the employer.</p>
           <Button asChild className="mt-5">
             <Link to="/jobs">Explore other roles</Link>
@@ -216,9 +210,9 @@ export default function JobDetail() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-6">
             <header className="flex items-start gap-4">
-              <CompanyAvatar name={company} size="lg" />
+              <CompanyAvatar name={company} sourceUrl={job.source_url} size="lg" whenMissing="none" />
               <div className="min-w-0">
-                <h1 className="text-2xl font-semibold leading-tight tracking-tight">{jobDisplayTitle(job)}</h1>
+                <h1 className="font-serif text-[2rem] leading-[2.25rem] tracking-[-0.01em]">{jobDisplayTitle(job)}</h1>
                 <p className="mt-1 text-muted-foreground">{company}</p>
                 <div className="mt-2">
                   <JobFlagTags reasonCodes={job.reason_codes} />
@@ -239,7 +233,7 @@ export default function JobDetail() {
               deadline={job.application_deadline}
               publishedAt={job.published_at}
               location={location}
-              language={languageLabel(job.lang)}
+              language={adLanguageLabel(job.lang, job.reason_codes)}
               calendar={{ title: `${jobDisplayTitle(job)} at ${company}`, url: job.source_url, uid: `job-${job.id}` }}
             />
 

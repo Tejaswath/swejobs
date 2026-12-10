@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  deadlineShort,
   deadlineShowsInList,
   deadlineUrgencyClass,
   freshnessGroup,
@@ -126,5 +127,28 @@ describe("formatDeadlineDisplay", () => {
     expect(formatDeadlineDisplay(iso(today))).toBe("Closes today");
     const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
     expect(formatDeadlineDisplay(iso(tomorrow))).toBe("Closes tomorrow");
+  });
+});
+
+describe("deadlineShort", () => {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const inDays = (n: number) => {
+    const t = new Date();
+    return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
+  };
+
+  it("names the weekday for a deadline in the coming week", () => {
+    const day = inDays(4);
+    expect(deadlineShort(iso(day))).toBe(`Closes ${day.toLocaleDateString("en-GB", { weekday: "short" })}`);
+    expect(deadlineShort(iso(inDays(0)))).toBe("Closes today");
+    expect(deadlineShort(iso(inDays(1)))).toBe("Closes tomorrow");
+  });
+
+  it("gives a date when the deadline is further away, and nothing when it's missing, bad or past", () => {
+    const day = inDays(20);
+    expect(deadlineShort(iso(day))).toBe(`Closes ${day.getDate()} ${day.toLocaleDateString("en-GB", { month: "short" })}`);
+    expect(deadlineShort(null)).toBeNull();
+    expect(deadlineShort("soon")).toBeNull();
+    expect(deadlineShort(iso(inDays(-1)))).toBeNull();
   });
 });

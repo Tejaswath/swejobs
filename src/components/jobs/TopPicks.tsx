@@ -1,14 +1,14 @@
-import { ArrowUpRight, CheckCircle2, EyeOff, Flame } from "lucide-react";
+import { ArrowUpRight, EyeOff } from "lucide-react";
 import { applyHref } from "@/lib/applyLink";
 import { useState, type ReactNode } from "react";
 
 import { LikeButton } from "@/components/jobs/LikeButton";
-import { PickBadges } from "@/components/jobs/PickBadges";
+import { pickTags } from "@/components/jobs/PickBadges";
+import { TagLine, type Tag } from "@/components/jobs/TagLine";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
-import { Badge } from "@/components/ui/badge";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { experienceLabel, experienceTierFromRow } from "@/lib/experienceTier";
-import { deadlineShowsInList, formatDeadlineDisplay, jobDisplayTitle, listLocationHint, postedAgeShort } from "@/lib/jobListDisplay";
+import { deadlineShort, deadlineShowsInList, jobDisplayTitle, listLocationHint, postedAgeShort } from "@/lib/jobListDisplay";
 import type { Taste } from "@/lib/taste";
 import { topPick } from "@/lib/topPick";
 import { cn } from "@/lib/utils";
@@ -35,7 +35,7 @@ type TopPicksProps<T extends PickJob> = {
   onApply?: (job: T) => void;
   action?: ReactNode;
   className?: string;
-  /** Explore: no subtitle, tighter cards, Apply on the badge row. */
+  /** Explore: no subtitle, tighter rows. */
   compact?: boolean;
   /** Quick actions on the card, so you don't have to open a role to dismiss or log it. */
   onHide?: (job: T) => void;
@@ -46,7 +46,7 @@ type TopPicksProps<T extends PickJob> = {
   onToggleLike?: (job: T) => void;
 };
 
-/** "Top picks": cards for sponsors, graduate programmes and target companies, above the regular list. */
+/** "Top picks": rows for sponsors, graduate programmes and target companies, above the regular list. */
 export function TopPicks<T extends PickJob>({
   jobs,
   renderOpen,
@@ -68,56 +68,52 @@ export function TopPicks<T extends PickJob>({
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 id="top-picks-title" className="flex items-center gap-2 text-heading">
-            <Flame className="h-4 w-4 text-primary" aria-hidden /> Top picks
+            Top picks
             <span className="text-micro tabular-nums text-muted-foreground">{jobs.length}</span>
           </h2>
           {compact ? null : <p className="text-meta text-muted-foreground">Visa sponsors, graduate programmes, companies you target and roles like the ones you like.</p>}
         </div>
         {action}
       </div>
-      <ul
-        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
-        aria-label="Top picks"
-      >
+      <ul className="divide-y divide-border border-y border-border" aria-label="Top picks">
         {jobs.map((job, index) => {
           const company = companyDisplayName(job.company_canonical ?? null, job.employer_name ?? null);
           const place = listLocationHint(job);
           const age = postedAgeShort(job.published_at ?? null);
           const level = experienceLabel(experienceTierFromRow(job));
           const title = jobDisplayTitle(job);
+          const deadline = deadlineShowsInList(job.application_deadline ?? null) ? deadlineShort(job.application_deadline ?? null) : null;
+          const tags: Tag[] = [...pickTags(topPick(job, taste))];
+          if (level) tags.push({ key: "level", label: level });
+          if (deadline) tags.push({ key: "deadline", label: deadline, tone: "soon" });
           return (
             <li
               key={job.id}
               className={cn(
-                "group relative flex min-w-0 flex-col rounded-xl border border-border bg-card shadow-card transition-colors hover:border-primary/40",
+                "group relative flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4",
                 index > 0 && !showAll && "hidden sm:flex",
-                compact ? "p-3" : "p-4",
+                compact ? "py-2.5" : "py-3",
               )}
             >
-              <span aria-hidden className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
               {renderOpen(
                 job,
-                <>
-                  <div className="flex items-center gap-2.5">
-                    <CompanyAvatar name={company || "?"} size="sm" />
-                    <p className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
+                <div className="flex min-w-0 items-start gap-3">
+                  <CompanyAvatar name={company} sourceUrl={job.source_url} size="sm" className="mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="min-w-0 flex-1 truncate text-row font-medium text-foreground">{title}</h3>
+                      {age ? <span className="shrink-0 font-mono text-micro text-muted-foreground">{age}</span> : null}
+                    </div>
+                    <p className="truncate text-meta text-muted-foreground">
                       {company}
                       {place ? ` · ${place}` : ""}
                     </p>
-                    {age ? <span className="shrink-0 text-micro tabular-nums text-muted-foreground">{age}</span> : null}
+                    <TagLine tags={tags} className="mt-0.5" />
                   </div>
-                  <h3 className="mt-2.5 line-clamp-2 text-row font-medium leading-snug text-foreground">{title}</h3>
-                </>,
-                "block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md",
+                </div>,
+                "block min-w-0 flex-1 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}
-              <div className={cn("flex flex-wrap items-center gap-1.5", compact ? "mt-2" : "mt-3")}>
-                <PickBadges pick={topPick(job, taste)} />
-                {level ? <Badge variant="neutral">{level}</Badge> : null}
-                {deadlineShowsInList(job.application_deadline ?? null) ? (
-                  <Badge variant="neutral">{formatDeadlineDisplay(job.application_deadline ?? null)}</Badge>
-                ) : null}
-              </div>
-              <div className={cn("flex items-center gap-1.5", compact ? "mt-2.5" : "mt-auto pt-4")}>
+              <div className="flex shrink-0 items-center gap-1 pl-10 sm:pl-0">
                 {job.source_url ? (
                   <a
                     href={applyHref(job) ?? job.source_url}
@@ -125,10 +121,7 @@ export function TopPicks<T extends PickJob>({
                     rel="noopener noreferrer"
                     aria-label={`Apply to ${title}`}
                     onClick={() => onApply?.(job)}
-                    className={cn(
-                      "inline-flex items-center justify-center gap-1 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      compact ? "h-7" : "h-8",
-                    )}
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded-md border border-input bg-transparent px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Apply <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
@@ -138,35 +131,21 @@ export function TopPicks<T extends PickJob>({
                     type="button"
                     aria-label={`I applied to ${title}`}
                     onClick={() => onMarkApplied(job)}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      compact ? "h-7" : "h-8",
-                    )}
+                    className="inline-flex h-7 items-center rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> I applied
+                    I applied
                   </button>
                 ) : null}
-                {onToggleLike ? (
-                  <LikeButton
-                    liked={likedIds?.has(job.id) ?? false}
-                    onToggle={() => onToggleLike(job)}
-                    title={title}
-                    className={cn("ml-auto", compact ? "h-7" : "h-8")}
-                  />
-                ) : null}
+                {onToggleLike ? <LikeButton liked={likedIds?.has(job.id) ?? false} onToggle={() => onToggleLike(job)} title={title} className="h-7" /> : null}
                 {onHide ? (
                   <button
                     type="button"
                     aria-label={`Not relevant: ${title}`}
                     title="Not relevant"
                     onClick={() => onHide(job)}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-md px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      onToggleLike ? null : "ml-auto",
-                      compact ? "h-7" : "h-8",
-                    )}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <EyeOff className="h-3.5 w-3.5" /> <span className={compact ? "sr-only" : undefined}>Not relevant</span>
+                    <EyeOff className="h-3.5 w-3.5" />
                   </button>
                 ) : null}
               </div>

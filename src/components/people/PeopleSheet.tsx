@@ -181,7 +181,7 @@ export function PeopleSheet({ application, contactId, onOpenChange }: PeopleShee
 
         <section className="mt-6 space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Contacts</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Contacts</h3>
             {contacts.length > 0 && !adding ? (
               <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs" onClick={() => setAdding(true)}>
                 <UserPlus className="h-3.5 w-3.5" /> Add someone
@@ -269,7 +269,7 @@ export function PeopleSheet({ application, contactId, onOpenChange }: PeopleShee
 
         {selectedContact ? (
           <section className="mt-6 space-y-3 rounded-xl border border-border bg-card p-4 shadow-card">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Message to {firstName(selectedContact.name)}</h3>
+            <h3 className="text-xs font-medium text-muted-foreground">Message to {firstName(selectedContact.name)}</h3>
             <Select value={templateId} onValueChange={setTemplateId}>
               <SelectTrigger className="h-8 text-xs" aria-label="Template">
                 <SelectValue />

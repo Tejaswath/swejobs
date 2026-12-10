@@ -25,6 +25,7 @@ import { JobListCard } from "@/components/jobs/JobListCard";
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { JobKeyFacts } from "@/components/jobs/JobKeyFacts";
 import { JobFlagTags } from "@/components/jobs/JobFlagTags";
+import { adLanguageLabel } from "@/lib/jobFlags";
 import { useRoleCounts } from "@/hooks/useRoleCounts";
 import { exploreCountLabel } from "@/lib/roleCounts";
 import { publicBoardVia } from "@/lib/publicBoards";
@@ -298,13 +299,6 @@ function formatDisplayDate(value: string | null | undefined): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toLocaleDateString("en-SE", { year: "numeric", month: "short", day: "numeric" });
-}
-
-function languageLabel(value: string | null | undefined): string {
-  if (value === "en") return "English";
-  if (value === "sv") return "Swedish";
-  if (value === "mixed") return "English & Swedish";
-  return "Language not listed";
 }
 
 function pluralizeJobs(count: number): string {
@@ -1751,7 +1745,7 @@ export default function Jobs() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Explore</h1>
+          <h1 className="font-serif text-page">Explore</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isLoading
               ? "Finding roles…"
@@ -1843,7 +1837,7 @@ export default function Jobs() {
 
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Language</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Language</p>
                   <Select value={lang} onValueChange={(value) => setLang(normalizeLanguageParam(value))}>
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue />
@@ -1858,7 +1852,7 @@ export default function Jobs() {
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Preferences</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Preferences</p>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Remote only</span>
                     <Switch checked={remoteOnly} onCheckedChange={setRemoteOnly} />
@@ -1892,7 +1886,7 @@ export default function Jobs() {
                 )}
 
                 <div className="space-y-3 border-t border-border/60 pt-3">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Safety filters</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Safety filters</p>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide 3+ years experience</span>
                     <Switch checked={hideThreePlusYears} onCheckedChange={setHideThreePlusYears} />
@@ -1916,7 +1910,7 @@ export default function Jobs() {
                 </div>
 
                 <div className="space-y-3 border-t border-border/60 pt-3 sm:hidden">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Sort and match</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Sort and match</p>
                   <Select value={postedWithin} onValueChange={(value) => { setPostedWithin(value as PostedWithin); setPage(0); }}>
                     <SelectTrigger className="h-8 w-full text-xs" aria-label="Posted within (mobile)">
                       <SelectValue />
@@ -2288,7 +2282,7 @@ export default function Jobs() {
                       return (
                         <Fragment key={job.id}>
                         {showHeader ? (
-                          <div className="sticky top-0 z-10 border-b border-border/60 bg-card/95 px-4 py-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur">
+                          <div className="sticky top-0 z-10 border-b border-border/60 bg-card/95 px-4 py-1.5 text-2xs font-semibold text-muted-foreground backdrop-blur">
                             {FRESHNESS_LABELS[group]}
                           </div>
                         ) : null}
@@ -2463,7 +2457,7 @@ export default function Jobs() {
                 <ScrollArea className="h-full">
                   <div className="space-y-6 p-5 sm:p-7">
                     <div className="flex items-start gap-4">
-                      <CompanyAvatar name={detailDisplayEmployer || detail.headline} size="md" className="hidden sm:flex" />
+                      <CompanyAvatar name={detailDisplayEmployer ?? ""} sourceUrl={detail.source_url as string | null | undefined} size="md" className="hidden sm:flex" whenMissing="none" />
                       <div className="min-w-0 flex-1">
                         <h2 className="text-title">
                           {jobDisplayTitle(detail)}
@@ -2593,7 +2587,7 @@ export default function Jobs() {
                         publishedAt={detail.published_at}
                         location={detail.municipality}
                         remote={detail.remote_flag}
-                        language={detail.lang ? languageLabel(detail.lang) : null}
+                        language={adLanguageLabel(detail.lang as string | null, detail.reason_codes as string[] | null | undefined)}
                         experience={experienceLabel(experienceTierFromRow(detail)) ?? null}
                         visa={jobVisa(detail)}
                         via={publicBoardVia(detail)}

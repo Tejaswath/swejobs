@@ -1,11 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#12255D" />
-  <path
-    d="M9 34h11l6-13 8 27 7-18h14"
-    fill="none"
-    stroke="#8DB4FF"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    stroke-width="4.5"
-  />
+  <rect width="64" height="64" rx="12" fill="#1A1A1A" />
+  <text x="27" y="46" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" fill="#FAF8F4">s</text>
+  <circle cx="47" cy="43" r="4.5" fill="#94AEDB" />
 </svg>
