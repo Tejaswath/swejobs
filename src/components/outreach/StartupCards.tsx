@@ -89,7 +89,7 @@ export function FreshRoleRow({
             </a>
           </Button>
         ) : null}
-        <Button size="sm" className="h-8" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
+        <Button size="sm" variant="outline" className="h-8" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
           {reaching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           Reach out
         </Button>
@@ -177,7 +177,7 @@ export function OutreachCard({
         >
           <Input value={founder} onChange={(event) => setFounder(event.target.value)} placeholder="Founder name" aria-label="Founder name" className="h-8 sm:w-44" />
           <Input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.com" type="email" aria-label="Email" className="h-8 flex-1 font-mono text-xs" />
-          <Button type="submit" size="sm" className="h-8" aria-label="Save contact">
+          <Button type="submit" size="sm" variant="outline" className="h-8" aria-label="Save contact">
             <Check className="h-3.5 w-3.5" />
           </Button>
         </form>
