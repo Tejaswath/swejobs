@@ -173,9 +173,12 @@ describe("Outreach", () => {
     expect(within(list).getByText("Acme · YC W26 · Remote (EU)")).toBeInTheDocument();
   });
 
-  it("shows roles anywhere when Europe & remote is switched off", () => {
+  it("shows roles anywhere when Where is set to Anywhere", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: "Europe & remote" }));
+    const where = screen.getByRole("group", { name: "Where" });
+    expect(within(where).getByRole("button", { name: "Europe & remote" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(where).getByRole("button", { name: "Anywhere" }));
+    expect(within(where).getByRole("button", { name: "Anywhere" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Bayco · YC W26 · San Francisco")).toBeInTheDocument();
   });
 
@@ -233,5 +236,31 @@ describe("Outreach", () => {
     renderPage();
     fireEvent.click(screen.getByRole("tab", { name: /Sent/ }));
     expect(screen.getByLabelText("Opened about 2 times")).toHaveTextContent("2");
+  });
+
+  it("shows only the status tabs that have something, and keeps the rest under More", () => {
+    renderPage();
+    const tabs = screen.getByRole("tablist", { name: "Outreach status" });
+    expect(within(tabs).getAllByRole("tab").map((tab) => tab.textContent?.replace(/\d+$/, ""))).toEqual(["Fresh", "Queued", "Drafted", "Sent"]);
+    fireEvent.click(screen.getByRole("button", { name: "More statuses" }));
+    fireEvent.click(screen.getByRole("button", { name: /Replied/ }));
+    expect(within(tabs).getByRole("tab", { name: /Replied/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+  });
+
+  it("hides Generate drafts until something is ready to draft", () => {
+    const saved = outreachRows.splice(0, outreachRows.length);
+    renderPage();
+    expect(screen.queryByRole("button", { name: /Generate/ })).not.toBeInTheDocument();
+    outreachRows.push(...saved);
+  });
+
+  it("keeps posted times neutral and the row's actions as quiet text", () => {
+    renderPage();
+    const list = screen.getByRole("list", { name: "Fresh roles" });
+    const time = within(list).getAllByTitle("Posted on Hacker News")[0];
+    expect(time.className).toContain("font-mono");
+    expect(time.className).not.toContain("text-success");
+    expect(screen.getByRole("button", { name: "Reach out to Acme" }).className).not.toMatch(/(^| )border( |$)|border-input/);
   });
 });

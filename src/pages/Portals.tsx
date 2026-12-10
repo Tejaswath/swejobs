@@ -19,12 +19,12 @@ function PortalRow({ portal }: { portal: Portal }) {
       >
         <span className="min-w-0">
           <span className="text-sm font-medium text-foreground">{portal.name}</span>
-          {portal.note ? <span className="ml-2 text-meta text-muted-foreground">{portal.note}</span> : null}
+          <span className="ml-2 inline-flex items-center gap-1 text-meta text-muted-foreground">
+            {portal.note ? <span>{portal.note}</span> : null}
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 transition-colors group-hover:text-foreground" aria-hidden />
+          </span>
         </span>
-        <span className="flex shrink-0 items-center gap-2">
-          {portal.inSweJobs ? <span className="text-micro text-muted-foreground">In SweJobs</span> : null}
-          <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-foreground" aria-hidden />
-        </span>
+        {portal.inSweJobs ? <span className="shrink-0 text-micro text-muted-foreground">In SweJobs</span> : null}
       </a>
     </li>
   );
@@ -46,31 +46,28 @@ export default function Portals() {
           Other job boards worth checking, Nordics first.
         </p>
 
-        <section className="mt-6 rounded-xl border border-border p-4" aria-labelledby="ats-search">
-          <div className="flex items-center gap-2">
+        <nav aria-label="Search every company jobs board" className="mt-5">
+          <p className="flex items-center gap-2 text-sm font-medium">
             <Search className="h-4 w-4 text-muted-foreground" aria-hidden />
-            <h2 id="ats-search" className="text-sm font-medium">
-              Search every company jobs board at once
-            </h2>
-          </div>
-          <p className="mt-1 text-meta text-muted-foreground">
-            Junior roles posted this week on Greenhouse, Lever, Ashby and more.
+            Search every company jobs board at once
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <p className="mt-0.5 text-meta text-muted-foreground">Junior roles posted this week on Greenhouse, Lever, Ashby and more.</p>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
             {ATS_SEARCHES.map((search) => (
-              <a
-                key={search.label}
-                href={search.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {search.label}
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-              </a>
+              <li key={search.label}>
+                <a
+                  href={search.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {search.label}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </nav>
 
         <div className="mt-8 grid gap-x-8 gap-y-8 md:grid-cols-2">
           {PORTAL_GROUPS.map((group) => (

@@ -30,3 +30,36 @@ export function sameCompany(a: string | null | undefined, b: string | null | und
   const right = (b ?? "").trim().toLowerCase();
   return !!left && !!right && (left === right || left.includes(right) || right.includes(left));
 }
+
+/** Filter chips and search show from this many people; below it they're clutter. */
+export const PEOPLE_FILTERS_FROM = 5;
+
+/**
+ * A pasted LinkedIn profile link, cleaned up, with a name read from it: "linkedin.com/in/anna-svensson-1a2b3c"
+ * gives "Anna Svensson". Null for anything that isn't a person's profile on linkedin.com.
+ */
+export function parseLinkedInProfile(input: string): { url: string; name: string } | null {
+  const raw = input.trim();
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.toLowerCase();
+  if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) return null;
+  const match = url.pathname.match(/^\/in\/([^/]+)\/?$/);
+  if (!match) return null;
+  let slug: string;
+  try {
+    slug = decodeURIComponent(match[1]);
+  } catch {
+    slug = match[1];
+  }
+  // LinkedIn adds a short id after the name ("-1a2b3c", "-77"): any part with a digit isn't a name.
+  const words = slug.split("-").filter((word) => word && !/\d/.test(word));
+  if (!words.length) return null;
+  const name = words.map((word) => word.charAt(0).toLocaleUpperCase("sv") + word.slice(1)).join(" ");
+  return { url: `https://www.linkedin.com/in/${match[1]}`, name };
+}

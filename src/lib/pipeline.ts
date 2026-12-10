@@ -1,3 +1,5 @@
+import { FOLLOW_UP_AFTER_DAYS } from "@/lib/today";
+
 /** Pipeline stages group application statuses into the few columns people actually think in. */
 
 export type PipelineStage = "saved" | "applied" | "interviewing" | "offer" | "closed";
@@ -82,4 +84,54 @@ export function statusForDrop(stage: PipelineStage, currentStatus: string): stri
   if (stageForStatus(currentStatus) === stage) return currentStatus;
   if (stage === "closed") return "rejected";
   return stage;
+}
+
+/** Below this many applications a list reads better than a board. */
+export const LIST_VIEW_BELOW = 30;
+
+export function defaultPipelineView(applicationCount: number): "list" | "board" {
+  return applicationCount < LIST_VIEW_BELOW ? "list" : "board";
+}
+
+export const RESPONSE_RATE_MIN_APPS = 10;
+
+/** A response rate means something once ten applications have had two weeks to get a reply. */
+export function responseRateReady(apps: Array<{ applied_at: string | null }>, now: Date = new Date()): boolean {
+  const cutoff = now.getTime() - FOLLOW_UP_AFTER_DAYS * 86_400_000;
+  let old = 0;
+  for (const app of apps) {
+    const applied = Date.parse(app.applied_at ?? "");
+    if (Number.isFinite(applied) && applied <= cutoff) old += 1;
+  }
+  return old >= RESPONSE_RATE_MIN_APPS;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * The next step on an application still waiting for a reply: follow up two weeks after the last change
+ * (the same clock as Today's Follow up list). "Follow up 24 Dec", or "Follow up now" once it's due.
+ */
+export function nextActionLabel(
+  app: { status: string; applied_at: string | null; updated_at?: string | null },
+  now: Date = new Date(),
+): { label: string; due: boolean } | null {
+  if (stageForStatus(app.status) !== "applied") return null;
+  const times = [app.applied_at, app.updated_at].map((value) => Date.parse(value ?? "")).filter(Number.isFinite);
+  if (!times.length) return null;
+  const last = new Date(Math.max(...times));
+  const dueDay = new Date(last.getFullYear(), last.getMonth(), last.getDate() + FOLLOW_UP_AFTER_DAYS);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (dueDay <= today) return { label: "Follow up now", due: true };
+  return { label: `Follow up ${dueDay.getDate()} ${MONTHS[dueDay.getMonth()]}`, due: false };
+}
+
+const STAGE_ORDER: Record<Exclude<PipelineStage, "saved">, number> = { applied: 0, interviewing: 1, offer: 2, closed: 3 };
+
+/** Stage order (applied, interviewing, offer, closed); the order within a stage is kept. */
+export function sortByStage<T extends { status: string }>(apps: T[]): T[] {
+  return apps
+    .map((app, index) => ({ app, index }))
+    .sort((a, b) => STAGE_ORDER[stageForStatus(a.app.status)] - STAGE_ORDER[stageForStatus(b.app.status)] || a.index - b.index)
+    .map(({ app }) => app);
 }

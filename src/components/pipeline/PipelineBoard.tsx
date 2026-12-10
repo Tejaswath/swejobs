@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { TrackedJobWithJob } from "@/hooks/useTrackedJobs";
 import { STATUS_LABELS, type ApplicationRow, type ApplicationStatus } from "@/lib/applications";
-import { groupForBoard, statusForDrop, type PipelineStage } from "@/lib/pipeline";
+import { groupForBoard, statusForDrop, type PipelineStage, nextActionLabel } from "@/lib/pipeline";
 import { cn } from "@/lib/utils";
 
 const COLUMNS: Array<{ id: PipelineStage; label: string; dot: string; empty: string }> = [
@@ -160,6 +160,7 @@ function ApplicationCard({
 }) {
   const status = application.status as ApplicationStatus;
   const subStatus = status === "oa" ? "Assessment" : status === "withdrawn" ? STATUS_LABELS.withdrawn : null;
+  const nextAction = nextActionLabel(application as unknown as { status: string; applied_at: string | null; updated_at?: string | null });
   return (
     <article
       draggable
@@ -221,6 +222,9 @@ function ApplicationCard({
       <div className="mt-2.5 flex items-center gap-2 text-2xs text-muted-foreground">
         <GripVertical className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-60" aria-hidden />
         <span className="whitespace-nowrap">Applied {relativeDays(application.applied_at)}</span>
+        {nextAction ? (
+          <span className={cn("ml-auto whitespace-nowrap font-medium", nextAction.due ? "text-warning" : "text-foreground/80")}>{nextAction.label}</span>
+        ) : null}
         {subStatus ? <span className="ml-auto rounded-full bg-muted px-2 py-0.5 font-medium">{subStatus}</span> : null}
       </div>
     </article>
