@@ -6,12 +6,14 @@ on:
     paths:
       - "pipeline/**"
       - "tests/**"
+      - "connector/**"
       - ".github/workflows/pipeline-worker.yml"
   push:
     branches: [main]
     paths:
       - "pipeline/**"
       - "tests/**"
+      - "connector/**"
       - ".github/workflows/pipeline-worker.yml"
 
 jobs:
