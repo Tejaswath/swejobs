@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Callable, Any
 from zoneinfo import ZoneInfo
 
+from .ad_facts import ad_deadline
 from .classify import classify_job
 from .jobtech import JobTechClient
 from .normalize import looks_english, normalize_job
@@ -332,6 +333,7 @@ class IngestionPipeline:
             # Storing the full blob is what filled the free-tier database before, so it is
             # off unless STORE_RAW_JSON=true. Reclassify falls back to normalized columns.
             job_row["raw_json"] = None
+        self._apply_ad_deadline(job_row)
         country = country_code_for_job(job_row, self._feed_location_filters(job_row.get("source_feed_key")))
         if country:
             job_row["reason_codes"] = [*job_row["reason_codes"], f"country:{country}"]
@@ -340,7 +342,29 @@ class IngestionPipeline:
         return job_row, tags
 
     @staticmethod
+    def _apply_ad_deadline(job_row: dict[str, Any]) -> None:
+        """When the ad states a closing date, the earlier of it and the listed date is the deadline; a later
+        listed date is kept as `deadline:listed:<date>` so the app can say the two disagree."""
+        published = _parse_iso_date(job_row.get("published_at"))
+        stated = ad_deadline(str(job_row.get("description") or ""), published)
+        if stated is None:
+            return
+        listed = _parse_iso_date(job_row.get("application_deadline_date") or job_row.get("application_deadline"))
+        if listed is not None and stated >= listed:
+            return
+        job_row["application_deadline"] = stated.isoformat()
+        job_row["application_deadline_date"] = stated.isoformat()
+        if listed is not None:
+            job_row["reason_codes"] = [*job_row["reason_codes"], f"deadline:listed:{listed.isoformat()}"]
+
+    @staticmethod
     def _build_reclassify_fallback_record(row: dict[str, Any]) -> dict[str, Any]:
+        # The stored deadline may already be the ad's earlier date; start again from the board's listed date
+        # so the note saying the two disagree survives.
+        listed = next(
+            (str(code).split(":", 2)[2] for code in (row.get("reason_codes") or []) if str(code).startswith("deadline:listed:")),
+            None,
+        )
         return {
             "__reclassify_fallback__": True,
             "id": row.get("id"),
@@ -358,7 +382,7 @@ class IngestionPipeline:
             "employment_type": row.get("employment_type"),
             "working_hours": row.get("working_hours"),
             "source_url": row.get("source_url"),
-            "application_deadline": row.get("application_deadline"),
+            "application_deadline": listed or row.get("application_deadline"),
             "published_at": row.get("published_at"),
             "updated_at": row.get("updated_at"),
             "lang": row.get("lang"),

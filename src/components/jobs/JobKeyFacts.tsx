@@ -3,6 +3,11 @@ import { AlertTriangle } from "lucide-react";
 import { jobTimingSummary, postedAgeShort, freshnessGroup } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
 
+function shortDay(iso: string): string {
+  const day = new Date(`${iso.slice(0, 10)}T00:00:00`);
+  return Number.isNaN(day.getTime()) ? iso : day.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
 type Fact = { key: string; label: string; value: string; className?: string; title?: string; href?: string };
 
 /** The facts a junior scans before reading: when, where, language, level, type, and the stack. */
@@ -18,6 +23,7 @@ export function JobKeyFacts({
   via,
   stack,
   deadlineAction,
+  listedDeadline,
 }: {
   deadline?: string | null;
   publishedAt?: string | null;
@@ -33,6 +39,8 @@ export function JobKeyFacts({
   stack: string[];
   /** Optional control next to the deadline value, e.g. add-to-calendar. */
   deadlineAction?: React.ReactNode;
+  /** The job board's later date when the ad itself states an earlier deadline. */
+  listedDeadline?: string | null;
 }) {
   const timing = jobTimingSummary(deadline ?? null, publishedAt ?? null);
   const posted = timing.postedLabel?.replace(/^Posted /, "");
@@ -80,6 +88,11 @@ export function JobKeyFacts({
           </div>
         ))}
       </dl>
+      {listedDeadline && deadline ? (
+        <p role="note" className="text-meta text-warning">
+          The ad says applications close {shortDay(deadline)}; the job board lists {shortDay(listedDeadline)}. This uses the ad's date.
+        </p>
+      ) : null}
       {stack.length > 0 ? (
         <ul aria-label="Stack" className="flex flex-wrap gap-1.5">
           {stack.slice(0, 10).map((item) => (

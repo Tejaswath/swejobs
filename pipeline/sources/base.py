@@ -335,6 +335,10 @@ def country_code_for_job(job: dict[str, Any], feed_filters: tuple[str, ...] | No
     if str(job.get("source_kind") or "").strip().lower() == "jobtech":
         return "SE"
     code = country_of_location(" ".join(str(job.get(key) or "") for key in ("municipality", "region")))
+    if code is None and str(job.get("source_name") or "").strip().lower() == "arbeitnow":
+        # Arbeitnow is a European board: an ad with no location is abroad unless its title names a Nordic place.
+        # Without a code the app would assume Sweden and the abroad checks would never run.
+        code = country_of_location(str(job.get("headline") or "")) or "XX"
     if code == "XX" and feed_filters:
         # Filters that are towns we don't know ("Boden") are fine; any other Nordic country is not.
         filter_codes = {country_of_location(place) for place in feed_filters}

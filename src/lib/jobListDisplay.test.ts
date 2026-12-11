@@ -12,8 +12,7 @@ import {
   listCareerLabel,
   listLocationHint,
   passesPostedWithin,
-  postedAgeShort,
-} from "@/lib/jobListDisplay";
+  postedAgeShort, listedDeadline } from "@/lib/jobListDisplay";
 
 describe("jobListDisplay", () => {
   it("hides unspecified career labels in the default list", () => {
@@ -168,3 +167,13 @@ describe("appliedOnLabel", () => {
     expect(appliedOnLabel("not a date", now)).toBe("Applied ✓");
   });
 });
+
+describe("listedDeadline", () => {
+  it("reads the job board's date when the ad states an earlier one", () => {
+    expect(listedDeadline(["fresh_post", "deadline:listed:2027-06-09"])).toBe("2027-06-09");
+    expect(listedDeadline(["fresh_post"])).toBeNull();
+    expect(listedDeadline(null)).toBeNull();
+    expect(listedDeadline(["deadline:listed:soon"])).toBeNull();
+  });
+});
+

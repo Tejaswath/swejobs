@@ -233,3 +233,15 @@ export function appliedOnLabel(appliedAt: string | null | undefined, now: Date =
   const day = `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
   return `Applied ✓ ${date.getFullYear() === now.getFullYear() ? day : `${day} ${date.getFullYear()}`}`;
 }
+
+/**
+ * The job board's own deadline when the ad states an earlier one (the pipeline then uses the ad's date
+ * and keeps the board's as `deadline:listed:YYYY-MM-DD`). Null when the two agree.
+ */
+export function listedDeadline(reasonCodes: readonly string[] | null | undefined): string | null {
+  for (const code of reasonCodes ?? []) {
+    const match = /^deadline:listed:(\d{4}-\d{2}-\d{2})$/.exec(code);
+    if (match) return match[1];
+  }
+  return null;
+}
