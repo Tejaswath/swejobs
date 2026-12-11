@@ -80,3 +80,28 @@ describe("consultancy intro", () => {
     expect(bare.text).not.toMatch(/undefined|\{|\}/);
   });
 });
+
+describe("buildDraft with an incomplete profile", () => {
+  const empty = { full_name: "", headline: "", linkedin_url: "", github_url: "", portfolio_url: "" };
+  const vars = { first_name: "", company: "AFRY", one_liner: "I'm open to junior roles.", role: "junior consultant" };
+
+  it("promises no links when there are none, and doesn't end on a dangling sign-off", () => {
+    const draft = buildDraft({ ...CONSULTANCY_TEMPLATE, vars, profile: empty, pixelUrl: null });
+    expect(draft.text).not.toMatch(/linked below/i);
+    expect(draft.text).toContain("Would you have 15 minutes for a call");
+    expect(draft.text.trim().endsWith("Thanks,")).toBe(false);
+    expect(draft.text.trim().endsWith("Thanks.")).toBe(true);
+  });
+
+  it("keeps the promise and the sign-off when the links and name are there", () => {
+    const draft = buildDraft({
+      ...CONSULTANCY_TEMPLATE,
+      vars,
+      profile: { ...empty, full_name: "Tejas Barla", portfolio_url: "https://tejas.dev" },
+      pixelUrl: null,
+    });
+    expect(draft.text).toMatch(/linked below/);
+    expect(draft.text).toContain("Thanks,\n\nTejas Barla");
+    expect(draft.text).toContain("Portfolio: https://tejas.dev");
+  });
+});

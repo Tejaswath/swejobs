@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -27,6 +27,7 @@ const rows = vi.hoisted(() => {
 
 vi.mock("@/hooks/useRoleCounts", () => ({ useRoleCounts: () => ({ data: { eligible: 1234, scanned: 40000 } }) }));
 const calls = vi.hoisted(() => [] as Array<[string, ...unknown[]]>);
+const failing = vi.hoisted(() => ({ preview: false }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => {
@@ -36,7 +37,7 @@ vi.mock("@/integrations/supabase/client", () => ({
           calls.push([name, ...args]);
           return query;
         };
-      query.limit = async () => ({ data: rows, error: null });
+      query.limit = async () => (failing.preview ? { data: null, error: { message: "network down" } } : { data: rows, error: null });
       return query;
     },
   },
@@ -100,5 +101,14 @@ describe("Landing", () => {
     await screen.findByText("Junior Developer 2");
     expect(calls).toContainEqual(["not", "description", "is", null]);
     expect(calls).toContainEqual(["neq", "description", ""]);
+  });
+
+  it("says the newest roles couldn't load, with a way to try again, instead of hiding the list", async () => {
+    failing.preview = true;
+    renderLanding();
+    expect(await screen.findByText("The newest roles couldn't load.")).toBeInTheDocument();
+    failing.preview = false;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Junior Developer 2")).toBeInTheDocument();
   });
 });
