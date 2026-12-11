@@ -290,12 +290,12 @@ export default function SavedSearches() {
             {searches?.map((s) => {
               const newCount = matchCounts?.[s.id] ?? 0;
               return (
-                <Card key={s.id} className="flex items-center justify-between p-4">
-                  <div className="flex items-center gap-3">
-                    <Search className="h-5 w-5 text-muted-foreground" />
-                    <div>
+                <Card key={s.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="font-medium">{s.name}</h3>
+                        <h3 className="truncate font-medium">{s.name}</h3>
                         {newCount > 0 && (
                           <Badge className="text-xs">{newCount} matching</Badge>
                         )}

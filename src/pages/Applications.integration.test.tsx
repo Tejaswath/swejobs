@@ -232,6 +232,8 @@ describe("Applications page", () => {
     );
     expect(await screen.findByText("Archived AB")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Closed/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Rejected and withdrawn roles are hidden.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show archived/ })).not.toBeInTheDocument();
   });
 
   it("opens the add dialog when you press n", async () => {
