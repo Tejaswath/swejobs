@@ -13,6 +13,9 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" }, loading: false }) }));
 vi.mock("@/components/AppLayout", () => ({ AppLayout: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("@/components/people/PeopleSheet", () => ({ PeopleSheet: () => null }));
+vi.mock("@/components/people/ContactSheet", () => ({
+  ContactSheet: ({ contact }: { contact: { name: string } | null }) => (contact ? <div role="dialog" aria-label={`Sheet for ${contact.name}`} /> : null),
+}));
 vi.mock("@/hooks/useOutreach", () => ({
   useRecruiters: () => (state.recruitersFail ? { data: undefined, isLoading: false, isError: true } : { data: state.recruiters, isLoading: false }),
   useOutreachTouches: () => ({ data: { touches: [], tableMissing: false }, isLoading: false }),
@@ -38,9 +41,9 @@ import People from "@/pages/People";
 
 const person = (id: number) => ({ id: `r${id}`, name: `Person ${id}`, company: `Firm ${id}`, title: "Recruiter", email: null, linkedin_url: null });
 
-function renderPeople() {
+function renderPeople(path = "/people") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <People />
       </QueryClientProvider>
@@ -108,5 +111,18 @@ describe("People", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load your people. Reload the page to try again.");
     expect(screen.queryByText("No people yet")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("LinkedIn profile URL")).not.toBeInTheDocument();
+  });
+
+  it("opens anyone's sheet from their name, even with no application", () => {
+    state.recruiters = [person(1)];
+    renderPeople();
+    fireEvent.click(screen.getByRole("button", { name: "Person 1" }));
+    expect(screen.getByRole("dialog", { name: "Sheet for Person 1" })).toBeInTheDocument();
+  });
+
+  it("opens the person a reminder points to", () => {
+    state.recruiters = [person(1), person(2)];
+    renderPeople("/people?contact=r2");
+    expect(screen.getByRole("dialog", { name: "Sheet for Person 2" })).toBeInTheDocument();
   });
 });
