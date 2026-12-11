@@ -1,8 +1,8 @@
-# SweJobs Agent Operating Constraints
+# SweJobs Operating Rules
 
 Last verified: 22 June 2026
 
-This is the operating contract for any agent changing or operating SweJobs. Read this file, the root `README.md`, `pipeline/README.md`, and the current git status before doing anything.
+These are the rules for changing or operating SweJobs. Read this file, the root `README.md`, `pipeline/README.md`, and the current git status before making changes.
 
 ## 1. Non-negotiable rules
 
