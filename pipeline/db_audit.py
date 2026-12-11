@@ -11,7 +11,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 # Email logs are audit-flagged at this age but NOT deleted by compaction
-# (see docs/agent_operating_constraints.md §5). This is an audit-only window,
+# (see docs/operating_rules.md §5). This is an audit-only window,
 # not a retention setting, which is why it is a constant rather than read from
 # Settings.
 EMAIL_LOGS_AUDIT_FLAG_DAYS = 90
@@ -39,7 +39,7 @@ def run_db_audit(storage: Any, settings: Any) -> dict[str, Any]:
 
     # Read retention windows directly from settings so a renamed or removed
     # field fails loudly instead of silently reverting to stale defaults that
-    # disagree with docs/agent_operating_constraints.md §5.
+    # disagree with docs/operating_rules.md §5.
     raw_json_days = int(settings.compaction_raw_json_days)
     inactive_days = int(settings.compaction_inactive_job_days)
     events_days = int(settings.compaction_job_event_days)
