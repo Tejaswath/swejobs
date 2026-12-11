@@ -61,6 +61,7 @@ const supabase = vi.hoisted(() => {
   };
 
   let extraJobs: Array<typeof job> = [];
+  let jobsFail = false;
   let applications: Array<{ job_id: number; applied_at: string }> = [];
   const createThenableBuilder = (result: { data: unknown; error: null; count?: number }) => {
     const builder: Record<string, unknown> = {};
@@ -133,6 +134,7 @@ const supabase = vi.hoisted(() => {
 
   return {
     from: (table: string) => {
+      if (table === "jobs" && jobsFail) return createThenableBuilder({ data: null, error: { message: "network down" } as never, count: 0 });
       if (table === "jobs") return createThenableBuilder({ data: [job, ...extraJobs], error: null, count: 1 + extraJobs.length });
       if (table === "job_tags") {
         return createThenableBuilder({ data: [{ job_id: 1, tag: "backend" }, { job_id: 1, tag: "kubernetes" }], error: null, count: 2 });
@@ -159,7 +161,11 @@ const supabase = vi.hoisted(() => {
     setApplications: (rows: Array<{ job_id: number; applied_at: string }>) => {
       applications = rows;
     },
+    failJobs: () => {
+      jobsFail = true;
+    },
     setExtraJobs: (rows: Array<Partial<typeof job>>) => {
+      jobsFail = false;
       extraJobs = rows.map((row) => ({ ...job, source_feed_registry: { ...job.source_feed_registry }, ...row }));
     },
   };
@@ -422,6 +428,13 @@ describe("Jobs page", () => {
     expect(screen.getByRole("switch", { name: "Remote only" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("switch", { name: "Hide Swedish-required" }));
     expect(screen.getByText("1 of 4 safeguards on")).toBeInTheDocument();
+  });
+
+  it("says roles couldn't load instead of claiming there are none", async () => {
+    supabase.failJobs();
+    renderJobsWith(newClient(), "/jobs");
+    expect(await screen.findByText("Roles couldn't load")).toBeInTheDocument();
+    expect(screen.queryByText(/^0 roles/)).not.toBeInTheDocument();
   });
 
   it("leaves the list in front on a phone until you pick a role", async () => {

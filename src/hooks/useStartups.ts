@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { domainFromWebsite, guessFounderEmails, hasMx } from "@/lib/emailGuess";
 import { companySiteFromUrl, type FreshRole } from "@/lib/freshRoles";
+import { getErrorMessage } from "@/lib/errors";
 import { isMissingTableError } from "@/lib/outreach";
 import type { Founder, Startup } from "@/lib/startups";
 
@@ -83,8 +84,9 @@ export function useOutreachActions(userId: string | undefined) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["startup-outreach", userId] });
+  // Supabase and function errors are plain objects: String() on them gives "[object Object]".
   const onError = (error: unknown) =>
-    toast({ title: "Something went wrong", description: error instanceof Error ? error.message : String(error), variant: "destructive" });
+    toast({ title: "That didn't work", description: getErrorMessage(error, "Try again in a moment."), variant: "destructive" });
 
   /** Founders from the YC page (cached server-side), best-guess emails, one outreach row each. */
   const queueStartup = async (startup: Startup, score: number, extra: Array<{ email: string }> = []) => {

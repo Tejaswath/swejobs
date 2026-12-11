@@ -84,7 +84,7 @@ export function Landing() {
           </Button>
         </div>
 
-        <RoleList jobs={preview.data ?? []} loading={preview.isLoading} failed={preview.isError} />
+        <RoleList jobs={preview.data ?? []} loading={preview.isLoading} failed={preview.isError} onRetry={() => void preview.refetch()} />
       </section>
 
       <section className="grid gap-10 border-t border-border py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:py-16">
@@ -111,8 +111,18 @@ export function Landing() {
   );
 }
 
-function RoleList({ jobs, loading, failed }: { jobs: PreviewJob[]; loading: boolean; failed: boolean }) {
-  if (failed || (!loading && jobs.length === 0)) {
+function RoleList({ jobs, loading, failed, onRetry }: { jobs: PreviewJob[]; loading: boolean; failed: boolean; onRetry: () => void }) {
+  if (failed) {
+    return (
+      <div className="min-w-0 self-start border-y border-border py-6">
+        <p className="text-sm text-muted-foreground">The newest roles couldn't load.</p>
+        <Button variant="link" className="h-auto p-0 text-sm" onClick={onRetry}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (!loading && jobs.length === 0) {
     // The headline and button still work; an empty box would only look broken.
     return null;
   }

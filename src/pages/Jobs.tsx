@@ -1760,6 +1760,8 @@ export default function Jobs() {
           <p className="mt-1 text-sm text-muted-foreground">
             {isLoading
               ? "Finding roles…"
+              : jobsError
+              ? "Roles couldn't load"
               : deadlineFocus === "today"
               ? `${pluralizeJobs(total)} due today`
               : deadlineFocus === "week"

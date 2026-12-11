@@ -119,16 +119,16 @@ export default function Privacy() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-muted-foreground">
             <p>
-              For privacy questions, use the support channel on the SweJobs homepage:
-              {" "}
+              For privacy questions or to have your data deleted,{" "}
               <a
                 className="text-primary underline-offset-4 hover:underline"
-                href="https://swejobs.vercel.app/"
+                href="https://github.com/Tejaswath/swejobs/issues/new"
                 target="_blank"
                 rel="noreferrer"
               >
-                swejobs.vercel.app
+                open an issue on GitHub
               </a>
+              . Don't put personal details in the issue; ask for a private way to reply and you'll get one.
             </p>
           </CardContent>
         </Card>

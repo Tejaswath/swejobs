@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +28,7 @@ const actions = {
   setStatus: { mutate: vi.fn(), isPending: false },
   updateContact: { mutate: vi.fn(), isPending: false },
   remove: { mutate: vi.fn(), isPending: false },
-  addManual: { mutate: vi.fn(), isPending: false },
+  addManual: { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false },
 };
 
 const outreachRows = [
@@ -110,6 +110,7 @@ vi.mock("@/hooks/useFreshRoles", () => ({
       fresh({ id: "hn-new", company: "Acme" }),
       fresh({ id: "wih-sf", company: "Bayco", role: "Engineer", location: "San Francisco", postedAt: NOW - 3_600_000 }),
       fresh({ id: "wih-beta", company: "Beta Labs", role: "Engineer", postedAt: NOW - 60_000 }),
+      fresh({ id: "hn-kaida", company: "Kaida", role: "Frontend Engineer", url: "https://kaida.dev/", location: "Tokyo", postedAt: NOW - 120_000 }),
     ],
     isLoading: false,
     isError: false,
@@ -262,5 +263,26 @@ describe("Outreach", () => {
     expect(time.className).toContain("font-mono");
     expect(time.className).not.toContain("text-success");
     expect(screen.getByRole("button", { name: "Reach out to Acme" }).className).not.toMatch(/(^| )border( |$)|border-input/);
+  });
+
+  it("keeps what you typed in Add a startup when saving fails, and lets you try again", async () => {
+    actions.addManual.mutateAsync.mockRejectedValueOnce(new Error("network down")).mockResolvedValueOnce(undefined);
+    renderPage();
+    fireEvent.click(screen.getByRole("button", { name: "Add a startup" }));
+    fireEvent.change(screen.getByLabelText("Company"), { target: { value: "Kaida" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to queue" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't add Kaida: network down");
+    expect(screen.getByLabelText("Company")).toHaveValue("Kaida");
+    fireEvent.click(screen.getByRole("button", { name: "Add to queue" }));
+    await waitFor(() => expect(screen.queryByLabelText("Company")).not.toBeInTheDocument());
+    expect(actions.addManual.mutateAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it("says Visit company, not Apply, when the link is only the company's homepage", () => {
+    renderPage();
+    fireEvent.click(within(screen.getByRole("group", { name: "Where" })).getByRole("button", { name: "Anywhere" }));
+    expect(screen.getByRole("link", { name: "Visit Kaida's website" })).toHaveTextContent("Visit company");
+    expect(screen.queryByRole("link", { name: "Apply to Kaida" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Apply to Acme" })).toHaveTextContent("Apply");
   });
 });

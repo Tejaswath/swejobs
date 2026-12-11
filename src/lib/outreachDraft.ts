@@ -68,7 +68,7 @@ export function buildDraft(input: {
 }): { subject: string; html: string; text: string } {
   const { profile } = input;
   const subject = fill(input.subject, input.vars).replace(/\s+/g, " ").trim();
-  const body = fill(input.body, input.vars).trim();
+  let body = fill(input.body, input.vars).trim();
 
   const links = [
     { label: "LinkedIn", url: profile.linkedin_url },
@@ -76,6 +76,9 @@ export function buildDraft(input: {
     { label: "Portfolio", url: profile.portfolio_url },
   ].filter((link) => link.url.trim());
   const nameLines = [profile.full_name, profile.headline].map((line) => line.trim()).filter(Boolean);
+  // Say only what's true: no "linked below" without links, and no sign-off left hanging without a name.
+  if (!links.length) body = body.replace(/[^.!?\n]*\blinked below\.\s*/gi, "").replace(/[ \t]+\n/g, "\n");
+  if (!nameLines.length) body = body.replace(/(Thanks|Best|Cheers|Regards|Best regards|Kind regards),\s*$/i, "$1.");
 
   const text = [body, "", ...nameLines, ...links.map((link) => `${link.label}: ${link.url.trim()}`)].join("\n").trim();
 

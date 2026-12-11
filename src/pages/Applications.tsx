@@ -1492,7 +1492,8 @@ export default function Applications() {
               </Select>
             </div>
 
-            {momentum.archived > 0 ? (
+            {/* On the Closed tab, rejected and withdrawn roles are what's showing, not hidden. */}
+            {momentum.archived > 0 && stage !== "closed" && statusFilter !== "rejected" && statusFilter !== "withdrawn" ? (
               <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                 <span>Rejected and withdrawn roles are hidden.</span>
                 <Button

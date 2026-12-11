@@ -42,6 +42,16 @@ function IconLink({ href, label, children }: { href: string; label: string; chil
 }
 
 
+/** A link to a site's front page (no path), which is the company, not a posting to apply to. */
+function isHomepage(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (parsed.pathname === "/" || parsed.pathname === "") && !parsed.search && !parsed.hash;
+  } catch {
+    return false;
+  }
+}
+
 /** One fresh role, role first: what they're hiring for, who, where, how long ago, and what you can do. */
 export function FreshRoleRow({
   role,
@@ -83,9 +93,15 @@ export function FreshRoleRow({
         <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
         {role.url ? (
           <Button asChild size="sm" variant="ghost" className="h-8">
-            <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${role.company}`}>
-              Apply <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
+            {isHomepage(role.url) ? (
+              <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${role.company}'s website`}>
+                Visit company <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            ) : (
+              <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Apply to ${role.company}`}>
+                Apply <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </Button>
         ) : null}
         <Button size="sm" variant="ghost" className="h-8 text-primary hover:text-primary" onClick={onReachOut} disabled={reaching || !canReachOut} aria-label={`Reach out to ${role.company}`}>
