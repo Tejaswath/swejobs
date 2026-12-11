@@ -88,6 +88,7 @@ import {
   appliedOnLabel,
   jobDisplayTitle,
   listCareerLabel,
+  listedDeadline,
   freshnessGroup,
   passesPostedWithin,
   postedAgeShort,
@@ -2496,6 +2497,7 @@ export default function Jobs() {
                         via={publicBoardVia(detail)}
                         employmentType={detail.employment_type}
                         stack={stackFromTags(detailTags ?? [])}
+                        listedDeadline={listedDeadline(detail.reason_codes as string[] | null | undefined)}
                         deadlineAction={(() => {
                           const event = deadlineCalendarEvent(detail.application_deadline, {
                             title: `${jobDisplayTitle(detail)}${detailDisplayEmployer ? ` at ${detailDisplayEmployer}` : ""}`,

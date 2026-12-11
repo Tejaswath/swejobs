@@ -26,11 +26,16 @@ const rows = vi.hoisted(() => {
 });
 
 vi.mock("@/hooks/useRoleCounts", () => ({ useRoleCounts: () => ({ data: { eligible: 1234, scanned: 40000 } }) }));
+const calls = vi.hoisted(() => [] as Array<[string, ...unknown[]]>);
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => {
       const query: Record<string, unknown> = {};
-      for (const name of ["select", "eq", "not", "order"]) query[name] = () => query;
+      for (const name of ["select", "eq", "not", "neq", "order"])
+        query[name] = (...args: unknown[]) => {
+          calls.push([name, ...args]);
+          return query;
+        };
       query.limit = async () => ({ data: rows, error: null });
       return query;
     },
@@ -88,5 +93,12 @@ describe("Landing", () => {
     expect(screen.getByRole("heading", { name: "Why this exists" })).toBeInTheDocument();
     const steps = screen.getByRole("list", { name: "How it works" });
     expect(within(steps).getAllByRole("heading", { level: 3 }).map((node) => node.textContent)).toEqual(["Find", "Apply", "Follow up"]);
+  });
+
+  it("never features a role whose ad has no description to judge it by", async () => {
+    renderLanding();
+    await screen.findByText("Junior Developer 2");
+    expect(calls).toContainEqual(["not", "description", "is", null]);
+    expect(calls).toContainEqual(["neq", "description", ""]);
   });
 });

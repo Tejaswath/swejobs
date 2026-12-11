@@ -55,4 +55,14 @@ describe("JobKeyFacts", () => {
     expect(screen.queryByText("Experience")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Stack" })).not.toBeInTheDocument();
   });
+
+  it("says when the ad's own deadline is earlier than the date the job board lists", () => {
+    render(<JobKeyFacts {...base} deadline="2027-01-03" listedDeadline="2027-06-09" />);
+    expect(screen.getByRole("note")).toHaveTextContent("The ad says applications close 3 Jan; the job board lists 9 Jun. This uses the ad's date.");
+  });
+
+  it("adds no note when the dates agree", () => {
+    render(<JobKeyFacts {...base} listedDeadline={null} />);
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+  });
 });

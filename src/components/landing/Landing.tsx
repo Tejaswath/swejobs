@@ -49,6 +49,9 @@ function usePreviewRoles() {
         // Never feature a role flagged "check: may need Swedish / clearance" on the landing page.
         .not("reason_codes", "ov", `{${FLAGGED_CODES.join(",")}}`)
         .not("published_at", "is", null)
+        // A role with no description can't be judged, so it never makes the front page.
+        .not("description", "is", null)
+        .neq("description", "")
         .order("published_at", { ascending: false })
         .limit(25);
       if (error) throw error;
