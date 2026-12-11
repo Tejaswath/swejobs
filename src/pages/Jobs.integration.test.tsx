@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import Jobs, {
@@ -66,12 +66,25 @@ const supabase = vi.hoisted(() => {
     const builder: Record<string, unknown> = {};
     // A detail fetch (.eq("id", n).single()) gets that row, not just the first one.
     let idFilter: unknown = undefined;
+    let searchFilter: string | undefined;
     const chain = () => proxy;
     const proxy = new Proxy(builder, {
       get(_target, prop: string) {
         if (prop === "then") {
+          // A search (.or("headline.ilike.%term%,…")) keeps only rows whose headline holds the term.
+          const term = /headline\.ilike\.%([^%]*)%/.exec(searchFilter ?? "")?.[1]?.trim().toLowerCase();
+          const filtered =
+            term && Array.isArray(result.data)
+              ? { ...result, data: (result.data as Array<{ headline?: string }>).filter((row) => String(row.headline ?? "").toLowerCase().includes(term)) }
+              : result;
           return (resolve: (value: { data: unknown; error: null; count?: number }) => unknown, reject?: (reason?: unknown) => unknown) =>
-            Promise.resolve(result).then(resolve, reject);
+            Promise.resolve(filtered).then(resolve, reject);
+        }
+        if (prop === "or") {
+          return (filter: string) => {
+            searchFilter = filter;
+            return proxy;
+          };
         }
         if (prop === "single" || prop === "maybeSingle") {
           return async () => {
@@ -122,7 +135,7 @@ const supabase = vi.hoisted(() => {
     from: (table: string) => {
       if (table === "jobs") return createThenableBuilder({ data: [job, ...extraJobs], error: null, count: 1 + extraJobs.length });
       if (table === "job_tags") {
-        return createThenableBuilder({ data: [{ job_id: 1, tag: "backend" }], error: null, count: 1 });
+        return createThenableBuilder({ data: [{ job_id: 1, tag: "backend" }, { job_id: 1, tag: "kubernetes" }], error: null, count: 2 });
       }
       if (table === "resume_versions") {
         return createThenableBuilder({
@@ -189,6 +202,24 @@ function renderJobs(path = "/jobs") {
     </MemoryRouter>,
   );
 }
+
+function Address() {
+  const location = useLocation();
+  return <output data-testid="address">{location.search}</output>;
+}
+
+function renderJobsWith(client: QueryClient, path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider client={client}>
+        <Jobs />
+        <Address />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
 describe("Jobs page", () => {
   beforeEach(() => {
@@ -314,6 +345,85 @@ describe("Jobs page", () => {
     expect(screen.queryByRole("button", { name: "Close job details" })).not.toBeInTheDocument();
   });
 
+  it("opens the role a link asks for, even when the list is already loaded", async () => {
+    setWideScreen(true);
+    supabase.setExtraJobs([{ id: 2, headline: "Robotics Engineer" }]);
+    const client = newClient();
+    const first = renderJobsWith(client, "/jobs");
+    await screen.findByRole("heading", { name: "Backend Engineer", level: 2 });
+    first.unmount();
+    renderJobsWith(client, "/jobs?selected=2");
+    expect(await screen.findByRole("heading", { name: "Robotics Engineer", level: 2 })).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole("heading", { level: 2, name: "Robotics Engineer" })).toBeInTheDocument();
+  });
+
+  it("keeps the open role in the address, so a refresh or Back reopens it", async () => {
+    setWideScreen(true);
+    supabase.setExtraJobs([{ id: 2, headline: "Robotics Engineer" }]);
+    renderJobsWith(newClient(), "/jobs?selected=2");
+    await screen.findByRole("heading", { name: "Robotics Engineer", level: 2 });
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toContain("selected=2"));
+    fireEvent.click(screen.getByRole("button", { name: "Open details for Backend Engineer" }));
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toContain("selected=1"));
+  });
+
+  it("closes the role when a search leaves nothing, so no stray Apply stays on screen", async () => {
+    setWideScreen(true);
+    renderJobsWith(newClient(), "/jobs");
+    await screen.findByRole("heading", { name: "Backend Engineer", level: 2 });
+    fireEvent.change(screen.getByLabelText("Search roles or companies"), { target: { value: "zzzz no such role" } });
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Backend Engineer", level: 2 })).not.toBeInTheDocument());
+    expect(screen.queryByRole("link", { name: /^Apply/ })).not.toBeInTheDocument();
+  });
+
+  it("keeps a linked role open though filters hide it, until you change the search", async () => {
+    setWideScreen(true);
+    supabase.setExtraJobs([{ id: 2, headline: "Older Robotics Role", published_at: new Date(Date.now() - 40 * 86_400_000).toISOString() }]);
+    renderJobsWith(newClient(), "/jobs?selected=2");
+    expect(await screen.findByRole("heading", { name: "Older Robotics Role", level: 2 })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search roles or companies"), { target: { value: "backend" } });
+    expect(await screen.findByRole("heading", { name: "Backend Engineer", level: 2 })).toBeInTheDocument();
+  });
+
+  it("lets Enter and the arrow keys work normally on focused buttons, switches and menus", async () => {
+    setWideScreen(true);
+    renderJobsWith(newClient(), "/jobs");
+    await screen.findByRole("heading", { name: "Backend Engineer", level: 2 });
+    const save = screen.getByRole("button", { name: /^Save$/ });
+    expect(fireEvent.keyDown(save, { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(save, { key: "ArrowDown" })).toBe(true);
+    // In the list itself, j/k and the arrows still move between roles.
+    const row = screen.getByRole("button", { name: "Open details for Backend Engineer" });
+    expect(fireEvent.keyDown(row, { key: "ArrowDown" })).toBe(false);
+  });
+
+  it("lists every role closing this week, however long ago it was posted", async () => {
+    const inDays = (days: number) => {
+      const d = new Date(Date.now() + days * 86_400_000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    supabase.setExtraJobs([
+      { id: 2, headline: "Long-open Robotics Role", application_deadline: inDays(6), published_at: new Date(Date.now() - 40 * 86_400_000).toISOString() },
+    ]);
+    renderJobsWith(newClient(), "/jobs?deadline=week");
+    expect(await screen.findByRole("button", { name: "Open details for Long-open Robotics Role" })).toBeInTheDocument();
+  });
+
+  it("counts the safeguards that are actually on, and names every switch", async () => {
+    renderJobsWith(newClient(), "/jobs");
+    await screen.findByRole("button", { name: "Open details for Backend Engineer" });
+    fireEvent.click(screen.getByRole("button", { name: "Open filters" }));
+    expect(await screen.findByText("4 of 4 safeguards on")).toBeInTheDocument();
+    for (const name of ["Hide 3+ years experience", "Hide consultancies", "Hide Swedish-required", "Hide citizenship-restricted"]) {
+      fireEvent.click(screen.getByRole("switch", { name }));
+    }
+    expect(screen.getByText("0 of 4 safeguards on")).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Remote only" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: "Hide Swedish-required" }));
+    expect(screen.getByText("1 of 4 safeguards on")).toBeInTheDocument();
+  });
+
   it("leaves the list in front on a phone until you pick a role", async () => {
     renderJobs();
     await screen.findByRole("button", { name: "Open details for Backend Engineer" });
@@ -387,7 +497,8 @@ describe("Jobs page", () => {
 
     const fit = await screen.findByTestId("fit-line");
     expect(fit.textContent).toMatch(/^(Good fit|Possible fit|Stretch)/);
-    expect(fit).toHaveTextContent("1 of your skills");
+    // Only the job's own skills count: Kubernetes is missing from the CV; words from the ad's prose never are.
+    expect(fit).toHaveTextContent("Missing: kubernetes");
     expect(screen.queryByRole("button", { name: "Show keyword analysis" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Job description" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Key facts" })).toBeInTheDocument();

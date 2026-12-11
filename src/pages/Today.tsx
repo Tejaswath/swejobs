@@ -27,7 +27,18 @@ import { jobDisplayTitle } from "@/lib/jobListDisplay";
 import { compareForOwner } from "@/lib/ownerRanking";
 import { toLocalIsoDate } from "@/lib/outreach";
 import { quickStats } from "@/lib/pipeline";
-import { buildTodayQueue, closingThisWeek, followUpsDue, todayHeader, type QueueItem, type QueueJob } from "@/lib/today";
+import { DEFAULT_VIEW_PREFS, loadViewPrefs } from "@/lib/exploreViewState";
+import { loadCountries } from "@/lib/jobCountry";
+import {
+  buildTodayQueue,
+  closingShownInExplore,
+  closingThisWeek,
+  closingWeekEnd,
+  followUpsDue,
+  todayHeader,
+  type QueueItem,
+  type QueueJob,
+} from "@/lib/today";
 import { topPick } from "@/lib/topPick";
 import { cn } from "@/lib/utils";
 import { jobVisa } from "@/lib/visaTier";
@@ -52,7 +63,7 @@ type TodayJob = {
 };
 
 const JOB_COLUMNS =
-  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program, reason_codes, swedish_required, citizenship_required, security_clearance_required, company_tier, consultancy_flag, municipality, remote_flag";
+  "id, headline, headline_en, lang, employer_name, company_canonical, application_deadline, published_at, source_url, career_stage, years_required_min, is_grad_program, reason_codes, swedish_required, citizenship_required, security_clearance_required, company_tier, consultancy_flag, is_direct_company_source, municipality, remote_flag";
 const FRESH_MS = 72 * 3_600_000;
 
 /** Signed-in home: everything waiting on you, most urgent first, one action per row. */
@@ -96,7 +107,7 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
       const now = new Date();
       const { data, error } = await baseJobsQuery()
         .gte("application_deadline", toLocalIsoDate(now))
-        .lte("application_deadline", toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)))
+        .lte("application_deadline", closingWeekEnd(now))
         .order("application_deadline", { ascending: true })
         .limit(50);
       if (error) throw error;
@@ -174,7 +185,15 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
   const sections = useMemo(() => {
     // Junior-friendly only (senior and 3+ years hidden), nothing you've applied to or marked not relevant.
     const open = (job: TodayJob) => !appliedJobIds.has(job.id) && !hiddenIds.has(job.id) && experienceTier(job) < 3;
-    const closing = closingThisWeek((closingQuery.data ?? []).filter(open), appliedJobIds).map((job) => toQueueJob(job, taste));
+    // The same roles Explore's "closing this week" lists with your settings, so "See all N" opens all N.
+    const explorePrefs = {
+      countries: loadCountries(window.localStorage),
+      hideConsultancies: loadViewPrefs(window.localStorage, { sorts: [], lenses: [] }).hideConsultancies ?? DEFAULT_VIEW_PREFS.hideConsultancies,
+    };
+    const closing = closingThisWeek(
+      (closingQuery.data ?? []).filter((job) => open(job) && closingShownInExplore(job, explorePrefs)),
+      appliedJobIds,
+    ).map((job) => toQueueJob(job, taste));
     const fresh = (newJobsQuery.data ?? [])
       .filter(open)
       .sort((a, b) => compareForOwner(a, b, taste))

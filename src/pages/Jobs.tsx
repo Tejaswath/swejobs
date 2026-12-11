@@ -79,6 +79,8 @@ import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { TopPicks } from "@/components/jobs/TopPicks";
 import { topPick } from "@/lib/topPick";
+import { leaveKeyToElement, resolveSelection } from "@/lib/exploreSelection";
+import { closingWeekEnd } from "@/lib/today";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitLine } from "@/components/jobs/FitLine";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -303,12 +305,6 @@ function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function endOfCurrentWeek(date: Date): Date {
-  const dayIndexMondayZero = (date.getDay() + 6) % 7;
-  const end = startOfLocalDay(date);
-  end.setDate(end.getDate() + (6 - dayIndexMondayZero));
-  return end;
-}
 
 type TrackTarget = {
   jobId: number;
@@ -384,7 +380,13 @@ export default function Jobs() {
   const [selectedAtsResumeId, setSelectedAtsResumeId] = useState<string>("auto");
   const [resumeUploadOpen, setResumeUploadOpen] = useState(false);
   const [page, setPage] = useState(0);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // The open role lives in the address (?selected=), so a link, a refresh and Back all reopen it.
+  const [selectedId, setSelectedId] = useState<number | null>(() => {
+    const id = Number(searchParams.get("selected"));
+    return Number.isFinite(id) && id > 0 ? id : null;
+  });
+  // A role a link asked for stays open even when the filters hide it, until you change the search.
+  const pinnedIdRef = useRef<number | null>(selectedId);
   const [selectedIdx, setSelectedIdx] = useState(-1);
   // Wide screens show the list and a role side by side, so there's always a role open.
   const wide = useMediaQuery("(min-width: 768px)");
@@ -408,6 +410,14 @@ export default function Jobs() {
   const listRef = useRef<HTMLDivElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
 
+  // Everything in the address except the open role: changing the role mustn't reset the list.
+  const filterParamsKey = useMemo(() => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("selected");
+    return params.toString();
+  }, [searchParams]);
+  const selectedParam = searchParams.get("selected");
+
   useEffect(() => {
     syncingFromUrlRef.current = true;
     setLens(normalizeLensParam(lensParam));
@@ -421,21 +431,34 @@ export default function Jobs() {
     Promise.resolve().then(() => {
       syncingFromUrlRef.current = false;
     });
-  }, [lensParam, searchParams]);
-
-  useEffect(() => {
-    const selectedParam = searchParams.get("selected");
-    if (selectedParam) {
-      const id = Number(selectedParam);
-      if (Number.isFinite(id)) {
-        setSelectedId(id);
-        const next = new URLSearchParams(searchParams);
-        next.delete("selected");
-        setSearchParams(next, { replace: true });
-      }
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [lensParam, filterParamsKey]);
+
+  // Back/forward to an address with another role: open it (and keep it, like any link).
+  useEffect(() => {
+    const id = Number(selectedParam);
+    if (!selectedParam || !Number.isFinite(id) || id <= 0) return;
+    setSelectedId((current) => {
+      if (current === id) return current;
+      pinnedIdRef.current = id;
+      return id;
+    });
+  }, [selectedParam]);
+
+  // The open role, written back to the address without adding history entries.
+  useEffect(() => {
+    setSearchParams(
+      (current) => {
+        const want = selectedId === null ? null : String(selectedId);
+        if (current.get("selected") === want) return current;
+        const next = new URLSearchParams(current);
+        if (want === null) next.delete("selected");
+        else next.set("selected", want);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [selectedId, setSearchParams]);
 
   useEffect(() => {
     if (syncingFromUrlRef.current) return;
@@ -674,7 +697,7 @@ export default function Jobs() {
       const normalizedSearchTerm = debouncedSearch.trim();
       const today = new Date();
       const todayIso = formatLocalDate(today);
-      const weekEndIso = formatLocalDate(endOfCurrentWeek(today));
+      const weekEndIso = closingWeekEnd(today);
       const useHighSignalFeedJoin = lens === "high_signal" && !includeJobtechInHighSignal;
       const feedSelect = useHighSignalFeedJoin
         ? "source_feed_registry!inner(quality_band,high_signal_eligible,enabled)"
@@ -974,12 +997,13 @@ export default function Jobs() {
     () =>
       rankedJobsView.rows.filter(
         (job) =>
-          (postedWithin === "any" || passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)) &&
+          // Looking at deadlines, a role that closes soon counts however long ago it was posted.
+          (deadlineFocus !== "none" || postedWithin === "any" || passesPostedWithin(job.published_at ? String(job.published_at) : null, postedWithin)) &&
           (!hideSeen || !seenSnapshot.has(job.id)) &&
           countries.includes(jobCountry(job)) &&
           passesCompanyScope(job, companyScope),
       ),
-    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot, countries, companyScope],
+    [rankedJobsView.rows, postedWithin, hideSeen, seenSnapshot, countries, companyScope, deadlineFocus],
   );
   const searchFallbackMode = rankedJobsView.fallbackMode;
   const rankedJobIds = useMemo(() => rankAndFilterJobs.map((job) => job.id), [rankAndFilterJobs]);
@@ -1285,13 +1309,27 @@ export default function Jobs() {
     }
   }, [jobs, selectedId, isLoading]);
 
-  // Wide screens: open the first role rather than an empty pane. A role you opened stays open,
-  // even when it isn't in the list (a link from Today, or one a filter now hides).
+  // Changing the search lets go of a role a link asked for.
+  const filterSignature = JSON.stringify([
+    debouncedSearch.trim(), lang, remoteOnly, confirmedGraduateOnly, lens, countries, companyScope, postedWithin,
+    hideSwedishRequired, hideCitizenshipRestricted, hideThreePlusYears, hideConsultancies, hideSeen, deadlineFocus,
+  ]);
+  const lastFilterSignatureRef = useRef(filterSignature);
   useEffect(() => {
-    if (!wide || selectedId !== null || isLoading || jobs.length === 0) return;
-    setSelectedId(jobs[0].id);
-    setSelectedIdx(0);
-  }, [wide, selectedId, isLoading, jobs]);
+    if (lastFilterSignatureRef.current === filterSignature) return;
+    lastFilterSignatureRef.current = filterSignature;
+    pinnedIdRef.current = null;
+  }, [filterSignature]);
+
+  // Which role is open: see resolveSelection. Wide screens open the first role rather than an empty pane;
+  // a search that leaves nothing closes the role, so no stray Apply stays on screen.
+  useEffect(() => {
+    if (isLoading) return;
+    const next = resolveSelection({ selectedId, pinnedId: pinnedIdRef.current, listIds: listJobs.map((job) => job.id), wide });
+    if (next === selectedId) return;
+    setSelectedId(next);
+    setSelectedIdx(next === null ? -1 : jobs.findIndex((job) => job.id === next));
+  }, [isLoading, listJobs, jobs, selectedId, wide, filterSignature]);
 
   /** After a role leaves the list (Not relevant): open its neighbour on wide screens, else close. */
   const selectAfterRemoving = (jobId: number) => {
@@ -1302,6 +1340,8 @@ export default function Jobs() {
     setSelectedId(next ? next.id : null);
     setSelectedIdx(next ? (below ? index : index - 1) : -1);
   };
+
+  const safeguardsOn = [hideThreePlusYears, hideConsultancies, hideSwedishRequired, hideCitizenshipRestricted].filter(Boolean).length;
 
   const hasActiveFilters =
     deadlineFocus !== "none" ||
@@ -1568,13 +1608,8 @@ export default function Jobs() {
   useEffect(() => {
     if (!jobs.length) return;
     const handler = (event: KeyboardEvent) => {
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (leaveKeyToElement(event.target)) return;
 
       if (event.key === "j" || event.key === "ArrowDown") {
         event.preventDefault();
@@ -1641,8 +1676,16 @@ export default function Jobs() {
     });
   }, [detail, detailAtsResult?.score, suitabilityByJobId, watchedSet]);
   const detailFit = useMemo(
-    () => (detail ? fitSummary({ suitability: detailSuitability, ats: detailAtsResult, visaTier: jobVisa(detail).tier }) : null),
-    [detail, detailSuitability, detailAtsResult],
+    () =>
+      detail
+        ? fitSummary({
+            suitability: detailSuitability,
+            ats: detailAtsResult,
+            visaTier: jobVisa(detail).tier,
+            skills: stackFromTags(detailTags ?? []),
+          })
+        : null,
+    [detail, detailSuitability, detailAtsResult, detailTags],
   );
   const detailRestrictions = useMemo(() => {
     if (!detail) return [];
@@ -1783,11 +1826,13 @@ export default function Jobs() {
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-sm font-semibold">Role visibility</h3>
                   <Badge variant="outline" className="text-[10px] font-normal">
-                    4 safeguards on
+                    {safeguardsOn} of 4 safeguards on
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Senior, consultancy, Swedish-required, and restricted roles are hidden by default.
+                  {safeguardsOn === 4
+                    ? "Senior, consultancy, Swedish-required, and restricted roles are hidden."
+                    : "Some roles you usually wouldn't apply to are showing. Switch the safety filters back on to hide them."}
                 </p>
               </div>
 
@@ -1811,7 +1856,7 @@ export default function Jobs() {
                   <p className="text-[11px] font-medium text-muted-foreground">Preferences</p>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Remote only</span>
-                    <Switch checked={remoteOnly} onCheckedChange={setRemoteOnly} />
+                    <Switch checked={remoteOnly} onCheckedChange={setRemoteOnly} aria-label="Remote only" />
                   </div>
                 </div>
 
@@ -1820,6 +1865,7 @@ export default function Jobs() {
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-xs">Include Swedish job bank listings</span>
                       <Switch
+                        aria-label="Include Swedish job bank listings"
                         checked={includeJobtechInHighSignal}
                         onCheckedChange={(next) => {
                           setIncludeJobtechInHighSignal(next);
@@ -1837,7 +1883,7 @@ export default function Jobs() {
                 {lens === "graduate_trainee" && (
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Confirmed programs only</span>
-                    <Switch checked={confirmedGraduateOnly} onCheckedChange={setConfirmedGraduateOnly} />
+                    <Switch checked={confirmedGraduateOnly} onCheckedChange={setConfirmedGraduateOnly} aria-label="Confirmed programs only" />
                   </div>
                 )}
 
@@ -1845,19 +1891,19 @@ export default function Jobs() {
                   <p className="text-[11px] font-medium text-muted-foreground">Safety filters</p>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide 3+ years experience</span>
-                    <Switch checked={hideThreePlusYears} onCheckedChange={setHideThreePlusYears} />
+                    <Switch checked={hideThreePlusYears} onCheckedChange={setHideThreePlusYears} aria-label="Hide 3+ years experience" />
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide consultancies</span>
-                    <Switch checked={hideConsultancies} onCheckedChange={setHideConsultancies} />
+                    <Switch checked={hideConsultancies} onCheckedChange={setHideConsultancies} aria-label="Hide consultancies" />
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide Swedish-required</span>
-                    <Switch checked={hideSwedishRequired} onCheckedChange={setHideSwedishRequired} />
+                    <Switch checked={hideSwedishRequired} onCheckedChange={setHideSwedishRequired} aria-label="Hide Swedish-required" />
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide citizenship-restricted</span>
-                    <Switch checked={hideCitizenshipRestricted} onCheckedChange={setHideCitizenshipRestricted} />
+                    <Switch checked={hideCitizenshipRestricted} onCheckedChange={setHideCitizenshipRestricted} aria-label="Hide citizenship-restricted" />
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs">Hide seen</span>

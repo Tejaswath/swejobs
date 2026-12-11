@@ -2,9 +2,18 @@
 import type { Tag } from "@/components/jobs/TagLine";
 import { deadlineShort, postedAgeShort } from "@/lib/jobListDisplay";
 import { followUpState } from "@/lib/followUp";
+import { jobCountry, type CountryCode } from "@/lib/jobCountry";
 import { toLocalIsoDate } from "@/lib/outreach";
 
-export type FollowUp = { kind: "application" | "outreach"; id: string; title: string; company: string; dueLabel: string };
+export type FollowUp = {
+  kind: "application" | "outreach";
+  id: string;
+  title: string;
+  company: string;
+  dueLabel: string;
+  /** For a message follow-up: the person, so the reminder opens their sheet. */
+  contactId?: string;
+};
 
 export { FOLLOW_UP_AFTER_DAYS } from "@/lib/followUp";
 
@@ -40,6 +49,7 @@ export function followUpsDue(
     items.push({
       kind: "outreach",
       id: touch.id,
+      contactId: touch.recruiter_id,
       title: touch.recruiter_name,
       company: touch.company,
       dueLabel: touch.follow_up_on === today ? "Follow up today" : "Follow-up overdue",
@@ -48,13 +58,31 @@ export function followUpsDue(
   return items;
 }
 
+/** "Closing this week" means the next seven days, on Today and in Explore alike: the last day, as YYYY-MM-DD. */
+export function closingWeekEnd(now: Date = new Date()): string {
+  return toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+}
+
+/**
+ * Whether Explore, with your settings, would list a role: one of your countries, and no consultancy unless you
+ * include them. Today's closing list uses this so its count matches what "See all" opens.
+ */
+export function closingShownInExplore(
+  job: { reason_codes?: readonly string[] | null; consultancy_flag?: unknown; is_direct_company_source?: unknown },
+  prefs: { countries: readonly CountryCode[]; hideConsultancies: boolean },
+): boolean {
+  if (!prefs.countries.includes(jobCountry(job))) return false;
+  const consultancy = job.consultancy_flag === true && job.is_direct_company_source !== true;
+  return !(prefs.hideConsultancies && consultancy);
+}
+
 export function closingThisWeek<T extends { id: number; application_deadline: string | null }>(
   jobs: T[],
   appliedJobIds: Set<number>,
   now: Date = new Date(),
 ): T[] {
   const today = toLocalIsoDate(now);
-  const limit = toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+  const limit = closingWeekEnd(now);
   return jobs
     .filter((job) => {
       const deadline = job.application_deadline?.slice(0, 10);
@@ -245,7 +273,16 @@ export function buildTodayQueue(
     meta: item.dueLabel,
     metaTone: null,
     open: null,
-    action: { label: "Follow up", href: item.kind === "outreach" ? "/people" : "/applications?stage=applied", external: false },
+    action: {
+      label: "Follow up",
+      href:
+        item.kind === "outreach"
+          ? item.contactId
+            ? `/people?contact=${encodeURIComponent(item.contactId)}`
+            : "/people"
+          : "/applications?stage=applied",
+      external: false,
+    },
     sourceUrl: null,
     tags: [],
   }));

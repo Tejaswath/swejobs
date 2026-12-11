@@ -33,9 +33,15 @@ export function fitSummary(input: {
   suitability: SuitabilityResult | null;
   ats: { matchedKeywords: string[]; missingKeywords: string[] } | null;
   visaTier: string;
+  /** The job's own skills (its stack tags). Only these count as matched or missing: words picked out of the
+   * ad's prose ("Lund", "Axis", "offer") aren't skills. Leave out to count every keyword. */
+  skills?: readonly string[];
 }): FitSummary | null {
-  const { suitability, ats, visaTier } = input;
+  const { suitability, visaTier } = input;
   if (!suitability) return null;
+  const known = input.skills ? new Set(input.skills.map((skill) => skill.trim().toLowerCase())) : null;
+  const keep = (keywords: string[] | undefined) => (keywords ?? []).filter((keyword) => !known || known.has(keyword.trim().toLowerCase()));
+  const ats = input.ats ? { matchedKeywords: keep(input.ats.matchedKeywords), missingKeywords: keep(input.ats.missingKeywords) } : null;
   const reasons = suitability.reasons.map((reason) => REASON_TEXT[reason]).filter((reason): reason is string => !!reason);
   const matched = ats?.matchedKeywords.length ?? 0;
   if (matched > 0) reasons.push(`${matched} of your skills`);
