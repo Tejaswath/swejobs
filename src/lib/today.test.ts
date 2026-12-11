@@ -265,3 +265,17 @@ describe("one closing-this-week list for Today and Explore", () => {
   });
 });
 
+describe("follow-up reminders open the right place", () => {
+  it("opens the person for a message follow-up, and Pipeline for an application", () => {
+    const due = followUpsDue(
+      [{ id: "a1", status: "applied", company: "Acme", job_title: "Engineer", applied_at: "2026-11-01T09:00:00", updated_at: "2026-11-01T09:00:00" }],
+      [{ id: "t1", recruiter_id: "r9", sent_at: "2026-12-01T09:00:00Z", follow_up_on: "2026-12-08", replied_at: null, recruiter_name: "Anna", company: "Spotify" }],
+      new Date(2026, 11, 10, 12),
+    );
+    const sections = buildTodayQueue({ closing: [], drafts: [], saved: [], followUps: due, fresh: [] }, new Date(2026, 11, 10, 12));
+    const items = sections.find((section) => section.id === "follow_up")!.items;
+    expect(items.find((item) => item.title === "Anna")?.action.href).toBe("/people?contact=r9");
+    expect(items.find((item) => item.title === "Engineer")?.action.href).toBe("/applications?stage=applied");
+  });
+});
+

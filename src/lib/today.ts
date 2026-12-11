@@ -5,7 +5,15 @@ import { followUpState } from "@/lib/followUp";
 import { jobCountry, type CountryCode } from "@/lib/jobCountry";
 import { toLocalIsoDate } from "@/lib/outreach";
 
-export type FollowUp = { kind: "application" | "outreach"; id: string; title: string; company: string; dueLabel: string };
+export type FollowUp = {
+  kind: "application" | "outreach";
+  id: string;
+  title: string;
+  company: string;
+  dueLabel: string;
+  /** For a message follow-up: the person, so the reminder opens their sheet. */
+  contactId?: string;
+};
 
 export { FOLLOW_UP_AFTER_DAYS } from "@/lib/followUp";
 
@@ -41,6 +49,7 @@ export function followUpsDue(
     items.push({
       kind: "outreach",
       id: touch.id,
+      contactId: touch.recruiter_id,
       title: touch.recruiter_name,
       company: touch.company,
       dueLabel: touch.follow_up_on === today ? "Follow up today" : "Follow-up overdue",
@@ -264,7 +273,16 @@ export function buildTodayQueue(
     meta: item.dueLabel,
     metaTone: null,
     open: null,
-    action: { label: "Follow up", href: item.kind === "outreach" ? "/people" : "/applications?stage=applied", external: false },
+    action: {
+      label: "Follow up",
+      href:
+        item.kind === "outreach"
+          ? item.contactId
+            ? `/people?contact=${encodeURIComponent(item.contactId)}`
+            : "/people"
+          : "/applications?stage=applied",
+      external: false,
+    },
     sourceUrl: null,
     tags: [],
   }));

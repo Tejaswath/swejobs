@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Linkedin, Mail, Search, Send, Users } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
+import { ContactSheet } from "@/components/people/ContactSheet";
 import { PeopleSheet, type PeopleApplication } from "@/components/people/PeopleSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,6 +128,19 @@ export default function People() {
   const [sheet, setSheet] = useState<{ application: PeopleApplication; contactId: string } | null>(null);
   const [filter, setFilter] = useState<ContactState | "all">("all");
   const [search, setSearch] = useState("");
+  // ?contact=<id> opens that person's sheet (Today's follow-up reminders link here).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openContactId = searchParams.get("contact");
+  const openContact = (id: string | null) =>
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set("contact", id);
+        else next.delete("contact");
+        return next;
+      },
+      { replace: true },
+    );
 
   useEffect(() => {
     document.title = "People | SweJobs";
@@ -268,7 +282,13 @@ export default function People() {
                   {companyInitials(contact.name)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{contact.name}</p>
+                  <button
+                    type="button"
+                    onClick={() => openContact(contact.id)}
+                    className="block max-w-full truncate text-left text-sm font-medium hover:text-primary focus:outline-none focus-visible:underline"
+                  >
+                    {contact.name}
+                  </button>
                   <p className="truncate text-xs text-muted-foreground">
                     {[contact.title, contact.company].filter(Boolean).join(" at ") || "No title yet"}
                     {application ? ` · ${application.job_title}` : ""}
@@ -314,6 +334,11 @@ export default function People() {
 
         {!isLoading && rows.length > 0 && user ? <AddPersonForm userId={user.id} existing={rows.map((row) => row.contact)} /> : null}
       </div>
+      <ContactSheet
+        contact={rows.find((row) => row.contact.id === openContactId)?.contact ?? null}
+        lastTouch={rows.find((row) => row.contact.id === openContactId)?.last ?? null}
+        onOpenChange={(open) => !open && openContact(null)}
+      />
       <PeopleSheet
         application={sheet?.application ?? null}
         contactId={sheet?.contactId}
