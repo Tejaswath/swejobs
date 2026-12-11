@@ -24,6 +24,8 @@ vi.mock("@/lib/profile", async (importOriginal) => {
   };
 });
 
+import { getUserProfile, upsertUserProfile } from "@/lib/profile";
+
 import { PersonalDetailsForm } from "./PersonalDetailsForm";
 
 function renderForm() {
@@ -54,5 +56,25 @@ describe("PersonalDetailsForm", () => {
     fireEvent.change(first, { target: { value: "Alexa" } });
     expect(save).toBeEnabled();
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+  });
+
+  it("says a saved profile is saved, even one with no name yet", async () => {
+    vi.mocked(getUserProfile).mockResolvedValueOnce({
+      user_id: "u1", first_name: "", last_name: "", email: "alex@example.com", phone: "", headline: "", location: "",
+      linkedin_url: "", portfolio_url: "", github_url: "", about_me: "",
+    } as never);
+    renderForm();
+    await screen.findByDisplayValue("alex@example.com");
+    expect(screen.getByText("All changes saved")).toBeInTheDocument();
+    expect(screen.queryByText("Not saved yet")).not.toBeInTheDocument();
+  });
+
+  it("won't save an email address that isn't one", async () => {
+    renderForm();
+    const email = await screen.findByDisplayValue("alex@example.com");
+    fireEvent.change(email, { target: { value: "mistyped-email" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("That email address doesn't look right.");
+    expect(upsertUserProfile).not.toHaveBeenCalled();
   });
 });

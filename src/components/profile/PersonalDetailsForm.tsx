@@ -43,6 +43,7 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
   const { toast } = useToast();
   const qc = useQueryClient();
   const [form, setForm] = useState<UserProfileInput>(toFormState(null));
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   const profileQuery = useQuery({
     queryKey: ["user-profile", userId],
@@ -125,6 +126,11 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
           {field("email", "Email", { type: "email", autoComplete: "email" })}
           {field("phone", "Phone", { type: "tel", autoComplete: "tel" })}
         </div>
+        {emailError ? (
+          <p role="alert" className="mt-2 text-xs text-destructive">
+            {emailError}
+          </p>
+        ) : null}
       </SettingsSection>
 
       <SettingsSection title="Links" description="Recruiters check these.">
@@ -148,9 +154,21 @@ export function PersonalDetailsForm({ userId, defaultResume }: PersonalDetailsFo
 
       <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
         <p className="text-meta text-muted-foreground" aria-live="polite">
-          {saveMutation.isPending ? "Saving…" : dirty ? "Unsaved changes" : normalized.full_name ? "All changes saved" : "Not saved yet"}
+          {saveMutation.isPending ? "Saving…" : dirty ? "Unsaved changes" : profileQuery.data ? "All changes saved" : "Not saved yet"}
         </p>
-        <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !dirty}>
+        <Button
+          type="button"
+          onClick={() => {
+            const email = (form.email ?? "").trim();
+            if (email && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) {
+              setEmailError("That email address doesn't look right.");
+              return;
+            }
+            setEmailError(null);
+            saveMutation.mutate();
+          }}
+          disabled={saveMutation.isPending || !dirty}
+        >
           Save profile
         </Button>
       </div>

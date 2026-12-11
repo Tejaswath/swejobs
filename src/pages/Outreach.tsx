@@ -18,6 +18,7 @@ import { useOutreachGmail } from "@/hooks/useOutreachGmail";
 import { useFreshRoles } from "@/hooks/useFreshRoles";
 import { useOutreachActions, useStartupOutreach, type OutreachRow, type OutreachStatus } from "@/hooks/useStartups";
 import { supabase } from "@/integrations/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import { gmailComposeUrl, gmailDraftUrl } from "@/lib/appsScript";
 import { buildDraft, DEFAULT_TEMPLATE } from "@/lib/outreachDraft";
 import { capRemaining, pickRowsToDraft } from "@/lib/outreachGenerate";
@@ -56,8 +57,10 @@ function matches(needle: string, ...values: Array<string | null | undefined>): b
   return !needle || values.some((value) => value?.toLowerCase().includes(needle));
 }
 
-function AddStartupDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenChange: (open: boolean) => void; onAdd: (input: { company: string; website: string; founder: string; email: string }) => void }) {
+function AddStartupDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpenChange: (open: boolean) => void; onAdd: (input: { company: string; website: string; founder: string; email: string }) => Promise<unknown> }) {
   const [form, setForm] = useState({ company: "", website: "", founder: "", email: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -67,19 +70,33 @@ function AddStartupDialog({ open, onOpenChange, onAdd }: { open: boolean; onOpen
         </DialogHeader>
         <form
           className="space-y-3"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (!form.company.trim()) return;
-            onAdd(form);
-            setForm({ company: "", website: "", founder: "", email: "" });
-            onOpenChange(false);
+            if (!form.company.trim() || saving) return;
+            setSaving(true);
+            setError(null);
+            try {
+              await onAdd(form);
+              // Only a saved startup clears the form; a failed one keeps what you typed.
+              setForm({ company: "", website: "", founder: "", email: "" });
+              onOpenChange(false);
+            } catch (failure) {
+              setError(`Couldn't add ${form.company.trim()}: ${getErrorMessage(failure)}`);
+            } finally {
+              setSaving(false);
+            }
           }}
         >
           <Input value={form.company} onChange={set("company")} placeholder="Company" aria-label="Company" required />
           <Input value={form.website} onChange={set("website")} placeholder="Website" aria-label="Website" />
           <Input value={form.founder} onChange={set("founder")} placeholder="Founder" aria-label="Founder" />
           <Input value={form.email} onChange={set("email")} placeholder="Email" aria-label="Email" type="email" />
-          <Button type="submit" className="w-full">
+          {error ? (
+            <p role="alert" className="text-xs text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <Button type="submit" className="w-full" disabled={saving}>
             Add to queue
           </Button>
         </form>
@@ -398,7 +415,7 @@ export default function Outreach() {
             ) : null}
           </>
       </div>
-      <AddStartupDialog open={adding} onOpenChange={setAdding} onAdd={(input) => actions.addManual.mutate(input)} />
+      <AddStartupDialog open={adding} onOpenChange={setAdding} onAdd={(input) => actions.addManual.mutateAsync(input)} />
       {user ? (
         <OutreachSettingsSheet
           open={settingsOpen}
