@@ -76,8 +76,8 @@ def curl_fetch_text(
         [(key, str(value)) for key, value in (params or {}).items() if value not in (None, "")]
     )
     target = f"{url}?{query}" if query else url
-    marker_status = "__CODEX_HTTP_STATUS__:"
-    marker_url = "__CODEX_EFFECTIVE_URL__:"
+    marker_status = "__SWEJOBS_HTTP_STATUS__:"
+    marker_url = "__SWEJOBS_EFFECTIVE_URL__:"
     cmd = [
         "curl",
         "-sS",
