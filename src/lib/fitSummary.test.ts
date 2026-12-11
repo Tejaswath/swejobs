@@ -48,3 +48,24 @@ describe("fitSummary", () => {
     expect(fitSentence({ label: "Possible fit", tone: "maybe", reasons: [], missing: [] })).toBe("Possible fit.");
   });
 });
+
+describe("fitSummary keeps to real skills", () => {
+  const suitability = strong;
+
+  it("names only the job's own skills as missing or matched, never places, companies or ad words", () => {
+    const summary = fitSummary({
+      suitability,
+      ats: { matchedKeywords: ["python", "docker", "offer"], missingKeywords: ["lund", "axis", "offer", "kubernetes"] },
+      visaTier: "unknown",
+      skills: ["python", "docker", "kubernetes", "git"],
+    });
+    expect(summary?.missing).toEqual(["kubernetes"]);
+    expect(summary?.reasons).toContain("2 of your skills");
+  });
+
+  it("says nothing about skills when the job lists none", () => {
+    const summary = fitSummary({ suitability, ats: { matchedKeywords: ["offer"], missingKeywords: ["lund"] }, visaTier: "unknown", skills: [] });
+    expect(summary?.missing).toEqual([]);
+    expect(summary?.reasons.some((reason) => reason.includes("of your skills"))).toBe(false);
+  });
+});

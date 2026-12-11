@@ -2,6 +2,7 @@
 import type { Tag } from "@/components/jobs/TagLine";
 import { deadlineShort, postedAgeShort } from "@/lib/jobListDisplay";
 import { followUpState } from "@/lib/followUp";
+import { jobCountry, type CountryCode } from "@/lib/jobCountry";
 import { toLocalIsoDate } from "@/lib/outreach";
 
 export type FollowUp = { kind: "application" | "outreach"; id: string; title: string; company: string; dueLabel: string };
@@ -48,13 +49,31 @@ export function followUpsDue(
   return items;
 }
 
+/** "Closing this week" means the next seven days, on Today and in Explore alike: the last day, as YYYY-MM-DD. */
+export function closingWeekEnd(now: Date = new Date()): string {
+  return toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+}
+
+/**
+ * Whether Explore, with your settings, would list a role: one of your countries, and no consultancy unless you
+ * include them. Today's closing list uses this so its count matches what "See all" opens.
+ */
+export function closingShownInExplore(
+  job: { reason_codes?: readonly string[] | null; consultancy_flag?: unknown; is_direct_company_source?: unknown },
+  prefs: { countries: readonly CountryCode[]; hideConsultancies: boolean },
+): boolean {
+  if (!prefs.countries.includes(jobCountry(job))) return false;
+  const consultancy = job.consultancy_flag === true && job.is_direct_company_source !== true;
+  return !(prefs.hideConsultancies && consultancy);
+}
+
 export function closingThisWeek<T extends { id: number; application_deadline: string | null }>(
   jobs: T[],
   appliedJobIds: Set<number>,
   now: Date = new Date(),
 ): T[] {
   const today = toLocalIsoDate(now);
-  const limit = toLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+  const limit = closingWeekEnd(now);
   return jobs
     .filter((job) => {
       const deadline = job.application_deadline?.slice(0, 10);

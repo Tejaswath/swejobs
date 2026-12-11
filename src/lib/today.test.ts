@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildTodayQueue, closingThisWeek, followUpsDue, greetingFor, todayHeader, type QueueJob } from "@/lib/today";
+import { buildTodayQueue, closingShownInExplore, closingThisWeek, closingWeekEnd, followUpsDue, greetingFor, todayHeader, type QueueJob } from "@/lib/today";
 
 const now = new Date(2026, 11, 9, 12, 0, 0); // Wed 9 Dec 2026
 const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
@@ -248,3 +248,20 @@ describe("buildTodayQueue", () => {
     expect(sections.find((section) => section.id === "new")?.items.map((item) => item.key)).toEqual(["job-8"]);
   });
 });
+
+describe("one closing-this-week list for Today and Explore", () => {
+  it("runs seven days from today, not to Sunday", () => {
+    expect(closingWeekEnd(new Date(2026, 11, 11, 15))).toBe("2026-12-18");
+  });
+
+  it("shows only roles Explore's settings would show: your countries, consultancies hidden unless you include them", () => {
+    const job = (extra: Record<string, unknown>) => ({ reason_codes: ["country:SE"], consultancy_flag: false, is_direct_company_source: false, ...extra });
+    const prefs = { countries: ["SE", "DK", "NO", "FI"] as const, hideConsultancies: true };
+    expect(closingShownInExplore(job({}), prefs)).toBe(true);
+    expect(closingShownInExplore(job({ reason_codes: ["country:XX"] }), prefs)).toBe(false);
+    expect(closingShownInExplore(job({ consultancy_flag: true }), prefs)).toBe(false);
+    expect(closingShownInExplore(job({ consultancy_flag: true, is_direct_company_source: true }), prefs)).toBe(true);
+    expect(closingShownInExplore(job({ consultancy_flag: true }), { ...prefs, hideConsultancies: false })).toBe(true);
+  });
+});
+
