@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from .ad_facts import normalize_ad_text
 from .target_profile import TargetProfile
 
 
@@ -458,6 +459,9 @@ HIDDEN_AD_LANGUAGES = {"fi", "no", "da", "de"}
 YEARS_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(\d{1,2})\s*\+?\s*(?:years|year)\s*(?:of)?\s*(?:experience|exp)\b", re.IGNORECASE),
     re.compile(r"(\d{1,2})\s*-\s*(\d{1,2})\s*(?:years|year)\s*(?:of)?\s*(?:experience|exp)\b", re.IGNORECASE),
+    # "6–10 years of relevant SAP domain experience": any dash, and up to four words before "experience".
+    re.compile(r"(\d{1,2})\s*(?:[-–—]|to)\s*(\d{1,2})\s*\+?\s*years?\s+of\s+(?:[\w/&.-]+\s+){0,4}?experience\b", re.IGNORECASE),
+    re.compile(r"(\d{1,2})\s*\+?\s*years?\s+of\s+(?:[\w/&.-]+\s+){1,4}?experience\b", re.IGNORECASE),
     re.compile(r"min(?:imum)?\.?\s*(\d{1,2})\s*(?:years|year)\b", re.IGNORECASE),
     re.compile(r"(\d{1,2})\s*\+?\s*års?\s+(?:erfarenhet|arbetslivserfarenhet)", re.IGNORECASE),
     re.compile(r"minst\s+(\d{1,2})\s*år", re.IGNORECASE),
@@ -697,7 +701,8 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
     lang = str(job.get("lang") or "").lower()
     remote_flag = bool(job.get("remote_flag"))
 
-    text = f"{headline} {description} {occupation_label}".lower()
+    # Plain text for matching: HTML ads write "without&nbsp;visa&nbsp;sponsorship", which no pattern would match.
+    text = normalize_ad_text(f"{headline} {description} {occupation_label}").lower()
     reason_codes: list[str] = []
 
     grad_hits = _matches(GRAD_PROGRAM_PATTERNS, text)

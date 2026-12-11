@@ -858,7 +858,7 @@ class SupabaseStorage:
             "headline,description,employer_name,employer_id,"
             "municipality,municipality_code,region,region_code,"
             "occupation_id,occupation_label,ssyk_code,"
-            "employment_type,working_hours,source_url,application_deadline,"
+            "employment_type,working_hours,source_url,application_deadline,reason_codes,"
             "published_at,updated_at,lang,remote_flag,"
             "source_name,source_provider,source_kind,source_company_key,is_direct_company_source,source_feed_key"
         )
