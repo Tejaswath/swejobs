@@ -247,17 +247,18 @@ export default function SavedSearches() {
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
-                      <Switch checked={remoteOnly} onCheckedChange={setRemoteOnly} />
+                      <Switch checked={remoteOnly} onCheckedChange={setRemoteOnly} aria-label="Remote only" />
                       <span className="text-sm">Remote only</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Switch checked={englishOnly} onCheckedChange={setEnglishOnly} />
+                      <Switch checked={englishOnly} onCheckedChange={setEnglishOnly} aria-label="English only" />
                       <span className="text-sm">English only</span>
                     </div>
                   </div>
                   {lens === "high_signal" && (
                     <div className="flex items-center gap-2">
                       <Switch
+                        aria-label="Include JobTech pass-through"
                         checked={includeJobtechInHighSignal}
                         onCheckedChange={setIncludeJobtechInHighSignal}
                       />
@@ -335,6 +336,7 @@ export default function SavedSearches() {
                     <div className="flex items-center gap-2 rounded-md border border-border px-2 py-1">
                       {s.alerts_enabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
                       <Switch
+                        aria-label={`Alerts for ${String((s as { name?: unknown }).name ?? "this search")}`}
                         checked={s.alerts_enabled ?? false}
                         onCheckedChange={(checked) =>
                           updateSearchSettings.mutate({ id: s.id, patch: { alerts_enabled: checked } })
