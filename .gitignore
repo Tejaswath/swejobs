@@ -48,13 +48,8 @@ docs/wave*_verify.md
 
 # Local project inventory aliases
 project.md
-.claude/
 .vercel
 
-# Local agent harness (never commit)
-AGENTS.md
-CLAUDE.md
-.cursor/rules/
-.harness/
+# Local helper scripts (never commit)
 scripts/checkpoint.sh
 scripts/preflight.sh

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { applicationEmail, claudePrompt, CURRENT_SCRIPT_VERSION, scriptCanAttach } from "./applyKit";
+import { applicationEmail, assistantPrompt, CURRENT_SCRIPT_VERSION, scriptCanAttach } from "./applyKit";
 
-describe("claudePrompt", () => {
+describe("assistantPrompt", () => {
   it("names the job by id, title and company, and nothing personal", () => {
-    expect(claudePrompt({ id: 31808164, title: "Junior mjukvaruutvecklare till SPAZA", company: "Runius Design AB" })).toBe(
+    expect(assistantPrompt({ id: 31808164, title: "Junior mjukvaruutvecklare till SPAZA", company: "Runius Design AB" })).toBe(
       "Prepare my application for SweJobs job 31808164: Junior mjukvaruutvecklare till SPAZA at Runius Design AB.",
     );
-    expect(claudePrompt({ id: 7, title: "  Data Engineer ", company: "" })).toBe("Prepare my application for SweJobs job 7: Data Engineer.");
+    expect(assistantPrompt({ id: 7, title: "  Data Engineer ", company: "" })).toBe("Prepare my application for SweJobs job 7: Data Engineer.");
   });
 });
 

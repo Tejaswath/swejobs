@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { AppLayout } from "@/components/AppLayout";
-import { ApplyButton, PrepareWithClaudeButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";
+import { ApplyButton, PrepareWithAiButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";
 import { JobDescriptionPanel } from "@/components/jobs/JobDescriptionPanel";
 import { JobFlagTags } from "@/components/jobs/JobFlagTags";
 import { adLanguageLabel } from "@/lib/jobFlags";
@@ -283,7 +283,7 @@ export default function JobDetail() {
                   onToggle={() => toggleLike({ id: job.id, headline: job.headline, employer_name: job.employer_name, source_url: job.source_url })}
                 />
               ) : null}
-              <PrepareWithClaudeButton job={kitJob} />
+              <PrepareWithAiButton job={kitJob} />
             </div>
 
             <ReachHumanCard

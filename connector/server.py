@@ -1,4 +1,4 @@
-"""SweJobs connector for Claude (MCP, stdio). Claude does the writing; these tools fetch and file.
+"""SweJobs connector (MCP, stdio). Your AI assistant does the writing; these tools fetch and file.
 
 Run: .venv-connector\\Scripts\\python -m connector   (from the repo root, or with the repo on PYTHONPATH)
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 if __package__ in (None, ""):
-    # Started as a script (how Claude Desktop runs it): import the package from the repo root, and drop
+    # Started as a script (how desktop MCP clients run it): import the package from the repo root, and drop
     # the connector folder itself from the path so its modules can't shadow anything else.
     _here = Path(__file__).resolve().parent
     sys.path[:] = [entry for entry in sys.path if Path(entry or ".").resolve() != _here]
@@ -47,7 +47,7 @@ Recruiter or hiring-manager emails: short (90-140 words), one concrete reason th
 reference, CV attached; use a contact from get_job or an address the owner gives you.
 """
 
-logging.getLogger("httpx").setLevel(logging.WARNING)  # request lines would carry ids into Claude's logs
+logging.getLogger("httpx").setLevel(logging.WARNING)  # request lines would carry ids into the client's logs
 
 server = MCPServer(name="swejobs", title="SweJobs", instructions=INSTRUCTIONS, version="1.0.0")
 _deps: tools.Deps | None = None

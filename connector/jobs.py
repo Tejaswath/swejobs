@@ -1,4 +1,4 @@
-"""Job facts the connector hands to Claude: how to apply, the reference to quote, clean text, folder names."""
+"""Job facts the connector hands to the assistant: how to apply, the reference to quote, clean text, folder names."""
 
 from __future__ import annotations
 
