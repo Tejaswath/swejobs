@@ -16,10 +16,19 @@ apply, keep track and follow up until you have an offer.
 
 It is free, it has no ads, and it runs entirely on free tiers.
 
+<p align="center">
+  <a href="docs/media/swejobs-tour.mp4">
+    <img src="docs/media/swejobs-tour.gif" width="820" alt="A 30-second tour of SweJobs: ads that rule you out, 150+ career boards feeding one list, safeguards filtering roles, an AI assistant preparing an application, and the application pipeline.">
+  </a>
+  <br>
+  <sub><a href="docs/media/swejobs-tour.mp4">Watch the 30-second tour in full quality (MP4)</a></sub>
+</p>
+
 ---
 
 ## Contents
 
+- [The tour in 30 seconds](#the-tour-in-30-seconds)
 - [What you can do with it](#what-you-can-do-with-it)
 - [How a role gets into SweJobs](#how-a-role-gets-into-swejobs)
 - [Architecture](#architecture)
@@ -28,6 +37,26 @@ It is free, it has no ads, and it runs entirely on free tiers.
 - [Tests and checks](#tests-and-checks)
 - [Security and privacy](#security-and-privacy)
 - [Further reading](#further-reading)
+
+---
+
+## The tour in 30 seconds
+
+The video above walks through a search from start to finish:
+
+1. **The problem.** Ads that quietly need fluent Swedish, 3+ years, citizenship or a clearance, or
+   that closed yesterday.
+2. **Where the roles come from.** JobTech, Arbeitnow and 150+ company career boards on Teamtailor,
+   Greenhouse, Lever, Ashby, Workday and SmartRecruiters, read every three hours into one list.
+3. **Explore.** The Graduate view with all four safeguards on: roles you can't get drop out, a role
+   that *might* need Swedish keeps a "Check" note, and a deadline is corrected to the date in the ad.
+4. **The AI connector.** One prompt to your own AI assistant runs the SweJobs tools in order
+   (`get_job`, `get_candidate`, `tailor_cv`, `write_cover_letter`, `create_gmail_draft`) and leaves a
+   finished application in your Gmail drafts. Nothing is sent.
+5. **Pipeline.** Applications move from Saved to Applied to Interviewing to Offer, each with a
+   follow-up date.
+
+Job titles and companies in the video are sample data.
 
 ---
 
@@ -204,7 +233,8 @@ npm run build
 python -m pytest -q tests   # about 420 Python tests
 ```
 
-CI runs all of these on every pull request. `main` only changes through pull requests.
+CI runs the web checks on pull requests that touch the app or extension, and the Python checks on
+pull requests that touch the worker or connector. Changes reach `main` through pull requests.
 
 ---
 
