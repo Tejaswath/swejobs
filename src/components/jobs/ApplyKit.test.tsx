@@ -147,13 +147,13 @@ describe("ApplyButton", () => {
     expect(screen.getByRole("link", { name: /Apply/ })).toHaveAttribute("href", SPAZA.source_url);
   });
 
-  it("copies a one-line prompt for Claude", async () => {
+  it("copies a one-line prompt for the AI assistant", async () => {
     adWithEmail();
     const writeText = vi.fn(async () => undefined);
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
     renderButton();
     fireEvent.click(await screen.findByRole("button", { name: /Apply by email/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Write it with Claude/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Write it with AI/ }));
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith("Prepare my application for SweJobs job 31808164: Junior software developer at SPAZA at Runius Design AB."),
     );
@@ -165,11 +165,11 @@ describe("ApplyButton", () => {
     Object.defineProperty(document, "execCommand", { configurable: true, value: () => false });
     renderButton();
     fireEvent.click(await screen.findByRole("button", { name: /Apply by email/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Write it with Claude/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Write it with AI/ }));
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: "Copy this into Claude",
+          title: "Copy this into your AI assistant",
           description: "Prepare my application for SweJobs job 31808164: Junior software developer at SPAZA at Runius Design AB.",
         }),
       ),

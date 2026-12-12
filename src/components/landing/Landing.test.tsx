@@ -62,10 +62,14 @@ describe("Landing", () => {
     expect(screen.getByText("1,234 open roles today. None require Swedish, citizenship or clearance; roles that might are marked. Checked every 3 hours.")).toBeInTheDocument();
   });
 
-  it("has one call to action, to browse the roles", () => {
+  it("leads with browsing the roles, and keeps sign-up for the end of the page", () => {
     renderLanding();
     expect(screen.getByRole("link", { name: "Browse 1,234 roles" })).toHaveAttribute("href", "/jobs");
-    expect(screen.queryByRole("link", { name: /Get started|Create your account/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See how it works" })).toHaveAttribute("href", "#how-it-works");
+    const signUp = screen.getByRole("link", { name: "Create a free account" });
+    expect(signUp).toHaveAttribute("href", "/auth?mode=signup");
+    const links = screen.getAllByRole("link").map((node) => node.textContent);
+    expect(links.indexOf("Create a free account")).toBeGreaterThan(links.indexOf("Browse 1,234 roles"));
   });
 
   it("shows five live roles a junior can go for, with company, time and tags", async () => {
@@ -89,11 +93,29 @@ describe("Landing", () => {
     expect(screen.queryByText("No spam")).not.toBeInTheDocument();
   });
 
-  it("explains itself with a short founder note and three steps", () => {
+  it("explains itself with a short founder note, its sources and three steps", () => {
     renderLanding();
     expect(screen.getByRole("heading", { name: "Why this exists" })).toBeInTheDocument();
+    const sources = screen.getByRole("list", { name: "Where the roles come from" });
+    expect(within(sources).getByText(/JobTech/)).toBeInTheDocument();
     const steps = screen.getByRole("list", { name: "How it works" });
     expect(within(steps).getAllByRole("heading", { level: 3 }).map((node) => node.textContent)).toEqual(["Find", "Apply", "Follow up"]);
+  });
+
+  it("lists every feature under its step, linking the ones a visitor can open without an account", () => {
+    renderLanding();
+    const names = (step: string) =>
+      within(screen.getByRole("list", { name: `${step} features` }))
+        .getAllByRole("listitem")
+        .map((item) => item.firstChild?.textContent);
+    expect(names("Find")).toEqual(["Explore", "Graduate roles", "Safeguards", "Facts from the ad", "Startups and consultancies", "Other job boards"]);
+    expect(names("Apply")).toEqual(["On the company's site", "By email", "CV fit", "Chrome extension", "AI connector"]);
+    expect(names("Follow up")).toEqual(["Today", "Pipeline", "People", "Saved searches", "Export"]);
+    const find = within(screen.getByRole("list", { name: "Find features" }));
+    expect(find.getByRole("link", { name: "Explore" })).toHaveAttribute("href", "/jobs");
+    expect(find.getByRole("link", { name: "Graduate roles" })).toHaveAttribute("href", "/jobs?lens=graduate");
+    expect(find.getByRole("link", { name: "Other job boards" })).toHaveAttribute("href", "/portals");
+    expect(find.queryByRole("link", { name: "Safeguards" })).not.toBeInTheDocument();
   });
 
   it("never features a role whose ad has no description to judge it by", async () => {

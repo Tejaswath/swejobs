@@ -74,7 +74,7 @@ import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, ta
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
-import { ApplyButton, PrepareWithClaudeButton } from "@/components/jobs/ApplyKit";
+import { ApplyButton, PrepareWithAiButton } from "@/components/jobs/ApplyKit";
 import { LikeButton } from "@/components/jobs/LikeButton";
 import { ReachHumanCard } from "@/components/jobs/ReachHumanCard";
 import { TopPicks } from "@/components/jobs/TopPicks";
@@ -2528,7 +2528,7 @@ export default function Jobs() {
                       >
                         <EyeOff /> Not relevant
                       </Button>
-                      <PrepareWithClaudeButton
+                      <PrepareWithAiButton
                         job={{ id: detail.id, headline: detail.headline, title: jobDisplayTitle(detail), company: detailDisplayEmployer || detail.employer_name || "" }}
                       />
                     </div>

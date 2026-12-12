@@ -11,7 +11,7 @@ RAW = {
     "name": "Aurorin CAD",
     "slug": "aurorin-cad",
     "website": "https://www.aurorincad.com/",
-    "one_liner": "Claude Code for mechanical engineers",
+    "one_liner": "AI copilot for mechanical engineers",
     "batch": "Winter 2026",
     "team_size": 1,
     "all_locations": "San Francisco, CA, USA",

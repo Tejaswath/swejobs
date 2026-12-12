@@ -51,9 +51,11 @@ function showFillBanner(message) {
     </style>
     <div class="banner">
       <strong>Filled by SweJobs</strong>
-      <span>${message}</span>
+      <span></span>
     </div>
   `;
+  // The message can carry an error text from the network; set it as text, never as HTML.
+  shadow.querySelector(".banner span").textContent = String(message ?? "");
 
   setTimeout(() => host.remove(), 8000);
 }

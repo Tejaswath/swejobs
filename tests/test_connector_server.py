@@ -58,7 +58,7 @@ class ServerTests(unittest.TestCase):
         text = run(prompt()).messages[0].content.text
         self.assertIn("31808164", text)
 
-    def test_starts_as_a_script_the_way_claude_desktop_runs_it(self):
+    def test_starts_as_a_script_the_way_desktop_mcp_clients_run_it(self):
         params = StdioServerParameters(command=sys.executable, args=[str(REPO / "connector" / "server.py")], cwd=str(Path.home()))
 
         async def listing():

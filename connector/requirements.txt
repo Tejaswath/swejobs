@@ -1,4 +1,4 @@
-# The SweJobs connector for Claude runs on this PC only, in its own virtual environment.
+# The SweJobs connector runs on this PC only, in its own virtual environment.
 mcp>=2.3,<3
 httpx>=0.28,<1
 fpdf2>=2.8,<3

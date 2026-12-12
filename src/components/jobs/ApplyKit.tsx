@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useApplyMethod } from "@/hooks/useJobtechAd";
 import { useOutreachSettings } from "@/hooks/useOutreachGmail";
 import { supabase } from "@/integrations/supabase/client";
-import { applicationEmail, claudePrompt, scriptCanAttach } from "@/lib/applyKit";
+import { applicationEmail, assistantPrompt, scriptCanAttach } from "@/lib/applyKit";
 import { applyHref } from "@/lib/applyLink";
 import { createAppsScriptClient, gmailComposeUrl, gmailDraftUrl } from "@/lib/appsScript";
 import { copyText } from "@/lib/clipboard";
@@ -34,25 +34,25 @@ export type ApplyKitJob = {
 
 type Toast = ReturnType<typeof useToast>["toast"];
 
-/** Copies one line for Claude Desktop; if the browser blocks copying, shows the line to copy by hand. */
-async function copyClaudePrompt(job: ApplyKitJob, toast: Toast) {
-  const prompt = claudePrompt({ id: job.id, title: job.title, company: job.company });
+/** Copies one line for your AI assistant; if the browser blocks copying, shows the line to copy by hand. */
+async function copyAssistantPrompt(job: ApplyKitJob, toast: Toast) {
+  const prompt = assistantPrompt({ id: job.id, title: job.title, company: job.company });
   if (await copyText(prompt)) {
     toast({
-      title: "Copied for Claude",
-      description: "Paste it in Claude Desktop. It tailors your CV and cover letter for this role and can put the email in your Gmail drafts.",
+      title: "Prompt copied",
+      description: "Paste it in your AI assistant with the SweJobs connector. It tailors your CV and cover letter for this role and can put the email in your Gmail drafts.",
     });
   } else {
-    toast({ title: "Copy this into Claude", description: prompt });
+    toast({ title: "Copy this into your AI assistant", description: prompt });
   }
 }
 
-/** Copies one line for Claude Desktop; the SweJobs connector reads the job and does the rest. */
-export function PrepareWithClaudeButton({ job, className, variant = "ghost", size = "default" }: { job: ApplyKitJob; className?: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
+/** Copies one line for your AI assistant; the SweJobs connector reads the job and does the rest. */
+export function PrepareWithAiButton({ job, className, variant = "ghost", size = "default" }: { job: ApplyKitJob; className?: string; variant?: ButtonProps["variant"]; size?: ButtonProps["size"] }) {
   const { toast } = useToast();
   return (
-    <Button type="button" variant={variant} size={size} className={cn("text-muted-foreground", className)} onClick={() => void copyClaudePrompt(job, toast)}>
-      <PenLine /> Prepare with Claude
+    <Button type="button" variant={variant} size={size} className={cn("text-muted-foreground", className)} onClick={() => void copyAssistantPrompt(job, toast)}>
+      <PenLine /> Prepare with AI
     </Button>
   );
 }
@@ -338,8 +338,8 @@ export function ApplyByEmailDialog({ open, onOpenChange, job, to: defaultTo, ref
               </p>
             ) : null}
             <DialogFooter className="gap-2 pt-2 sm:justify-between">
-              <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => void copyClaudePrompt(job, toast)}>
-                <PenLine /> Write it with Claude
+              <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => void copyAssistantPrompt(job, toast)}>
+                <PenLine /> Write it with AI
               </Button>
               <Button type="submit" disabled={!validTo || !userId || createDraft.isPending}>
                 <Mail /> {gmailReady ? "Create Gmail draft" : "Open in Gmail"}

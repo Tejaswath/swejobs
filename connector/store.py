@@ -2,7 +2,7 @@
 
 Every query and insert is scoped to one user id, SWEJOBS_USER_ID; it is never guessed.
 Writes mirror the app: the same application request_id, the same tracked status, the same feedback
-events, so "I applied" in the app and in Claude never create duplicates.
+events, so "I applied" in the app and in the assistant never create duplicates.
 """
 
 from __future__ import annotations

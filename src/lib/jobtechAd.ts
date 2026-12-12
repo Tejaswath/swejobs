@@ -1,7 +1,7 @@
 /**
  * The live JobTech (Platsbanken) ad: how the employer wants applications, and what to quote in a
  * subject line. Read in the browser from jobsearch.api.jobtechdev.se, never stored by the pipeline.
- * Mirrors connector/jobs.py so the app and Claude quote the same reference.
+ * Mirrors connector/jobs.py so the app and the connector quote the same reference.
  */
 
 export const JOBTECH_AD_URL = "https://jobsearch.api.jobtechdev.se/ad/";

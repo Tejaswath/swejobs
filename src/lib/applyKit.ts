@@ -1,10 +1,10 @@
 /**
- * The apply kit: what the app hands to Claude (a one-line prompt; the SweJobs connector does the
- * rest) and the short note for employers who take applications by email.
+ * The apply kit: what the app hands to your AI assistant (a one-line prompt; the SweJobs connector
+ * does the rest) and the short note for employers who take applications by email.
  */
 
-/** One line to paste into Claude Desktop. Public job facts only, nothing about the owner. */
-export function claudePrompt(job: { id: number; title: string; company?: string | null }): string {
+/** One line to paste into an AI assistant that has the SweJobs connector. Public job facts only, nothing about the owner. */
+export function assistantPrompt(job: { id: number; title: string; company?: string | null }): string {
   const title = job.title.trim();
   const company = (job.company ?? "").trim();
   return `Prepare my application for SweJobs job ${job.id}: ${title}${company ? ` at ${company}` : ""}.`;

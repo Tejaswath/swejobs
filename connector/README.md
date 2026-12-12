@@ -1,9 +1,10 @@
-# SweJobs connector for Claude
+# SweJobs connector (MCP)
 
-A small local connector that lets Claude (Desktop or Code) prepare job applications from SweJobs.
-Claude does the writing on your own plan; the connector fetches the job, keeps your CV in your own
-LaTeX template, files everything per job, and puts emails in Gmail as drafts. Nothing is sent and
-nothing costs money.
+A small local [Model Context Protocol](https://modelcontextprotocol.io) server that lets the AI
+assistant you already use on your desktop prepare job applications from SweJobs. The assistant does
+the writing on your own plan; the connector fetches the job, keeps your CV in your own LaTeX
+template, files everything per job, and puts emails in Gmail as drafts. Nothing is sent and nothing
+costs money.
 
 ## What it does
 
@@ -17,7 +18,7 @@ nothing costs money.
 | `collect_overleaf_pdf` | After you click Download PDF in Overleaf, files that PDF with the job. |
 | `write_cover_letter` | One-page cover letter as PDF and Word. |
 | `create_gmail_draft` | A Gmail draft (never sent) with the CV and letter attached. A person who isn't the ad's application address is saved to People with a follow-up in 5 working days. |
-| `mark_applied` | Same as "I applied" in the app. Claude asks you first. |
+| `mark_applied` | Same as "I applied" in the app. The assistant asks you first. |
 
 Prompts: **Prepare an application** and **Email a recruiter**.
 
@@ -35,7 +36,8 @@ py -3.12 -m venv .venv-connector
    this PC.
 3. Gmail drafts use the same Apps Script as SweJobs → Outreach → settings.
 
-Register it with Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`):
+Register it as a local (stdio) MCP server in your assistant's config. Most desktop clients use this
+shape:
 
 ```json
 {
@@ -48,13 +50,12 @@ Register it with Claude Desktop (`%APPDATA%\Claude\claude_desktop_config.json`):
 }
 ```
 
-and with Claude Code:
+Command-line clients usually take the same two parts: the Python executable as the command and
+`connector\server.py` as its argument. Restart the client after changing its config.
 
-```powershell
-claude mcp add --scope user swejobs -- C:\path\to\swejobs\.venv-connector\Scripts\python.exe C:\path\to\swejobs\connector\server.py
-```
-
-Restart Claude Desktop after changing its config.
+In the app, **Prepare with AI** on any role copies a one-line prompt such as
+`Prepare my application for SweJobs job 31808164: Junior developer at Example AB.` Paste it into the
+assistant and it reads the ad, tailors your CV, writes the letter and drafts the email.
 
 ## Settings
 

@@ -1,7 +1,7 @@
 """What the connector's tools do, as plain functions (the MCP server only wraps these).
 
 Each returns a dict. Expected problems come back as {"ok": False, "error": ...} with a next step,
-so Claude can tell the owner what to do instead of failing silently.
+so the assistant can tell the owner what to do instead of failing silently.
 """
 
 from __future__ import annotations
