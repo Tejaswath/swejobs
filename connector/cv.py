@@ -1,6 +1,6 @@
 """Tailor a CV written in Jake Gutierrez's LaTeX layout without breaking its look.
 
-Claude proposes exact find/replace edits. This module applies them to a copy of the master CV
+The assistant proposes exact find/replace edits. This module applies them to a copy of the master CV
 under guardrails that keep the page full, on one page, in the same fonts and spacing:
 - nothing before \\begin{document} can change (fonts, margins, packages);
 - a replacement may only use LaTeX commands that the replaced text already used;
