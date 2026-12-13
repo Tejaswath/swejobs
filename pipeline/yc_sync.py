@@ -45,6 +45,14 @@ def _text(value: Any) -> str:
     return str(value or "").strip()
 
 
+def _http_url(value: Any) -> str | None:
+    """Websites become hrefs in the app, so only absolute http(s) URLs are kept."""
+    text = _text(value)
+    if not re.match(r"^https?://[^/\s]", text, re.IGNORECASE):
+        return None
+    return text
+
+
 def _list(value: Any) -> list[str]:
     return [str(item) for item in value] if isinstance(value, list) else []
 
@@ -54,7 +62,7 @@ def map_company(raw: dict[str, Any]) -> dict[str, Any] | None:
     name = _text(raw.get("name"))
     if company_id in (None, "") or not name:
         return None
-    website = _text(raw.get("website"))
+    website = _http_url(raw.get("website"))
     team_size = raw.get("team_size")
     return {
         "id": str(company_id),

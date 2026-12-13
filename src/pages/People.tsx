@@ -24,6 +24,7 @@ import {
   type ContactState,
 } from "@/lib/people";
 import { cn } from "@/lib/utils";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 function formatDay(value: string | null | undefined): string {
   if (!value) return "";
@@ -307,9 +308,9 @@ export default function People() {
                       </a>
                     </Button>
                   ) : null}
-                  {contact.linkedin_url ? (
+                  {safeExternalHref(contact.linkedin_url) ? (
                     <Button asChild variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
-                      <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label={`${contact.name} on LinkedIn`}>
+                      <a href={safeExternalHref(contact.linkedin_url) ?? undefined} target="_blank" rel="noopener noreferrer" aria-label={`${contact.name} on LinkedIn`}>
                         <Linkedin className="h-4 w-4" />
                       </a>
                     </Button>

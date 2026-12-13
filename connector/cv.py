@@ -248,6 +248,10 @@ def apply_edits(
         if count > 1:
             errors.append(f"Edit {number}: text appears {count} times; include more of the surrounding words so it matches once.")
             continue
+        if edit.replace.count("^") > edit.find.count("^"):
+            # TeX reads ^^5c as a backslash, which would slip a command past the check below.
+            errors.append(f"Edit {number}: adds a ^ character, which LaTeX can turn into a command. Only reword the text.")
+            continue
         added_commands = sorted(set(_COMMAND_RE.findall(edit.replace)) - set(_COMMAND_RE.findall(edit.find)))
         if added_commands:
             listed = ", ".join("\\" + name for name in added_commands)

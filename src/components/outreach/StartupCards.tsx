@@ -15,6 +15,7 @@ import { visibleOpens } from "@/lib/opens";
 import type { FreshRole } from "@/lib/freshRoles";
 import { postedAgeShort } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 function Score({ value }: { value: number }) {
   return (
@@ -31,7 +32,9 @@ function Score({ value }: { value: number }) {
   );
 }
 
-function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+function IconLink({ href: raw, label, children }: { href: string | null | undefined; label: string; children: React.ReactNode }) {
+  const href = safeExternalHref(raw);
+  if (!href) return null;
   return (
     <Button asChild variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground">
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
@@ -91,7 +94,7 @@ export function FreshRoleRow({
           {age}
         </a>
         <div className="flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-        {role.url ? (
+        {safeExternalHref(role.url) ? (
           <Button asChild size="sm" variant="ghost" className="h-8">
             {isHomepage(role.url) ? (
               <a href={role.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${role.company}'s website`}>

@@ -85,6 +85,13 @@ class ApplyEditsTests(unittest.TestCase):
         self.assertEqual(len(result.errors), 1)
         self.assertIn("\\vspace", result.errors[0])
 
+    def test_caret_notation_cannot_smuggle_a_command(self):
+        for sneaky in ("^^5cinput{C:/secret/.env}", "^^5cimmediate^^5cpdfobj file{.env}", "x^^"):
+            result = apply_edits(FIXTURE, [Edit(ITEM_2, ITEM_2 + " " + sneaky)])
+            self.assertEqual(len(result.errors), 1, sneaky)
+            self.assertIn("^", result.errors[0])
+            self.assertEqual(result.tex, FIXTURE)
+
     def test_font_change_is_rejected(self):
         result = apply_edits(FIXTURE, [Edit("Example Robotics", "\\textbf{Example Robotics}")])
         self.assertIn("\\textbf", result.errors[0])
@@ -150,3 +157,23 @@ class ApplyEditsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompilePdfTests(unittest.TestCase):
+    def test_pdflatex_runs_without_shell_escape_and_with_restricted_file_access(self):
+        import tempfile
+        from unittest import mock
+
+        from connector import overleaf
+
+        with tempfile.TemporaryDirectory() as folder:
+            tex = Path(folder) / "cv.tex"
+            tex.write_text("x", encoding="utf-8")
+            tex.with_suffix(".pdf").write_bytes(b"%PDF")
+            with mock.patch.object(overleaf.subprocess, "run") as run:
+                run.return_value = mock.Mock(returncode=0, stdout="", stderr="")
+                overleaf.compile_pdf(tex, "pdflatex")
+        args, kwargs = run.call_args
+        self.assertIn("-no-shell-escape", args[0])
+        self.assertEqual(kwargs["env"]["openin_any"], "p")
+        self.assertEqual(kwargs["env"]["openout_any"], "p")

@@ -73,7 +73,7 @@ type ApplyButtonProps = {
 export function ApplyButton({ job, userId, applied, onMarkApplied, onOpenPosting, label = "Apply", className, size }: ApplyButtonProps) {
   const { email, reference } = useApplyMethod(job);
   const [open, setOpen] = useState(false);
-  const href = applyHref(job) ?? job.source_url ?? null;
+  const href = applyHref(job);
 
   // Drafts need an account (your profile, your Gmail); signed out, the ad itself says how to apply.
   if (email && userId) {

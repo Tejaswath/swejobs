@@ -40,4 +40,18 @@ describe("parseYcCompanyPage", () => {
     expect(parseYcCompanyPage("<html></html>")).toEqual({ founders: [], jobs: [] });
     expect(parseYcCompanyPage('<div data-page="not json"></div>')).toEqual({ founders: [], jobs: [] });
   });
+  it("drops founder and job links that are not http or https", () => {
+    const html = page({
+      props: {
+        company: {
+          founders: [{ full_name: "Eve", title: "CEO", linkedin_url: "javascript:alert(1)", twitter_url: "data:text/html,x" }],
+          jobPostings: [{ title: "Engineer", location: "Remote", url: "javascript:alert(2)" }],
+        },
+      },
+    });
+    expect(parseYcCompanyPage(html)).toEqual({
+      founders: [{ name: "Eve", title: "CEO", linkedin_url: null, twitter_url: null }],
+      jobs: [{ title: "Engineer", location: "Remote", url: "" }],
+    });
+  });
 });

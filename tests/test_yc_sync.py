@@ -125,3 +125,15 @@ class SyncTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WebsiteSchemeTests(unittest.TestCase):
+    def test_non_http_website_is_dropped(self) -> None:
+        row = yc_sync.map_company({**RAW, "website": "javascript:alert(1)"})
+        assert row is not None
+        self.assertIsNone(row["website"])
+
+    def test_http_website_is_kept(self) -> None:
+        row = yc_sync.map_company(RAW)
+        assert row is not None
+        self.assertEqual(row["website"], "https://www.aurorincad.com/")

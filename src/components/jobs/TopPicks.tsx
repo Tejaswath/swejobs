@@ -114,9 +114,9 @@ export function TopPicks<T extends PickJob>({
                 "block min-w-0 flex-1 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               )}
               <div className="flex shrink-0 items-center gap-1 pl-10 sm:pl-0">
-                {job.source_url ? (
+                {applyHref(job) ? (
                   <a
-                    href={applyHref(job) ?? job.source_url}
+                    href={applyHref(job) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Apply to ${title}`}

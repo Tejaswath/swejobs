@@ -423,7 +423,7 @@ class SupabaseStorage:
         for values in self._in_batches(normalized):
             response = self._execute(
                 lambda values=values: self.client.table("jobs")
-                .select("id,source_url,is_active")
+                .select("id,source_url,is_active,source_kind,source_provider,source_company_key,employer_name")
                 .in_("source_url", values)
                 .execute(),
                 context="select jobs by source_url",
