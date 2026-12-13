@@ -2,6 +2,7 @@ import { AlertTriangle } from "lucide-react";
 
 import { jobTimingSummary, postedAgeShort, freshnessGroup } from "@/lib/jobListDisplay";
 import { cn } from "@/lib/utils";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 function shortDay(iso: string): string {
   const day = new Date(`${iso.slice(0, 10)}T00:00:00`);
@@ -61,8 +62,8 @@ export function JobKeyFacts({
   if (language) facts.push({ key: "language", label: "Language", value: language });
   if (experience) facts.push({ key: "experience", label: "Experience", value: experience });
   if (employmentType) facts.push({ key: "type", label: "Type", value: employmentType });
-  if (via) facts.push({ key: "via", label: "Via", value: via.label, href: via.href });
-  if (visa?.label) facts.push({ key: "visa", label: "Visa", value: visa.label, title: visa.reason ?? undefined, href: visa.sourceUrl });
+  if (via) facts.push({ key: "via", label: "Via", value: via.label, href: safeExternalHref(via.href) ?? undefined });
+  if (visa?.label) facts.push({ key: "visa", label: "Visa", value: visa.label, title: visa.reason ?? undefined, href: safeExternalHref(visa.sourceUrl) ?? undefined });
 
   return (
     <div className="space-y-4">

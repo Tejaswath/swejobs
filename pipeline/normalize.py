@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from urllib.parse import urlsplit
 from datetime import UTC, datetime
 from typing import Any
 
@@ -45,6 +46,21 @@ def _first(obj: dict[str, Any], *paths: str) -> Any:
         if value not in (None, ""):
             return value
     return None
+
+
+def http_url(value: Any) -> str | None:
+    """The value as an absolute http(s) URL, or None. Feed links become hrefs in the app, so
+    javascript:, data: and other schemes must never be stored."""
+    text = _to_text(value)
+    if not text:
+        return None
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return None
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        return None
+    return text
 
 
 def _to_text(value: Any) -> str | None:
@@ -288,7 +304,7 @@ def normalize_job(raw: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             "external_url",
             "apply_url",
         )
-    source_url = _to_text(_first(raw, *source_url_paths))
+    source_url = next((url for url in (http_url(_get_path(raw, path)) for path in source_url_paths) if url), None)
     application_deadline = _parse_deadline_date(_first(raw, "application_deadline", "last_application_date"))
 
     published_at = _parse_datetime(_first(raw, "publication_date", "published_at", "created"))

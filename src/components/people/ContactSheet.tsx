@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { OutreachTouch, Recruiter } from "@/hooks/useOutreach";
 import { supabase } from "@/integrations/supabase/client";
 import { addWorkingDays, toLocalIsoDate } from "@/lib/outreach";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
 
@@ -153,9 +154,9 @@ export function ContactSheet({ contact, lastTouch, onOpenChange }: ContactSheetP
                 </a>
               </Button>
             ) : null}
-            {contact?.linkedin_url ? (
+            {safeExternalHref(contact?.linkedin_url) ? (
               <Button asChild variant="ghost" size="sm">
-                <a href={contact.linkedin_url} target="_blank" rel="noopener noreferrer">
+                <a href={safeExternalHref(contact?.linkedin_url) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <Linkedin /> LinkedIn
                 </a>
               </Button>

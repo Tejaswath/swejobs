@@ -139,6 +139,11 @@ describe("buildTodayQueue", () => {
     expect(closing.items[0].action).toEqual({ label: "Apply", href: "https://acme.com/jobs/1", external: true });
   });
 
+  it("never turns a non-http feed link into an Apply href", () => {
+    const [section] = buildTodayQueue({ ...empty, fresh: [job(7, { applyUrl: null, sourceUrl: "javascript:alert(1)" })] }, now);
+    expect(section.items[0].action).toEqual({ label: "Open", href: "/jobs?selected=7", external: false });
+  });
+
   it("asks you to decide on saved roles only after a day", () => {
     const sections = buildTodayQueue(
       {

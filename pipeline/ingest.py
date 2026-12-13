@@ -166,6 +166,33 @@ _JOBTECH_SEARCH_LANES: tuple[dict[str, Any], ...] = (
 )
 
 
+def _source_identity(row: dict[str, Any]) -> tuple[str, str, str, str]:
+    kind, provider, company = (
+        str(row.get(key) or "").strip().lower() for key in ("source_kind", "source_provider", "source_company_key")
+    )
+    return kind, provider, company, _normalize_match_text(str(row.get("employer_name") or ""))
+
+
+def _source_url_match_action(existing: dict[str, Any], incoming: dict[str, Any]) -> str:
+    """What to do when an incoming ad has the same source_url as a stored row.
+
+    "reuse": update the stored row (same source and employer, or the company's own feed taking
+    over an aggregator copy). "skip": drop the incoming ad as a duplicate, so another source or
+    employer can never overwrite a listing by copying its URL. "new": the stored row is inactive
+    and from another source, so the incoming ad keeps its own id.
+    """
+    if _source_identity(existing) == _source_identity(incoming):
+        return "reuse"
+    if existing.get("is_active") is False:
+        return "new"
+    existing_kind, *_, existing_employer = _source_identity(existing)
+    incoming_kind, *_, incoming_employer = _source_identity(incoming)
+    same_employer = existing_employer == incoming_employer
+    if incoming_kind == "direct_company_ats" and existing_kind != "direct_company_ats" and same_employer:
+        return "reuse"
+    return "skip"
+
+
 def _to_int(value: Any, default: int = 0) -> int:
     try:
         if value is None:
@@ -882,8 +909,17 @@ class IngestionPipeline:
             source_url = str(job_row.get("source_url") or "").strip()
             if source_url:
                 existing = existing_by_url.get(source_url)
-                if existing and existing.get("id") is not None:
-                    job_row["id"] = int(existing["id"])
+                if existing and existing.get("id") is not None and int(existing["id"]) != int(job_row["id"]):
+                    action = _source_url_match_action(existing, job_row)
+                    if action == "skip":
+                        logger.info(
+                            "Skipping ad id=%s: source_url already belongs to job id=%s from another source",
+                            job_row.get("id"),
+                            existing["id"],
+                        )
+                        continue
+                    if action == "reuse":
+                        job_row["id"] = int(existing["id"])
 
             job_id = int(job_row["id"])
             if job_id in seen_job_ids:

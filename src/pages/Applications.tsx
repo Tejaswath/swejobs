@@ -112,6 +112,7 @@ import {
   uploadResumeVersion,
 } from "@/lib/resumes";
 import { cn } from "@/lib/utils";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 const PAGE_SIZE_OPTIONS = ["25", "50", "100"] as const;
 const PIPELINE_VIEW_KEY = "swejobs.pipeline.view";
@@ -1680,9 +1681,9 @@ export default function Applications() {
                               >
                                 <Users className="h-4 w-4 text-muted-foreground" /> People and outreach
                               </DropdownMenuItem>
-                              {application.job_url ? (
+                              {safeExternalHref(application.job_url) ? (
                                 <DropdownMenuItem asChild className="gap-2">
-                                  <a href={application.job_url} target="_blank" rel="noopener noreferrer">
+                                  <a href={safeExternalHref(application.job_url) ?? undefined} target="_blank" rel="noopener noreferrer">
                                     <ExternalLink className="h-4 w-4 text-muted-foreground" /> Open posting
                                   </a>
                                 </DropdownMenuItem>
@@ -1990,9 +1991,9 @@ export default function Applications() {
             <Button variant="outline" onClick={() => setCoverLetterDialogOpen(false)}>
               Close
             </Button>
-            {coverLetterApplyUrl ? (
+            {safeExternalHref(coverLetterApplyUrl) ? (
               <Button variant="secondary" asChild>
-                <a href={coverLetterApplyUrl} target="_blank" rel="noopener noreferrer">
+                <a href={safeExternalHref(coverLetterApplyUrl) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Open apply page
                 </a>

@@ -34,23 +34,25 @@ def _strip_html(value: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def _collect_job_postings(payload: Any) -> list[dict[str, Any]]:
-    results: list[dict[str, Any]] = []
-    if isinstance(payload, list):
-        for item in payload:
-            results.extend(_collect_job_postings(item))
-        return results
-    if not isinstance(payload, dict):
-        return results
+_JSON_LD_MAX_DEPTH = 32
+_JSON_LD_MAX_POSTINGS = 500
 
-    value_type = payload.get("@type")
-    if value_type == "JobPosting":
-        results.append(payload)
-    if isinstance(payload.get("@graph"), list):
-        results.extend(_collect_job_postings(payload["@graph"]))
-    for value in payload.values():
-        if isinstance(value, (dict, list)):
-            results.extend(_collect_job_postings(value))
+
+def _collect_job_postings(payload: Any) -> list[dict[str, Any]]:
+    """JobPosting objects anywhere in a JSON-LD payload (including @graph), visiting each node
+    once, with a depth and count limit so a hostile page cannot stall the run."""
+    results: list[dict[str, Any]] = []
+    stack: list[tuple[Any, int]] = [(payload, 0)]
+    while stack and len(results) < _JSON_LD_MAX_POSTINGS:
+        node, depth = stack.pop()
+        if depth > _JSON_LD_MAX_DEPTH:
+            continue
+        if isinstance(node, list):
+            stack.extend((item, depth + 1) for item in reversed(node))
+        elif isinstance(node, dict):
+            if node.get("@type") == "JobPosting":
+                results.append(node)
+            stack.extend((value, depth + 1) for value in reversed(list(node.values())) if isinstance(value, (dict, list)))
     return results
 
 
@@ -96,7 +98,7 @@ def _parse_job_postings_from_html(html: str) -> list[dict[str, Any]]:
             continue
         try:
             payload = json.loads(raw)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             continue
         postings.extend(_collect_job_postings(payload))
     return postings

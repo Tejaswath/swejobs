@@ -1,3 +1,4 @@
+import { safeExternalHref } from "@/lib/safeUrl";
 /** Public job boards SweJobs reads besides JobTech; their jobs say where they came from and link back. */
 const PUBLIC_BOARDS: Record<string, string> = {
   arbeitnow: "Arbeitnow",
@@ -10,5 +11,6 @@ export function publicBoardVia(row: {
 }): { label: string; href?: string } | null {
   const label = PUBLIC_BOARDS[String(row.source_provider ?? "").toLowerCase()];
   if (!label) return null;
-  return row.source_url ? { label, href: row.source_url } : { label };
+  const href = safeExternalHref(row.source_url);
+  return href ? { label, href } : { label };
 }

@@ -145,3 +145,32 @@ class RegistrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JsonLdGraphTests(unittest.TestCase):
+    def test_nested_graph_is_walked_once_and_bounded(self) -> None:
+        import json
+        import time
+
+        from pipeline.sources.html_fallback import _parse_job_postings_from_html
+
+        payload: dict = {"@type": "JobPosting", "title": "Engineer"}
+        for _ in range(40):
+            payload = {"@graph": [payload]}
+        html = f'<script type="application/ld+json">{json.dumps(payload)}</script>'
+        started = time.monotonic()
+        postings = _parse_job_postings_from_html(html)
+        self.assertLess(time.monotonic() - started, 2)
+        self.assertLessEqual(len(postings), 1)
+
+    def test_too_deep_json_is_ignored(self) -> None:
+        from pipeline.sources.html_fallback import _parse_job_postings_from_html
+
+        html = '<script type="application/ld+json">' + "[" * 100000 + "]" * 100000 + "</script>"
+        self.assertEqual(_parse_job_postings_from_html(html), [])
+
+    def test_plain_graph_still_finds_postings(self) -> None:
+        from pipeline.sources.html_fallback import _parse_job_postings_from_html
+
+        html = '<script type="application/ld+json">{"@graph":[{"@type":"JobPosting","title":"A"},{"@type":"Organization"}]}</script>'
+        self.assertEqual([p["title"] for p in _parse_job_postings_from_html(html)], ["A"])
