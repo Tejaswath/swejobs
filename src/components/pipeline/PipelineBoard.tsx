@@ -16,6 +16,7 @@ import type { TrackedJobWithJob } from "@/hooks/useTrackedJobs";
 import { STATUS_LABELS, type ApplicationRow, type ApplicationStatus } from "@/lib/applications";
 import { groupForBoard, statusForDrop, type PipelineStage, nextActionLabel } from "@/lib/pipeline";
 import { cn } from "@/lib/utils";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 const COLUMNS: Array<{ id: PipelineStage; label: string; dot: string; empty: string }> = [
   { id: "saved", label: "Saved", dot: "bg-muted-foreground/60", empty: "Save roles from Explore to plan your week." },
@@ -201,9 +202,9 @@ function ApplicationCard({
             <DropdownMenuItem onClick={onPeople} className="gap-2">
               <Users className="h-4 w-4 text-muted-foreground" /> People and outreach
             </DropdownMenuItem>
-            {application.job_url ? (
+            {safeExternalHref(application.job_url) ? (
               <DropdownMenuItem asChild className="gap-2">
-                <a href={application.job_url} target="_blank" rel="noopener noreferrer">
+                <a href={safeExternalHref(application.job_url) ?? undefined} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4 text-muted-foreground" /> Open posting
                 </a>
               </DropdownMenuItem>

@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import re
 import shutil
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -34,12 +35,23 @@ def find_pdflatex() -> str | None:
 
 def compile_pdf(tex_path: Path, pdflatex: str, timeout: int = 120) -> Path:
     """Runs pdflatex next to the .tex; returns the PDF path or raises RuntimeError with the log tail."""
+    # No shell escape, and (on TeX Live) reads and writes limited to the working folder, so a
+    # tailored CV cannot pull local files such as .env into the PDF.
+    env = {**os.environ, "openin_any": "p", "openout_any": "p"}
     result = subprocess.run(
-        [pdflatex, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={tex_path.parent}", str(tex_path)],
+        [
+            pdflatex,
+            "-no-shell-escape",
+            "-interaction=nonstopmode",
+            "-halt-on-error",
+            f"-output-directory={tex_path.parent}",
+            str(tex_path),
+        ],
         capture_output=True,
         text=True,
         timeout=timeout,
         cwd=str(tex_path.parent),
+        env=env,
     )
     pdf = tex_path.with_suffix(".pdf")
     if result.returncode != 0 or not pdf.exists():

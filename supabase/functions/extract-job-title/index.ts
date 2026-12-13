@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { checkFetchTarget } from "../_shared/fetchGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -6,29 +7,39 @@ const corsHeaders = {
 };
 
 const MAX_HTML_CONTENT_BYTES = 1_000_000;
-const BLOCKED_HOSTNAMES = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1"]);
 const QUOTA_WINDOW_MINUTES = 60;
 const QUOTA_MAX_REQUESTS = 60;
 
-function isPrivateIpv4(hostname: string): boolean {
-  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
-  if (!match) return false;
-  const [a, b] = [Number(match[1]), Number(match[2])];
-  if ([a, b].some((part) => Number.isNaN(part) || part < 0 || part > 255)) return false;
-  if (a === 10 || a === 127) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 169 && b === 254) return true;
-  return false;
+const MAX_REDIRECTS = 4;
+
+async function resolveHost(hostname: string): Promise<string[]> {
+  const lookups = await Promise.allSettled([Deno.resolveDns(hostname, "A"), Deno.resolveDns(hostname, "AAAA")]);
+  return lookups.flatMap((lookup) => (lookup.status === "fulfilled" ? lookup.value : []));
 }
 
-function isBlockedHostname(hostname: string): boolean {
-  const normalized = hostname.toLowerCase().replace(/\.$/, "");
-  if (BLOCKED_HOSTNAMES.has(normalized)) return true;
-  if (normalized.startsWith("fc") || normalized.startsWith("fd") || normalized.startsWith("fe80:")) return true;
-  if (normalized.endsWith(".local") || normalized.endsWith(".internal")) return true;
-  if (isPrivateIpv4(normalized)) return true;
-  return false;
+/** Reads at most `limit` bytes of the body as text, so a huge or endless page cannot exhaust memory. */
+async function readTextCapped(response: Response, limit: number): Promise<string | null> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 function decodeHtmlEntities(value: string): string {
@@ -183,47 +194,56 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      return new Response(JSON.stringify({ error: "Only HTTP/HTTPS URLs are supported." }), {
+    const firstProblem = await checkFetchTarget(parsedUrl, resolveHost);
+    if (firstProblem) {
+      return new Response(JSON.stringify({ error: "This URL is not allowed." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    if (isBlockedHostname(parsedUrl.hostname)) {
-      return new Response(JSON.stringify({ error: "This host is not allowed." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (parsedUrl.username || parsedUrl.password) {
-      return new Response(JSON.stringify({ error: "Credentialed URLs are not supported." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    if (parsedUrl.port && !["80", "443"].includes(parsedUrl.port)) {
-      return new Response(JSON.stringify({ error: "Only standard web ports are supported." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    // Follow redirects by hand so every hop is checked like the first URL.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
-    let response: Response;
+    let response!: Response;
     try {
-      response = await fetch(parsedUrl.toString(), {
-        method: "GET",
-        redirect: "follow",
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (compatible; SweJobsBot/1.0; +https://swejobs.app)",
-          Accept: "text/html,application/xhtml+xml",
-        },
-      });
+      let target = parsedUrl;
+      for (let hop = 0; ; hop += 1) {
+        response = await fetch(target.toString(), {
+          method: "GET",
+          redirect: "manual",
+          signal: controller.signal,
+          headers: {
+            "User-Agent": "Mozilla/5.0 (compatible; SweJobsBot/1.0; +https://swejobs.app)",
+            Accept: "text/html,application/xhtml+xml",
+          },
+        });
+        const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+        if (!location) break;
+        await response.body?.cancel();
+        if (hop >= MAX_REDIRECTS) {
+          return new Response(JSON.stringify({ title: null, reason: "too_many_redirects" }), {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        let next: URL;
+        try {
+          next = new URL(location, target);
+        } catch {
+          return new Response(JSON.stringify({ title: null, reason: "bad_redirect" }), {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        if (await checkFetchTarget(next, resolveHost)) {
+          return new Response(JSON.stringify({ title: null, reason: "redirect_not_allowed" }), {
+            status: 200,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        target = next;
+      }
     } finally {
       clearTimeout(timeout);
     }
@@ -254,15 +274,21 @@ Deno.serve(async (request: Request) => {
       }
     }
 
-    const html = await response.text();
+    const html = await readTextCapped(response, MAX_HTML_CONTENT_BYTES);
+    if (html === null) {
+      return new Response(JSON.stringify({ title: null, reason: "response_too_large" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const title = extractTitleFromHtml(html);
     return new Response(JSON.stringify({ title: title ?? null }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unexpected error";
-    return new Response(JSON.stringify({ title: null, reason: "exception", error: message }), {
+  } catch (_error) {
+    // No error text in the reply: it would tell the caller about hosts the function cannot reach.
+    return new Response(JSON.stringify({ title: null, reason: "exception" }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

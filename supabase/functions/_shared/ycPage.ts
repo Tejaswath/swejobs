@@ -26,9 +26,19 @@ function str(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Only absolute http(s) links are kept: these values end up as hrefs in the app. */
+function httpUrl(url: string): string {
+  try {
+    const protocol = new URL(url).protocol;
+    return protocol === "http:" || protocol === "https:" ? url : "";
+  } catch {
+    return "";
+  }
+}
+
 function absoluteUrl(url: string): string {
   if (!url) return "";
-  return url.startsWith("/") ? `https://www.ycombinator.com${url}` : url;
+  return httpUrl(url.startsWith("/") ? `https://www.ycombinator.com${url}` : url);
 }
 
 export function parseYcCompanyPage(html: string): { founders: Founder[]; jobs: YcJob[] } {
@@ -47,8 +57,8 @@ export function parseYcCompanyPage(html: string): { founders: Founder[]; jobs: Y
     .map((item) => ({
       name: str(item.full_name),
       title: str(item.title),
-      linkedin_url: str(item.linkedin_url) || null,
-      twitter_url: str(item.twitter_url) || null,
+      linkedin_url: httpUrl(str(item.linkedin_url)) || null,
+      twitter_url: httpUrl(str(item.twitter_url)) || null,
     }));
 
   const jobs = (findArray(data, "jobPostings") ?? findArray(data, "jobs") ?? [])

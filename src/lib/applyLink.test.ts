@@ -49,6 +49,11 @@ describe("applyLink", () => {
     });
   });
 
+  it("returns null for a feed link that is not http or https", () => {
+    expect(applyLink({ id: 1, headline: "X", source_url: "javascript:fetch(`//x?`+localStorage)//123" })).toBeNull();
+    expect(applyLink({ id: 1, headline: "X", source_url: "data:text/html,hi" })).toBeNull();
+  });
+
   it("returns null when there is no link at all", () => {
     expect(applyLink({ id: 1, headline: "X", source_url: null })).toBeNull();
   });

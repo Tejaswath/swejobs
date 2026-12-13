@@ -5,6 +5,8 @@
  * first result instead of a menu to dig through.
  */
 
+import { safeExternalHref } from "@/lib/safeUrl";
+
 /** True when the URL is a careers homepage or landing page rather than one posting. */
 export function isGenericApplyUrl(raw: string): boolean {
   let url: URL;
@@ -30,7 +32,7 @@ export function isGenericApplyUrl(raw: string): boolean {
 export type ApplyLink = { href: string; generic: boolean };
 
 export function applyLink(job: { id?: unknown; headline?: string | null; source_url?: string | null }): ApplyLink | null {
-  const raw = job.source_url?.trim();
+  const raw = safeExternalHref(job.source_url);
   if (!raw) return null;
   if (!isGenericApplyUrl(raw) || !job.headline) return { href: raw, generic: false };
   const host = new URL(raw).hostname.replace(/^www\./, "");

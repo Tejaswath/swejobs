@@ -4,6 +4,7 @@ import { deadlineShort, postedAgeShort } from "@/lib/jobListDisplay";
 import { followUpState } from "@/lib/followUp";
 import { jobCountry, type CountryCode } from "@/lib/jobCountry";
 import { toLocalIsoDate } from "@/lib/outreach";
+import { safeExternalHref } from "@/lib/safeUrl";
 
 export type FollowUp = {
   kind: "application" | "outreach";
@@ -191,7 +192,7 @@ const needsCheck = (job: QueueJob) => job.tags.some((tag) => tag.tone === "check
 const DECIDE_AFTER_MS = DAY_MS;
 
 function jobItem(job: QueueJob, meta: string | null, metaTone: "soon" | null, isNew = false): QueueItem {
-  const href = job.applyUrl ?? job.sourceUrl;
+  const href = safeExternalHref(job.applyUrl) ?? safeExternalHref(job.sourceUrl);
   return {
     key: `job-${job.id}`,
     title: job.title,
