@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -105,6 +107,22 @@ class TargetProfile:
     def stretch_skills(self) -> set[str]:
         return {str(v).lower() for v in self.data.get("skills", {}).get("stretch", [])}
 
+    @property
+    def domain_interest_terms(self) -> tuple[str, ...]:
+        """Words for the domains the owner wants to work in (climate, food, health, sport, ...)."""
+        values = self.data.get("domain_interests", [])
+        if not isinstance(values, list):
+            return ()
+        return tuple(sorted({str(v).strip().lower() for v in values if str(v).strip()}))
+
+    @property
+    def domain_interest_pattern(self) -> re.Pattern[str] | None:
+        terms = self.domain_interest_terms
+        if not terms:
+            return None
+        alternatives = "|".join(re.escape(term) for term in sorted(terms, key=len, reverse=True))
+        return re.compile(rf"(?<![\w-])(?:{alternatives})(?![\w-])")
+
     def resolve_company(self, employer_name: str | None) -> tuple[str, str]:
         if not employer_name:
             return "", "unknown"
@@ -188,6 +206,7 @@ class TargetProfile:
             "remote_weight": 6,
             "fresh_weight": 8,
             "stretch_weight": 4,
+            "domain_interest_weight": 5,
             "senior_penalty": 20,
             "years_3plus_penalty": 22,
             "swedish_required_penalty": 22,

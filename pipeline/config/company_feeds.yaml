@@ -4339,3 +4339,145 @@ feeds:
     priority: 100
     location_filters: [Sweden, Denmark, Norway, Finland, London, United Kingdom, Paris, France, Berlin, Munich, Germany, Freiburg, Heidelberg, Zurich, Switzerland, Amsterdam, Netherlands, Europe, EMEA]
     keywords_any: [engineer, developer, software, machine learning, research engineer, member of technical staff, graduate, new grad, junior, forward deployed]
+
+  # Domain feeds (2026-12-14): climate, heat, energy, food, health, mental health, security, sim racing.
+  # Boards checked on 2026-12-14; some have no open ads yet and cost one request per run.
+  - feed_key: aira_teamtailor
+    display_name: Aira
+    provider: teamtailor
+    slug_or_url: https://career.airahome.com/
+    company_canonical: aira
+    enabled: true  # heat pumps, Stockholm
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: checkwatt_teamtailor
+    display_name: Checkwatt
+    provider: teamtailor
+    slug_or_url: https://checkwatt.teamtailor.com/
+    company_canonical: checkwatt
+    enabled: true  # energy flexibility
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: sveasolar_teamtailor
+    display_name: Svea Solar
+    provider: teamtailor
+    slug_or_url: https://sveasolar.teamtailor.com/
+    company_canonical: svea solar
+    enabled: true  # solar and home energy, Stockholm
+    priority: 121
+    location_filters: [Bromma, Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: climeon_teamtailor
+    display_name: Climeon
+    provider: teamtailor
+    slug_or_url: https://climeon.teamtailor.com/
+    company_canonical: climeon
+    enabled: true  # heat to power, Stockholm
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: otovo_recruitee
+    display_name: Otovo
+    provider: recruitee
+    slug_or_url: otovo
+    company_canonical: otovo
+    enabled: true  # home solar, Oslo/Stockholm
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: normative_teamtailor
+    display_name: Normative
+    provider: teamtailor
+    slug_or_url: https://normative.teamtailor.com/
+    company_canonical: normative
+    enabled: false  # carbon accounting, Stockholm. 2026-12-14: jobs.json is empty although the board lists ads; needs HTML reading
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: oatly_teamtailor
+    display_name: Oatly
+    provider: teamtailor
+    slug_or_url: https://oatly.teamtailor.com/
+    company_canonical: oatly
+    enabled: true  # food, Malmö
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: meela_teamtailor
+    display_name: Meela
+    provider: teamtailor
+    slug_or_url: https://meelahealth.teamtailor.com/
+    company_canonical: meela
+    enabled: true  # mental health, Stockholm
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: zymego_teamtailor
+    display_name: Zymego
+    provider: teamtailor
+    slug_or_url: https://zymego.teamtailor.com/
+    company_canonical: zymego
+    enabled: true  # health tech
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: truesec_teamtailor
+    display_name: Truesec
+    provider: teamtailor
+    slug_or_url: https://career.truesec.com/
+    company_canonical: truesec
+    enabled: false  # cybersecurity, Stockholm. 2026-12-14: board redirects to truesec.com/jobs, which the adapter can't read (titles come back as "Read more"); JobTech covers it
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: hoxhunt_ashby
+    display_name: Hoxhunt
+    provider: ashby
+    slug_or_url: hoxhunt
+    company_canonical: hoxhunt
+    enabled: true  # security awareness, Helsinki
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: flowneuroscience_teamtailor
+    display_name: Flow Neuroscience
+    provider: teamtailor
+    slug_or_url: https://flowneuroscience.teamtailor.com/
+    company_canonical: flow neuroscience
+    enabled: true  # depression treatment, Malmö
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: greenely_teamtailor
+    display_name: Greenely
+    provider: teamtailor
+    slug_or_url: https://greenely.teamtailor.com/
+    company_canonical: greenely
+    enabled: true  # home energy, Stockholm
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  - feed_key: simucube_teamtailor
+    display_name: Simucube
+    provider: teamtailor
+    slug_or_url: https://simucube.teamtailor.com/
+    company_canonical: simucube
+    enabled: true  # sim racing, Tampere
+    priority: 121
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
