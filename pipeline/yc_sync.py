@@ -62,7 +62,8 @@ def map_company(raw: dict[str, Any]) -> dict[str, Any] | None:
     name = _text(raw.get("name"))
     if company_id in (None, "") or not name:
         return None
-    website = _http_url(raw.get("website"))
+    # The column is NOT NULL DEFAULT '', so a missing or unsafe website is stored as "".
+    website = _http_url(raw.get("website")) or ""
     team_size = raw.get("team_size")
     return {
         "id": str(company_id),
