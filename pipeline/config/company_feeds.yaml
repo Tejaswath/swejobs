@@ -7,7 +7,7 @@ feeds:
     provider: lever
     slug_or_url: spotify
     company_canonical: spotify
-    enabled: true
+    enabled: false  # 2026-12-15: Lever board is empty; lifeatspotify.com renders jobs client-side (JobTech still covers Swedish ads)
     priority: 10
     location_filters:
       - Stockholm
@@ -4481,3 +4481,134 @@ feeds:
     priority: 121
     location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Denmark, Norway, Oslo, Finland, Helsinki, Remote]
     keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, embedded, backend, frontend, full stack, fullstack, ios, android, intern, graduate, trainee, junior]
+
+  # Feeds refresh (2026-12-15): owner's list + new Nordic picks, each verified by a read-only probe.
+  - feed_key: volvo_group_jobs2web
+    display_name: Volvo Group
+    provider: jobs2web
+    slug_or_url: https://jobs.volvogroup.com/search/?q=software&locationsearch=Sweden&sortColumn=referencedate&sortDirection=desc
+    company_canonical: volvo group
+    enabled: true  # SuccessFactors career site, Gothenburg + Sweden
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: scania_jobs2web
+    display_name: Scania
+    provider: jobs2web
+    slug_or_url: https://jobs.scania.com/search/?q=software&locationsearch=Sweden&sortColumn=referencedate&sortDirection=desc
+    company_canonical: scania
+    enabled: true  # SuccessFactors career site, Södertälje
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: universal_robots_jobs2web
+    display_name: Universal Robots
+    provider: jobs2web
+    slug_or_url: https://jobs.teradyne.com/Universal-Robots/search/?q=&locationsearch=Denmark
+    company_canonical: universal robots
+    enabled: true  # physical AI: Teradyne Robotics (UR + MiR), Odense
+    priority: 122
+    location_filters: [Denmark, Odense, Copenhagen]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: kry_teamtailor
+    display_name: Kry
+    provider: teamtailor
+    slug_or_url: https://kry-1719827697.teamtailor.com/
+    company_canonical: kry
+    enabled: true  # digital healthcare; moved from Lever to Teamtailor
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: endra_ashby
+    display_name: Endra
+    provider: ashby
+    slug_or_url: endra
+    company_canonical: endra
+    enabled: true  # AI for building MEP engineering, Stockholm + Malmö
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: bluefors_teamtailor
+    display_name: Bluefors
+    provider: teamtailor
+    slug_or_url: bluefors
+    company_canonical: bluefors
+    enabled: true  # quantum cryogenics, Helsinki
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: semiqon_personio
+    display_name: SemiQon
+    provider: personio
+    slug_or_url: semiqon
+    company_canonical: semiqon
+    enabled: true  # quantum chips, Espoo
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: aiforia_teamtailor
+    display_name: Aiforia
+    provider: teamtailor
+    slug_or_url: https://careers.aiforia.com/
+    company_canonical: aiforia
+    enabled: true  # AI for pathology, Helsinki
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: modulai_teamtailor
+    display_name: Modulai
+    provider: teamtailor
+    slug_or_url: modulai
+    company_canonical: modulai
+    enabled: true  # ML consultancy, Stockholm
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: aisweden_teamtailor
+    display_name: AI Sweden
+    provider: teamtailor
+    slug_or_url: aisweden
+    company_canonical: ai sweden
+    enabled: true  # national AI centre, talent programmes
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: siili_teamtailor
+    display_name: Siili Solutions
+    provider: teamtailor
+    slug_or_url: siili
+    company_canonical: siili
+    enabled: true  # Finnish data/AI consultancy
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: brite_teamtailor
+    display_name: Brite
+    provider: teamtailor
+    slug_or_url: brite
+    company_canonical: brite
+    enabled: true  # payments, Stockholm
+    priority: 122
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
+
+  - feed_key: sportradar_smartrecruiters
+    display_name: Sportradar
+    provider: smartrecruiters
+    slug_or_url: sportradar
+    company_canonical: sportradar
+    enabled: true  # sports data/tech; no Nordic office, so no Sweden filter (it would make the API return Swedish jobs only)
+    priority: 150
+    location_filters: [Vienna, Wien, Austria, Munich, Leipzig, Germany, Ljubljana, Slovenia, Tallinn, Estonia]
+    keywords_any: [engineer, developer, software, data, machine learning, graduate, new grad, junior, trainee]
