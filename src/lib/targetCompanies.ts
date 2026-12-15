@@ -118,6 +118,15 @@ export const TARGET_COMPANIES: TargetCompany[] = [
   { key: "flow_neuroscience", name: "Flow Neuroscience", canonicals: ["flow neuroscience"], sectors: ["health"], country: "SE", careersUrl: "https://flowneuroscience.teamtailor.com/jobs", tracked: true },
   { key: "zymego", name: "Zymego", canonicals: ["zymego"], sectors: ["health"], country: "SE", careersUrl: "https://zymego.teamtailor.com/jobs", tracked: true },
   { key: "detectify", name: "Detectify", canonicals: ["detectify"], sectors: ["security"], country: "SE", careersUrl: "https://detectify.teamtailor.com/jobs", tracked: true },
+  { key: "endra", name: "Endra", canonicals: ["endra"], sectors: ["climate_energy", "ai"], country: "SE", careersUrl: "https://jobs.ashbyhq.com/endra", tracked: true },
+  { key: "bluefors", name: "Bluefors", canonicals: ["bluefors"], sectors: ["space_quantum"], country: "FI", careersUrl: "https://bluefors.teamtailor.com/jobs", tracked: true },
+  { key: "aiforia", name: "Aiforia", canonicals: ["aiforia", "aiforia technologies"], sectors: ["health", "ai"], country: "FI", careersUrl: "https://careers.aiforia.com/jobs", tracked: true },
+  { key: "modulai", name: "Modulai", canonicals: ["modulai"], sectors: ["ai"], country: "SE", careersUrl: "https://modulai.teamtailor.com/jobs", tracked: true },
+  { key: "ai_sweden", name: "AI Sweden", canonicals: ["ai sweden"], sectors: ["ai"], country: "SE", careersUrl: "https://aisweden.teamtailor.com/jobs", tracked: true },
+  { key: "kry", name: "Kry", canonicals: ["kry", "kry international"], sectors: ["health"], country: "SE", careersUrl: "https://kry-1719827697.teamtailor.com/jobs", tracked: true },
+  { key: "scania", name: "Scania", canonicals: ["scania", "scania cv"], sectors: ["robotics"], country: "SE", careersUrl: "https://jobs.scania.com/", tracked: true },
+  { key: "volvo_group", name: "Volvo Group", canonicals: ["volvo group", "ab volvo"], sectors: ["robotics"], country: "SE", careersUrl: "https://jobs.volvogroup.com/", tracked: true },
+  { key: "sportradar", name: "Sportradar", canonicals: ["sportradar"], sectors: ["sports_motorsport"], country: "XX", careersUrl: "https://jobs.smartrecruiters.com/Sportradar", tracked: true },
   { key: "hoxhunt", name: "Hoxhunt", canonicals: ["hoxhunt"], sectors: ["security"], country: "FI", careersUrl: "https://jobs.ashbyhq.com/hoxhunt", tracked: true },
   { key: "simucube", name: "Simucube", canonicals: ["simucube", "granite devices"], sectors: ["sports_motorsport"], country: "FI", careersUrl: "https://simucube.teamtailor.com/jobs", tracked: true },
   { key: "normative", name: "Normative", canonicals: ["normative"], sectors: ["climate_energy"], country: "SE", careersUrl: "https://normative.teamtailor.com/jobs", tracked: false },
@@ -153,7 +162,7 @@ export const TARGET_COMPANIES: TargetCompany[] = [
   { key: "mavenoid", name: "Mavenoid", canonicals: ["mavenoid"], sectors: ["ai"], country: "SE", careersUrl: "https://www.mavenoid.com/en/careers", tracked: false },
   { key: "epidemic_sound", name: "Epidemic Sound", canonicals: ["epidemic sound"], sectors: ["product"], country: "SE", careersUrl: "https://www.epidemicsound.com/careers/", tracked: false },
   { key: "electricity_maps", name: "Electricity Maps", canonicals: ["electricity maps"], sectors: ["climate_energy"], country: "DK", careersUrl: "https://www.electricitymaps.com/company", tracked: false },
-  { key: "universal_robots", name: "Universal Robots", canonicals: ["universal robots"], sectors: ["robotics"], country: "DK", careersUrl: "https://www.universal-robots.com/about-us/careers/", tracked: false },
+  { key: "universal_robots", name: "Universal Robots", canonicals: ["universal robots"], sectors: ["robotics"], country: "DK", careersUrl: "https://jobs.teradyne.com/Universal-Robots/", tracked: true },
   { key: "spirii", name: "Spirii", canonicals: ["spirii"], sectors: ["climate_energy"], country: "DK", careersUrl: "https://www.spirii.com/en", tracked: false },
   { key: "airthings", name: "Airthings", canonicals: ["airthings"], sectors: ["climate_energy", "health"], country: "NO", careersUrl: "https://www.airthings.com/company/careers", tracked: false },
   { key: "kahoot", name: "Kahoot!", canonicals: ["kahoot"], sectors: ["product"], country: "NO", careersUrl: "https://kahoot.com/", tracked: false },
@@ -169,7 +178,7 @@ export const TARGET_COMPANIES: TargetCompany[] = [
   { key: "suunto", name: "Suunto", canonicals: ["suunto"], sectors: ["sports_motorsport"], country: "FI", careersUrl: "https://www.suunto.com/careers", tracked: false },
   { key: "polar", name: "Polar", canonicals: ["polar"], sectors: ["sports_motorsport", "health"], country: "FI", careersUrl: "https://www.polar.com/", tracked: false },
   { key: "onex", name: "1X Technologies", canonicals: ["1x technologies", "onex"], sectors: ["robotics", "ai"], country: "XX", careersUrl: "https://www.1x.tech/careers", tracked: false },
-  { key: "semiqon", name: "SemiQon", canonicals: ["semiqon"], sectors: ["space_quantum"], country: "FI", careersUrl: "https://www.semiqon.com/", tracked: false },
+  { key: "semiqon", name: "SemiQon", canonicals: ["semiqon"], sectors: ["space_quantum"], country: "FI", careersUrl: "https://semiqon.jobs.personio.de/", tracked: true },
 ];
 
 const BY_CANONICAL = new Map<string, TargetCompany>();
