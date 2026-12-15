@@ -107,6 +107,31 @@ class FeedCursorTests(unittest.TestCase):
         self.assertEqual(first, ["a_lever", "b_lever"])
         self.assertEqual(second, ["c_lever", "d_lever"])
 
+    def test_production_worker_resumes_with_its_own_budget(self) -> None:
+        # The GitHub Actions worker passes ATS_SYNC_HTTP_BUDGET itself; it must still use the cursor
+        # (live runs on 2026-12-15 restarted from the top and never reached the last 95 feeds).
+        from pipeline.worker import run_ats_only_cycle
+
+        keys = ["a_lever", "b_lever", "c_lever", "d_lever"]
+        path = _config([(key, "lever") for key in keys])
+        self.addCleanup(lambda: os.unlink(path))
+        pipeline = RecordingPipeline(
+            storage=FakeStorage(),
+            config_path=path,
+            fetch_result=FeedFetchResult(rows=[], http_requests=1, http_status=200),
+            http_per_call=1,
+        )
+        pipeline.feed_http_budget = 99  # the worker's own budget must win
+        pipeline.over_storage_budget = lambda: False  # type: ignore[method-assign]
+        pipeline.maybe_expire_jobs_past_deadline = lambda: {}  # type: ignore[method-assign]
+        run_ats_only_cycle(pipeline, max_rows=2000, max_http=2)
+        first = [call[0] for call in pipeline.calls]
+        pipeline.calls.clear()
+        run_ats_only_cycle(pipeline, max_rows=2000, max_http=2)
+        second = [call[0] for call in pipeline.calls]
+        self.assertEqual(first, ["a_lever", "b_lever"])
+        self.assertEqual(second, ["c_lever", "d_lever"])
+
 
 if __name__ == "__main__":
     unittest.main()
