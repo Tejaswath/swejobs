@@ -124,7 +124,8 @@ def run_ats_only_cycle(
             report["company_feeds_skipped"] = "active_job_budget"
             logger.warning("ATS sync skipped because active-job budget is already reached")
         else:
-            feed_report = pipeline.run_company_feeds_once(max_rows=max_rows, max_http=max_http)
+            # Resume after the last feed fetched last run, so every feed gets its turn.
+            feed_report = pipeline.run_company_feed_cycle(max_rows=max_rows, max_http=max_http)
             report["company_feeds"] = feed_report
             feed_results = feed_report.get("feed_results") or []
             failure_statuses = {"error", "http_error", "persist_error"}

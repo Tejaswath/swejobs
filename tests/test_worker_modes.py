@@ -15,7 +15,7 @@ class FakePipeline:
         self.calls.append(("budget_check",))
         return self.over_budget
 
-    def run_company_feeds_once(self, *, max_rows: int, max_http: int) -> dict:
+    def run_company_feed_cycle(self, *, max_rows: int, max_http: int) -> dict:
         self.calls.append(("company_feeds", max_rows, max_http))
         return {"processed_rows": 12, "target_rows": 5, "http_requests": 8, "feeds_run": 4}
 
@@ -125,7 +125,7 @@ class WorkerModeTests(unittest.TestCase):
     def test_feed_health_separates_failures_from_auto_disabled(self) -> None:
         pipeline = FakePipeline()
         pipeline.storage = FakeStateStorage()
-        pipeline.run_company_feeds_once = lambda **_kwargs: {  # type: ignore[method-assign]
+        pipeline.run_company_feed_cycle = lambda **_kwargs: {  # type: ignore[method-assign]
             "processed_rows": 1,
             "target_rows": 1,
             "http_requests": 1,

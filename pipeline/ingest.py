@@ -2392,12 +2392,16 @@ class IngestionPipeline:
             "feed_results": feed_results,
         }
 
-    def run_company_feed_cycle(self) -> dict[str, Any]:
+    def run_company_feed_cycle(self, *, max_rows: int | None = None, max_http: int | None = None) -> dict[str, Any]:
+        """One budgeted pass over the company feeds that resumes where the previous pass stopped.
+
+        The worker passes its own budgets (ATS_SYNC_*); other callers use FEED_*_BUDGET.
+        """
         cursor_key = "last_company_feed_cursor"
         state = self.storage.get_ingestion_state([cursor_key])
         report = self.run_company_feeds_once(
-            max_rows=self.feed_row_budget,
-            max_http=self.feed_http_budget,
+            max_rows=self.feed_row_budget if max_rows is None else max_rows,
+            max_http=self.feed_http_budget if max_http is None else max_http,
             start_after_key=state.get(cursor_key),
         )
         feed_results = report.get("feed_results") or []
