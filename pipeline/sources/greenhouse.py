@@ -109,6 +109,7 @@ def fetch_greenhouse_jobs(
 
     rows: list[dict[str, Any]] = []
     matching_rows = 0
+    matching_urls: set[str] = set()
     for job in jobs:
         if not isinstance(job, dict):
             continue
@@ -126,6 +127,8 @@ def fetch_greenhouse_jobs(
         if job_id is None:
             continue
         matching_rows += 1
+        if job.get("absolute_url"):
+            matching_urls.add(str(job["absolute_url"]).strip())
 
         if len(rows) < max_rows:
             rows.append(
@@ -159,4 +162,5 @@ def fetch_greenhouse_jobs(
         endpoint_url=endpoint_url,
         provider_rows_before_filters=len(jobs),
         matching_rows_before_limit=matching_rows,
+        matching_urls=frozenset(matching_urls),
     )

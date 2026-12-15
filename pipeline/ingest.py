@@ -576,9 +576,48 @@ class IngestionPipeline:
             return False
         if row_limit <= 0:
             return False
+        if fetch_result.matching_urls is not None:
+            return True  # every matching job is known, including those past the row cap
         if fetch_result.matching_rows_before_limit is not None:
             return fetch_result.matching_rows_before_limit <= row_limit
         return len(fetch_result.rows) < row_limit
+
+    def _take_down_disabled_feed_jobs(self, feeds: list[CompanyFeed], state: dict[str, str]) -> int:
+        """Deactivate the jobs of a feed that was switched off; once per feed.
+
+        A disabled feed is never fetched, so nothing else would ever remove its jobs. Skipped when an
+        enabled feed reads the same provider and company (e.g. betsson_greenhouse_v2), which owns them.
+        """
+        enabled_sources = {(feed.provider, feed.company_canonical) for feed in feeds if feed.enabled}
+        removed = 0
+        updates: dict[str, str] = {}
+        for feed in feeds:
+            if feed.enabled:
+                continue
+            cleared_key = self._feed_state_key(feed.feed_key, "disabled_cleared")
+            if str(state.get(cleared_key, "")).lower() == "true":
+                continue
+            try:
+                if (feed.provider, feed.company_canonical) not in enabled_sources:
+                    rows = self.storage.fetch_active_jobs_for_company_source(
+                        source_provider=feed.provider,
+                        source_company_key=feed.company_canonical,
+                    )
+                    ids = [int(row["id"]) for row in rows if row.get("id") is not None]
+                    if ids:
+                        removed_at = datetime.now(UTC).isoformat()
+                        self.storage.deactivate_jobs(ids, removed_at=removed_at)
+                        self.storage.insert_job_events(
+                            self._build_removed_events_from_existing(rows=rows, event_time=removed_at)
+                        )
+                        removed += len(ids)
+                updates[cleared_key] = "true"
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Could not take down jobs of disabled feed %s: %s", feed.feed_key, exc)
+        if updates:
+            self.storage.upsert_ingestion_state(updates)
+            state.update(updates)
+        return removed
 
     def _reconcile_missing_company_feed_jobs(
         self,
@@ -597,6 +636,7 @@ class IngestionPipeline:
             for job in current_jobs
             if str(job.get("source_url") or "").strip()
         }
+        current_urls |= {url.strip() for url in (fetch_result.matching_urls or ()) if url and url.strip()}
         active_rows = self.storage.fetch_active_jobs_for_company_source(
             source_provider=feed.provider,
             source_company_key=feed.company_canonical,
@@ -2185,9 +2225,11 @@ class IngestionPipeline:
                     self._feed_state_key(feed.feed_key, "last_success_at"),
                     self._feed_state_key(feed.feed_key, "last_http_status"),
                     self._feed_state_key(feed.feed_key, "last_attempt_at"),
+                    self._feed_state_key(feed.feed_key, "disabled_cleared"),
                 ]
             )
         state = self.storage.get_ingestion_state(feed_state_keys)
+        disabled_feed_jobs_removed = 0 if selected_keys else self._take_down_disabled_feed_jobs(feeds, state)
 
         if clear_auto_disable and feeds:
             now = datetime.now(UTC).isoformat()
@@ -2255,6 +2297,7 @@ class IngestionPipeline:
             possibly_truncated = (
                 int(fetch_result.http_requests) >= http_limit_for_feed
                 and fetch_result.matching_rows_before_limit is None
+                and not fetch_result.listing_complete
             )
             http_requests += int(fetch_result.http_requests)
             remaining_http -= int(fetch_result.http_requests)
@@ -2389,6 +2432,7 @@ class IngestionPipeline:
             "feeds_run": len(feed_results),
             "actual_failure_count": actual_failure_count,
             "auto_disabled_count": auto_disabled_count,
+            "disabled_feed_jobs_removed": disabled_feed_jobs_removed,
             "feed_results": feed_results,
         }
 
