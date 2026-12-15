@@ -7,6 +7,7 @@ import {
   saveCompanyScope,
   TARGET_COMPANIES,
   handCheckCompanies,
+  jobSectors,
   sectorLabel,
   targetCompanyFor,
 } from "@/lib/targetCompanies";
@@ -112,5 +113,46 @@ describe("F1 teams without a readable board", () => {
     expect(list.findIndex((company) => company.country === "XX")).toBeGreaterThan(
       list.map((company) => company.country).lastIndexOf("SE"),
     );
+  });
+});
+
+describe("domain sectors", () => {
+  it("has Food & farming and Security topics", () => {
+    expect(sectorLabel("food_agri")).toBe("Food & farming");
+    expect(sectorLabel("security")).toBe("Security");
+  });
+
+  it("labels the new domain companies", () => {
+    expect(targetCompanyFor({ company_canonical: "aira" })?.sectors).toContain("climate_energy");
+    expect(targetCompanyFor({ company_canonical: "oatly" })?.sectors).toContain("food_agri");
+    expect(targetCompanyFor({ company_canonical: "meela" })?.sectors).toContain("health");
+    expect(targetCompanyFor({ company_canonical: "hoxhunt" })?.sectors).toContain("security");
+    expect(targetCompanyFor({ company_canonical: "simucube" })?.sectors).toContain("sports_motorsport");
+    expect(targetCompanyFor({ company_canonical: "too good to go" })?.sectors).toContain("food_agri");
+    expect(targetCompanyFor({ company_canonical: "detectify" })?.sectors).toContain("security");
+  });
+
+  it("reads a domain from the title when the employer is unknown", () => {
+    expect(jobSectors({ company_canonical: "okänd ab", headline: "Backend Developer, Heat Pump Platform" })).toEqual(["climate_energy"]);
+    expect(jobSectors({ company_canonical: "x", headline: "Systemutvecklare till vertikal odling" })).toEqual(["food_agri"]);
+    expect(jobSectors({ company_canonical: "x", headline: "Software Engineer – Mental Health App" })).toEqual(["health"]);
+    expect(jobSectors({ company_canonical: "x", headline: "Data Engineer, Motorsport Telemetry" })).toEqual(["sports_motorsport"]);
+    expect(jobSectors({ company_canonical: "x", headline: "AI Security Engineer (LLM red teaming)" })).toEqual(["security"]);
+    expect(jobSectors({ company_canonical: "x", headline: "Fullstack Developer" })).toEqual([]);
+  });
+
+  it("does not read a domain from part of a word", () => {
+    expect(jobSectors({ company_canonical: "x", headline: "Sportswear e-commerce developer" })).toEqual([]);
+    expect(jobSectors({ company_canonical: "x", headline: "Solaris kernel engineer" })).toEqual([]);
+  });
+
+  it("combines the employer's sectors with the title's", () => {
+    expect(jobSectors({ company_canonical: "corti", headline: "Security Engineer" })).toEqual(["ai", "health", "security"]);
+  });
+
+  it("a topic chip keeps ads whose title is in that domain, from any employer", () => {
+    const scope = { mine: false, sectors: ["climate_energy" as const] };
+    expect(passesCompanyScope({ company_canonical: "okänd ab", headline: "Utvecklare inom förnybar energi" }, scope)).toBe(true);
+    expect(passesCompanyScope({ company_canonical: "okänd ab", headline: "Utvecklare" }, scope)).toBe(false);
   });
 });

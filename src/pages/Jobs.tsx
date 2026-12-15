@@ -70,7 +70,7 @@ import { SavedSearchMenu } from "@/components/explore/SavedSearchMenu";
 import { WhereMenu } from "@/components/explore/WhereMenu";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { fitSummary } from "@/lib/fitSummary";
-import { loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, targetCompanyFor, type CompanyScope } from "@/lib/targetCompanies";
+import { jobSectors, loadCompanyScope, passesCompanyScope, saveCompanyScope, sectorLabel, type CompanyScope } from "@/lib/targetCompanies";
 import { jobCountry, loadCountries, saveCountries, type CountryCode } from "@/lib/jobCountry";
 import { compareForOwner, selectTopPicks } from "@/lib/ownerRanking";
 import { jobVisa } from "@/lib/visaTier";
@@ -2321,8 +2321,8 @@ export default function Jobs() {
                           visa={jobVisa(job)}
                           pick={topPick(job)}
                           sectorLabel={(() => {
-                            const target = targetCompanyFor(job);
-                            return target ? sectorLabel(target.sectors[0]) : null;
+                            const [sector] = jobSectors(job);
+                            return sector ? sectorLabel(sector) : null;
                           })()}
                           isSelected={job.id === selectedId}
                           isSeen={seenJobIds.has(job.id)}
