@@ -39,6 +39,12 @@ class LeverLocationTests(unittest.TestCase):
         self.assertNotIn("location", params)
         self.assertEqual(params["_rows"], 1)
 
+    def test_feed_outside_the_nordics_does_not_ask_lever_to_filter(self) -> None:
+        # Paris, London and Berlin are all "XX"; sending ?location=Paris would hide London and Berlin.
+        params = self._params(("Paris", "London", "Berlin"))
+        self.assertNotIn("location", params)
+        self.assertEqual(params["_rows"], 0)  # Copenhagen is outside these filters
+
     def test_city_feed_still_uses_the_server_filter(self) -> None:
         self.assertEqual(self._params(("Stockholm", "Sweden"))["location"], "Stockholm")
 
