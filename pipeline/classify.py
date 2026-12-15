@@ -246,6 +246,7 @@ SENIOR_PATTERNS: tuple[str, ...] = (
     r"\blead\b",
     r"\bprincipal\b",
     r"\bstaff engineer\b",
+    r"\bstaff (?:[\w-]+ ){1,2}(?:engineer|developer|scientist)\b",
     r"\barchitect\b",
     r"\bexperienced\b",
     r"\bexpert\b",
@@ -565,9 +566,25 @@ def _freshness_days(published_at: Any) -> int | None:
     return max(0, int(delta.total_seconds() // 86400))
 
 
+_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "ett": 1, "en": 1, "två": 2, "tva": 2, "tre": 3, "fyra": 4, "fem": 5, "sex": 6, "sju": 7, "åtta": 8, "nio": 9, "tio": 10,
+}
+# "Five years", "four (4) years", "fem års": a number word right before years/år becomes a digit.
+_NUMBER_WORD_BEFORE_YEARS = re.compile(
+    r"\b(" + "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True)) + r")\b(?:\s*\(\d{1,2}\))?(?=\s*\+?\s*(?:years?|års?)\b)",
+    re.IGNORECASE,
+)
+
+
+def _digits_for_number_words(text: str) -> str:
+    return _NUMBER_WORD_BEFORE_YEARS.sub(lambda match: str(_NUMBER_WORDS[match.group(1).lower()]), text)
+
+
 def _extract_years_required(text: str) -> int | None:
     if _matches(NO_EXPERIENCE_PATTERNS, text) > 0:
         return 0
+    text = _digits_for_number_words(text)
     years: list[int] = []
     for pattern in YEARS_PATTERNS:
         for match in pattern.finditer(text):
@@ -609,6 +626,11 @@ def _detect_career_stage(
         return "senior", 0.90
     if junior_headline_hits > 0:
         return "junior", 0.85
+    # Stated years outrank "junior" in the text, which is often "you will mentor junior engineers".
+    if years_required_min is not None and years_required_min >= 5:
+        return "senior", 0.80
+    if years_required_min is not None and years_required_min >= 3:
+        return "mid", 0.75
     if junior_text_hits > 0 and senior_text_hits == 0:
         return "junior", 0.80
     if _matches(MID_PATTERNS, text) > 0:
