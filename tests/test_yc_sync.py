@@ -131,7 +131,15 @@ class WebsiteSchemeTests(unittest.TestCase):
     def test_non_http_website_is_dropped(self) -> None:
         row = yc_sync.map_company({**RAW, "website": "javascript:alert(1)"})
         assert row is not None
-        self.assertIsNone(row["website"])
+        # startups.website is NOT NULL DEFAULT '': a dropped website must be "", never None.
+        self.assertEqual(row["website"], "")
+        self.assertEqual(row["domain"], "")
+
+    def test_missing_website_is_empty_string(self) -> None:
+        for value in (None, "", "   "):
+            row = yc_sync.map_company({**RAW, "website": value})
+            assert row is not None
+            self.assertEqual(row["website"], "")
 
     def test_http_website_is_kept(self) -> None:
         row = yc_sync.map_company(RAW)
