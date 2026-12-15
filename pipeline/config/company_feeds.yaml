@@ -4612,3 +4612,1285 @@ feeds:
     priority: 150
     location_filters: [Vienna, Wien, Austria, Munich, Leipzig, Germany, Ljubljana, Slovenia, Tallinn, Estonia]
     keywords_any: [engineer, developer, software, data, machine learning, graduate, new grad, junior, trainee]
+  # VC + YC sweep (2026-12-15): recently funded EU startups from YC Europe and 40+ VC portfolios whose own
+  # job boards had EU tech openings with a visa route (any-employer permit, or NL/UK sponsor register).
+
+  - feed_key: celonis_greenhouse
+    display_name: Celonis
+    provider: greenhouse
+    slug_or_url: celonis
+    company_canonical: celonis
+    enabled: true  # curated; ES:20 DE:19 GB:13 FR:5 NL:4 DK:3; 23 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Spain, Madrid, Barcelona, Valencia, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, France, Paris, Lyon, Toulouse, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Denmark, Copenhagen, Aarhus, Odense, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: isaraerospace_greenhouse
+    display_name: Isar Aerospace
+    provider: greenhouse
+    slug_or_url: isaraerospace
+    company_canonical: isar aerospace
+    enabled: true  # Vsquared; curated; DE:44 SE:4; 30 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: imc_greenhouse
+    display_name: IMC Trading
+    provider: greenhouse
+    slug_or_url: imc
+    company_canonical: imc trading
+    enabled: true  # curated; NL:7 GB:5 DK:4; 14 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Denmark, Copenhagen, Aarhus, Odense]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: gitlab_greenhouse
+    display_name: GitLab
+    provider: greenhouse
+    slug_or_url: gitlab
+    company_canonical: gitlab
+    enabled: true  # Inkef; GB:21 EU:7 DE:3 NL:2 SE:1; 12 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: elastic_greenhouse
+    display_name: Elastic
+    provider: greenhouse
+    slug_or_url: elastic
+    company_canonical: elastic
+    enabled: true  # curated; ES:21 PT:18 IE:17 GB:15 EU:13 NO:9 DE:2 NL:1; 14 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Spain, Madrid, Barcelona, Valencia, Portugal, Lisbon, Lisboa, Porto, Ireland, Dublin, Cork, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb, Norway, Oslo, Bergen, Trondheim, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: neat_teamtailor
+    display_name: Neat
+    provider: teamtailor
+    slug_or_url: neat
+    company_canonical: neat
+    enabled: true  # curated; NO:3 GB:2 SE:1; 5 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Norway, Oslo, Bergen, Trondheim, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: scandit_greenhouse
+    display_name: Scandit
+    provider: greenhouse
+    slug_or_url: scandit
+    company_canonical: scandit
+    enabled: true  # curated; FI:5; 3 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: spektr_greenhouse
+    display_name: Spektr
+    provider: greenhouse
+    slug_or_url: spektr
+    company_canonical: spektr
+    enabled: true  # Seedcamp; DK:3 GB:1; 4 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Denmark, Copenhagen, Aarhus, Odense, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: cambio_teamtailor
+    display_name: Cambio
+    provider: teamtailor
+    slug_or_url: cambio
+    company_canonical: cambio
+    enabled: true  # curated; SE:4; 3 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: centiro_teamtailor
+    display_name: Centiro
+    provider: teamtailor
+    slug_or_url: centiro
+    company_canonical: centiro
+    enabled: true  # curated; SE:3; 3 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: starship_teamtailor
+    display_name: Starship
+    provider: teamtailor
+    slug_or_url: starship
+    company_canonical: starship
+    enabled: true  # curated; FI:1 EU:1; 2 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: pandektes_ashby
+    display_name: Pandektes
+    provider: ashby
+    slug_or_url: pandektes
+    company_canonical: pandektes
+    enabled: true  # curated; DK:1; 1 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Denmark, Copenhagen, Aarhus, Odense]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: bambuser_teamtailor
+    display_name: Bambuser
+    provider: teamtailor
+    slug_or_url: bambuser
+    company_canonical: bambuser
+    enabled: true  # curated; SE:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: vipps_teamtailor
+    display_name: Vipps
+    provider: teamtailor
+    slug_or_url: vipps
+    company_canonical: vipps
+    enabled: true  # curated; NO:1; 1 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Norway, Oslo, Bergen, Trondheim]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: fishbrain_teamtailor
+    display_name: Fishbrain
+    provider: teamtailor
+    slug_or_url: fishbrain
+    company_canonical: fishbrain
+    enabled: true  # Industrifonden; Seedcamp; SE:1; 1 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: capaloai_teamtailor
+    display_name: Capalo AI
+    provider: teamtailor
+    slug_or_url: capaloai
+    company_canonical: capalo ai
+    enabled: true  # Heartcore; FI:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: doneservices_teamtailor
+    display_name: Done Services
+    provider: teamtailor
+    slug_or_url: doneservices
+    company_canonical: done services
+    enabled: true  # Antler Nordics; SE:1; 1 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: curifylabs_teamtailor
+    display_name: Curify Labs
+    provider: teamtailor
+    slug_or_url: curifylabs
+    company_canonical: curify labs
+    enabled: true  # Lifeline; FI:1; 1 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: hyperionrobotics_teamtailor
+    display_name: Hyperion Robotics
+    provider: teamtailor
+    slug_or_url: hyperionrobotics
+    company_canonical: hyperion robotics
+    enabled: true  # Lifeline; FI:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: siteimprove_lever
+    display_name: Siteimprove
+    provider: lever
+    slug_or_url: https://api.eu.lever.co/v0/postings/siteimprove
+    company_canonical: siteimprove
+    enabled: true  # curated; DK:4; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Copenhagen, Denmark, Aarhus, Odense]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: queueit_teamtailor
+    display_name: Queue-it
+    provider: teamtailor
+    slug_or_url: queueit
+    company_canonical: queue-it
+    enabled: true  # curated; DK:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Denmark, Copenhagen, Aarhus, Odense]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: gelato_ashby
+    display_name: Gelato
+    provider: ashby
+    slug_or_url: gelato
+    company_canonical: gelato
+    enabled: true  # curated; SE:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: meruhealth_greenhouse
+    display_name: Meru Health
+    provider: greenhouse
+    slug_or_url: meruhealth
+    company_canonical: meru health
+    enabled: true  # Lifeline; YC Summer 2018; FI:1; 0 non-senior tech roles at probe
+    priority: 124
+    location_filters: [Finland, Helsinki, Espoo, Tampere, Oulu]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: stripe_greenhouse
+    display_name: Stripe
+    provider: greenhouse
+    slug_or_url: stripe
+    company_canonical: stripe
+    enabled: true  # curated; IE:19 GB:11 ES:5 FR:2 NL:1 DE:1; 22 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Spain, Madrid, Barcelona, Valencia, France, Paris, Lyon, Toulouse, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: anthropic_greenhouse
+    display_name: Anthropic
+    provider: greenhouse
+    slug_or_url: anthropic
+    company_canonical: anthropic
+    enabled: true  # Point Nine; GB:30 FR:4 DE:2; 17 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, France, Paris, Lyon, Toulouse, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: deliveroo_greenhouse
+    display_name: Deliveroo
+    provider: greenhouse
+    slug_or_url: deliveroo
+    company_canonical: deliveroo
+    enabled: true  # Hummingbird; GB:37 DE:1; 12 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: marvelfusion_greenhouse
+    display_name: Marvel Fusion
+    provider: greenhouse
+    slug_or_url: marvelfusion
+    company_canonical: marvel fusion
+    enabled: true  # curated; DE:14; 8 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: pigment_lever
+    display_name: Pigment
+    provider: lever
+    slug_or_url: pigment
+    company_canonical: pigment
+    enabled: true  # curated; FR:11 GB:8 DE:1; 9 non-senior tech roles at probe
+    priority: 128
+    location_filters: [France, Paris, Lyon, Toulouse, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: sereact_ashby
+    display_name: Sereact
+    provider: ashby
+    slug_or_url: sereact
+    company_canonical: sereact
+    enabled: true  # curated; DE:11; 6 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: doctolib_ashby
+    display_name: Doctolib
+    provider: ashby
+    slug_or_url: doctolib
+    company_canonical: doctolib
+    enabled: true  # curated; FR:24 DE:12 NL:2; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [France, Paris, Lyon, Toulouse, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: taktile_ashby
+    display_name: Taktile
+    provider: ashby
+    slug_or_url: taktile
+    company_canonical: taktile
+    enabled: true  # Visionaries Club; DE:12; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: enpal_ashby
+    display_name: Enpal
+    provider: ashby
+    slug_or_url: enpal
+    company_canonical: enpal
+    enabled: true  # curated; DE:4; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: mollie_ashby
+    display_name: Mollie
+    provider: ashby
+    slug_or_url: mollie
+    company_canonical: mollie
+    enabled: true  # curated; NL:4 PT:3; 5 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Portugal, Lisbon, Lisboa, Porto]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: kpler_lever
+    display_name: Kpler
+    provider: lever
+    slug_or_url: kpler
+    company_canonical: kpler
+    enabled: true  # curated; GB:17 FR:3 DE:1; 9 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, France, Paris, Lyon, Toulouse, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: monumental_ashby
+    display_name: Monumental
+    provider: ashby
+    slug_or_url: monumental
+    company_canonical: monumental
+    enabled: true  # Hummingbird; NL:9; 9 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: bitpanda_greenhouse
+    display_name: Bitpanda
+    provider: greenhouse
+    slug_or_url: bitpanda
+    company_canonical: bitpanda
+    enabled: true  # curated; AT:3 ES:1; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Austria, Vienna, Wien, Graz, Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: netbird_ashby
+    display_name: NetBird
+    provider: ashby
+    slug_or_url: netbird
+    company_canonical: netbird
+    enabled: true  # Antler Nordics; DE:9; 8 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: personio_personio
+    display_name: Personio
+    provider: personio
+    slug_or_url: personio
+    company_canonical: personio
+    enabled: true  # Picus; Visionaries Club; curated; DE:15 GB:1; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: flowtraders_greenhouse
+    display_name: Flow Traders
+    provider: greenhouse
+    slug_or_url: flowtraders
+    company_canonical: flow traders
+    enabled: true  # curated; NL:7; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: aidence_recruitee
+    display_name: Aidence
+    provider: recruitee
+    slug_or_url: aidence
+    company_canonical: aidence
+    enabled: true  # Inkef; curated; NL:7 DE:2 FR:1; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, France, Paris, Lyon, Toulouse, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: andercore_ashby
+    display_name: Andercore
+    provider: ashby
+    slug_or_url: andercore
+    company_canonical: andercore
+    enabled: true  # Project A; DE:6; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: comena_ashby
+    display_name: Comena
+    provider: ashby
+    slug_or_url: comena
+    company_canonical: comena
+    enabled: true  # YC Summer 2025; DE:2; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: langchain_ashby
+    display_name: LangChain
+    provider: ashby
+    slug_or_url: langchain
+    company_canonical: langchain
+    enabled: true  # Frontline; GB:9 EU:1 NL:1; 5 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: plancraft_ashby
+    display_name: Plancraft
+    provider: ashby
+    slug_or_url: plancraft
+    company_canonical: plancraft
+    enabled: true  # curated; DE:3; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: fairphone_personio
+    display_name: Fairphone
+    provider: personio
+    slug_or_url: fairphone
+    company_canonical: fairphone
+    enabled: true  # curated; NL:4; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: pasqal_teamtailor
+    display_name: Pasqal
+    provider: teamtailor
+    slug_or_url: pasqal
+    company_canonical: pasqal
+    enabled: true  # curated; FR:5 DE:1; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [France, Paris, Lyon, Toulouse, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: intercom_greenhouse
+    display_name: Intercom
+    provider: greenhouse
+    slug_or_url: intercom
+    company_canonical: intercom
+    enabled: true  # curated; IE:23 GB:14 DE:7; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: prolific_greenhouse
+    display_name: Prolific
+    provider: greenhouse
+    slug_or_url: prolific
+    company_canonical: prolific
+    enabled: true  # YC Summer 2019; GB:6 AT:1; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Austria, Vienna, Wien, Graz]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: zeit_ai_ashby
+    display_name: Zeit AI
+    provider: ashby
+    slug_or_url: zeit-ai
+    company_canonical: zeit ai
+    enabled: true  # YC Summer 2024; DE:3; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: se3_ashby
+    display_name: SE3 Labs
+    provider: ashby
+    slug_or_url: se3
+    company_canonical: se3 labs
+    enabled: true  # Seedcamp; DE:6; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: qorelo_ashby
+    display_name: Qorelo
+    provider: ashby
+    slug_or_url: qorelo
+    company_canonical: qorelo
+    enabled: true  # Antler Nordics; DE:4; 4 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: robco_ashby
+    display_name: Robco
+    provider: ashby
+    slug_or_url: robco
+    company_canonical: robco
+    enabled: true  # curated; DE:10; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: sumup_greenhouse
+    display_name: SumUp
+    provider: greenhouse
+    slug_or_url: sumup
+    company_canonical: sumup
+    enabled: true  # curated; DE:15 EU:1 ES:1; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb, Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: gostudent_greenhouse
+    display_name: Gostudent
+    provider: greenhouse
+    slug_or_url: gostudent
+    company_canonical: gostudent
+    enabled: true  # curated; DE:1 ES:1 AT:1; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Spain, Madrid, Barcelona, Valencia, Austria, Vienna, Wien, Graz, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: qblox_recruitee
+    display_name: Qblox
+    provider: recruitee
+    slug_or_url: qblox
+    company_canonical: qblox
+    enabled: true  # curated; NL:10; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: tomtom_lever
+    display_name: TomTom
+    provider: lever
+    slug_or_url: https://api.eu.lever.co/v0/postings/tomtom
+    company_canonical: tomtom
+    enabled: true  # curated; NL:6 ES:5; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: rohlik_ashby
+    display_name: Rohlik
+    provider: ashby
+    slug_or_url: rohlik
+    company_canonical: rohlik
+    enabled: true  # curated; DE:3 EU:1; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: kombo_ashby
+    display_name: Kombo
+    provider: ashby
+    slug_or_url: kombo
+    company_canonical: kombo
+    enabled: true  # YC Summer 2022; DE:4; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: telli_ashby
+    display_name: Telli
+    provider: ashby
+    slug_or_url: telli
+    company_canonical: telli
+    enabled: true  # YC Fall 2024; DE:3; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: microagi_ashby
+    display_name: MicroAGI
+    provider: ashby
+    slug_or_url: microagi
+    company_canonical: microagi
+    enabled: true  # Hummingbird; DE:4; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: peec_ashby
+    display_name: Peec
+    provider: ashby
+    slug_or_url: peec
+    company_canonical: peec
+    enabled: true  # Antler Nordics; DE:9; 3 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: wandelbots_personio
+    display_name: Wandelbots
+    provider: personio
+    slug_or_url: wandelbots
+    company_canonical: wandelbots
+    enabled: true  # curated; DE:5; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: contentful_greenhouse
+    display_name: Contentful
+    provider: greenhouse
+    slug_or_url: contentful
+    company_canonical: contentful
+    enabled: true  # curated; GB:1 IE:1 DE:1; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Ireland, Dublin, Cork, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: polarsteps_ashby
+    display_name: Polarsteps
+    provider: ashby
+    slug_or_url: polarsteps
+    company_canonical: polarsteps
+    enabled: true  # Inkef; curated; NL:5; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: babbel_ashby
+    display_name: Babbel
+    provider: ashby
+    slug_or_url: babbel
+    company_canonical: babbel
+    enabled: true  # curated; DE:5; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: bunq_recruitee
+    display_name: Bunq
+    provider: recruitee
+    slug_or_url: bunq
+    company_canonical: bunq
+    enabled: true  # curated; NL:2; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: docplanner_ashby
+    display_name: Docplanner
+    provider: ashby
+    slug_or_url: docplanner
+    company_canonical: docplanner
+    enabled: true  # curated; ES:5 EU:4 NL:1 DE:1; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Spain, Madrid, Barcelona, Valencia, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb, Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: voize_ashby
+    display_name: Voize
+    provider: ashby
+    slug_or_url: voize
+    company_canonical: voize
+    enabled: true  # YC Winter 2022; DE:7 EU:4; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: finto_ashby
+    display_name: Finto
+    provider: ashby
+    slug_or_url: finto
+    company_canonical: finto
+    enabled: true  # YC Summer 2025; DE:2; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: astronomer_ashby
+    display_name: Astronomer
+    provider: ashby
+    slug_or_url: astronomer
+    company_canonical: astronomer
+    enabled: true  # Frontline; IE:2 GB:2; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: vanta_ashby
+    display_name: Vanta
+    provider: ashby
+    slug_or_url: vanta
+    company_canonical: vanta
+    enabled: true  # Frontline; GB:2 IE:1; 2 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Ireland, Dublin, Cork]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: buena_ashby
+    display_name: Buena
+    provider: ashby
+    slug_or_url: buena
+    company_canonical: buena
+    enabled: true  # curated; DE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: knowunity_ashby
+    display_name: Knowunity
+    provider: ashby
+    slug_or_url: knowunity
+    company_canonical: knowunity
+    enabled: true  # Project A; curated; DE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: tanso_personio
+    display_name: Tanso
+    provider: personio
+    slug_or_url: tanso
+    company_canonical: tanso
+    enabled: true  # Picus; curated; DE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: kinexon_greenhouse
+    display_name: Kinexon
+    provider: greenhouse
+    slug_or_url: kinexon
+    company_canonical: kinexon
+    enabled: true  # curated; DE:8; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: moss_ashby
+    display_name: Moss
+    provider: ashby
+    slug_or_url: moss
+    company_canonical: moss
+    enabled: true  # curated; EU:2 DE:2; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: prewave_personio
+    display_name: Prewave
+    provider: personio
+    slug_or_url: prewave
+    company_canonical: prewave
+    enabled: true  # curated; AT:3; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Austria, Vienna, Wien, Graz]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: staffbase_greenhouse
+    display_name: Staffbase
+    provider: greenhouse
+    slug_or_url: staffbase
+    company_canonical: staffbase
+    enabled: true  # curated; DE:5 GB:2; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: paddle_ashby
+    display_name: Paddle
+    provider: ashby
+    slug_or_url: paddle
+    company_canonical: paddle
+    enabled: true  # curated; IE:4; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: mercura_ashby
+    display_name: Mercura
+    provider: ashby
+    slug_or_url: mercura
+    company_canonical: mercura
+    enabled: true  # YC Winter 2025; DE:4; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: kyrall_ashby
+    display_name: Kyrall
+    provider: ashby
+    slug_or_url: kyrall
+    company_canonical: kyrall
+    enabled: true  # Project A; DE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: insify_lever
+    display_name: Insify
+    provider: lever
+    slug_or_url: insify
+    company_canonical: insify
+    enabled: true  # Frontline; Visionaries Club; NL:4; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Netherlands, Amsterdam, Rotterdam, Utrecht, Eindhoven, Delft]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: vercel_greenhouse
+    display_name: Vercel
+    provider: greenhouse
+    slug_or_url: vercel
+    company_canonical: vercel
+    enabled: true  # Antler Nordics; DE:3 GB:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: sentry_ashby
+    display_name: Sentry
+    provider: ashby
+    slug_or_url: sentry
+    company_canonical: sentry
+    enabled: true  # Antler Nordics; AT:2; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Austria, Vienna, Wien, Graz]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: attio_ashby
+    display_name: Attio
+    provider: ashby
+    slug_or_url: attio
+    company_canonical: attio
+    enabled: true  # Point Nine; GB:8 DE:3; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Germany, Deutschland, Berlin, Munich, München, Hamburg, Frankfurt, Cologne, Köln, Stuttgart, Leipzig, Karlsruhe, Dresden, European Union]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: kota_ashby
+    display_name: Kota
+    provider: ashby
+    slug_or_url: kota
+    company_canonical: kota
+    enabled: true  # Frontline; IE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: qualio_greenhouse
+    display_name: Qualio
+    provider: greenhouse
+    slug_or_url: qualio
+    company_canonical: qualio
+    enabled: true  # Frontline; IE:1; 1 non-senior tech roles at probe
+    priority: 128
+    location_filters: [Ireland, Dublin, Cork]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: prima_lever
+    display_name: Prima
+    provider: lever
+    slug_or_url: https://api.eu.lever.co/v0/postings/prima
+    company_canonical: prima
+    enabled: true  # Picus; ES:16 GB:16; 26 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Spain, Madrid, Barcelona, Valencia, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: alan_ashby
+    display_name: Alan
+    provider: ashby
+    slug_or_url: alan
+    company_canonical: alan
+    enabled: true  # curated; ES:13 FR:11; 19 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Spain, Madrid, Barcelona, Valencia, France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: proton_greenhouse
+    display_name: Proton
+    provider: greenhouse
+    slug_or_url: proton
+    company_canonical: proton
+    enabled: true  # curated; ES:11 FR:9 GB:5; 15 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Spain, Madrid, Barcelona, Valencia, France, Paris, Lyon, Toulouse, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: granola_ashby
+    display_name: Granola
+    provider: ashby
+    slug_or_url: granola
+    company_canonical: granola
+    enabled: true  # curated; GB:9; 8 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: nexthink_smartrecruiters
+    display_name: Nexthink
+    provider: smartrecruiters
+    slug_or_url: nexthink
+    company_canonical: nexthink
+    enabled: true  # curated; ES:9; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: solveintelligence_ashby
+    display_name: Solve Intelligence
+    provider: ashby
+    slug_or_url: solveintelligence
+    company_canonical: solve intelligence
+    enabled: true  # Visionaries Club; YC Summer 2023; GB:6; 6 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: circuithub_ashby
+    display_name: CircuitHub
+    provider: ashby
+    slug_or_url: circuithub
+    company_canonical: circuithub
+    enabled: true  # YC Winter 2012; GB:9; 9 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: mytos_lever
+    display_name: Mytos
+    provider: lever
+    slug_or_url: mytos
+    company_canonical: mytos
+    enabled: true  # YC Summer 2018; GB:5; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: backmarket_ashby
+    display_name: Back Market
+    provider: ashby
+    slug_or_url: backmarket
+    company_canonical: back market
+    enabled: true  # curated; FR:8 ES:5; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse, Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: dexory_greenhouse
+    display_name: Dexory
+    provider: greenhouse
+    slug_or_url: dexory
+    company_canonical: dexory
+    enabled: true  # curated; GB:3; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: beparallel_ashby
+    display_name: Parallel (beparallel)
+    provider: ashby
+    slug_or_url: beparallel
+    company_canonical: parallel (beparallel)
+    enabled: true  # YC Winter 2024; FR:5; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: monzo_greenhouse
+    display_name: Monzo
+    provider: greenhouse
+    slug_or_url: monzo
+    company_canonical: monzo
+    enabled: true  # curated; GB:19 ES:5; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: lendurai_teamtailor
+    display_name: Lendurai
+    provider: teamtailor
+    slug_or_url: lendurai
+    company_canonical: lendurai
+    enabled: true  # Vsquared; EU:5; 5 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: arq_ashby
+    display_name: Arq
+    provider: ashby
+    slug_or_url: arq
+    company_canonical: arq
+    enabled: true  # YC Summer 2021; GB:6 EU:3; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: meticulous_ashby
+    display_name: Meticulous
+    provider: ashby
+    slug_or_url: meticulous
+    company_canonical: meticulous
+    enabled: true  # YC Summer 2021; GB:4; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: conveo_ashby
+    display_name: Conveo
+    provider: ashby
+    slug_or_url: conveo
+    company_canonical: conveo
+    enabled: true  # YC Summer 2024; GB:2; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: fluidstack_ashby
+    display_name: Fluidstack
+    provider: ashby
+    slug_or_url: fluidstack
+    company_canonical: fluidstack
+    enabled: true  # Seedcamp; GB:4; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: linkup_ashby
+    display_name: Linkup
+    provider: ashby
+    slug_or_url: linkup
+    company_canonical: linkup
+    enabled: true  # Seedcamp; FR:8; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: nexcade_ashby
+    display_name: Nexcade
+    provider: ashby
+    slug_or_url: nexcade
+    company_canonical: nexcade
+    enabled: true  # Project A; GB:4; 4 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: wayflyer_ashby
+    display_name: Wayflyer
+    provider: ashby
+    slug_or_url: wayflyer
+    company_canonical: wayflyer
+    enabled: true  # curated; EU:3; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: griffin_ashby
+    display_name: Griffin
+    provider: ashby
+    slug_or_url: griffin
+    company_canonical: griffin
+    enabled: true  # Seedcamp; GB:3; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: prelude_ashby
+    display_name: Prelude
+    provider: ashby
+    slug_or_url: prelude
+    company_canonical: prelude
+    enabled: true  # Seedcamp; FR:4; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: rerun_ashby
+    display_name: Rerun
+    provider: ashby
+    slug_or_url: rerun
+    company_canonical: rerun
+    enabled: true  # Seedcamp; EU:3; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: helmguard_ashby
+    display_name: Helmguard
+    provider: ashby
+    slug_or_url: helmguard
+    company_canonical: helmguard
+    enabled: true  # Frontline; GB:3; 3 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: pliant_ashby
+    display_name: Pliant
+    provider: ashby
+    slug_or_url: pliant
+    company_canonical: pliant
+    enabled: true  # curated; EU:4; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: feedzai_greenhouse
+    display_name: Feedzai
+    provider: greenhouse
+    slug_or_url: feedzai
+    company_canonical: feedzai
+    enabled: true  # curated; PT:5; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Portugal, Lisbon, Lisboa, Porto]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: duffel_ashby
+    display_name: Duffel
+    provider: ashby
+    slug_or_url: duffel
+    company_canonical: duffel
+    enabled: true  # YC Summer 2018; GB:3; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: orbital_ashby
+    display_name: Orbital
+    provider: ashby
+    slug_or_url: orbital
+    company_canonical: orbital
+    enabled: true  # Seedcamp; GB:3; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: monese_teamtailor
+    display_name: Monese
+    provider: teamtailor
+    slug_or_url: monese
+    company_canonical: monese
+    enabled: true  # Seedcamp; GB:1 EU:1; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: meetdavis_ashby
+    display_name: Davis
+    provider: ashby
+    slug_or_url: meetdavis
+    company_canonical: davis
+    enabled: true  # Heartcore; FR:3; 2 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: alice_bob_lever
+    display_name: Alice & Bob
+    provider: lever
+    slug_or_url: alice-bob
+    company_canonical: alice & bob
+    enabled: true  # curated; FR:5; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: algolia_greenhouse
+    display_name: Algolia
+    provider: greenhouse
+    slug_or_url: algolia
+    company_canonical: algolia
+    enabled: true  # Point Nine; YC Winter 2014; curated; FR:5 GB:3; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse, United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: flohealth_greenhouse
+    display_name: Flo Health
+    provider: greenhouse
+    slug_or_url: flohealth
+    company_canonical: flo health
+    enabled: true  # curated; GB:6 EU:3; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: wise_smartrecruiters
+    display_name: Wise
+    provider: smartrecruiters
+    slug_or_url: wise
+    company_canonical: wise
+    enabled: true  # Seedcamp; curated; GB:16 EU:11; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh, Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: humaans_ashby
+    display_name: Humaans
+    provider: ashby
+    slug_or_url: humaans
+    company_canonical: humaans
+    enabled: true  # Frontline; YC Winter 2021; GB:2; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: enode_ashby
+    display_name: Enode
+    provider: ashby
+    slug_or_url: enode
+    company_canonical: enode
+    enabled: true  # YC Winter 2021; EU:4; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Europe, European Union, EMEA, Poland, Warsaw, Estonia, Tallinn, Lithuania, Vilnius, Czechia, Prague, Croatia, Zagreb]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: 9fin_ashby
+    display_name: 9fin
+    provider: ashby
+    slug_or_url: 9fin
+    company_canonical: 9fin
+    enabled: true  # Fly Ventures; Seedcamp; GB:10; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: lodgify_lever
+    display_name: Lodgify
+    provider: lever
+    slug_or_url: lodgify
+    company_canonical: lodgify
+    enabled: true  # Seedcamp; ES:3; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [Spain, Madrid, Barcelona, Valencia]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: uncovr_ashby
+    display_name: Uncovr
+    provider: ashby
+    slug_or_url: uncovr
+    company_canonical: uncovr
+    enabled: true  # Seedcamp; FR:4; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: waniwani_ashby
+    display_name: Waniwani
+    provider: ashby
+    slug_or_url: waniwani
+    company_canonical: waniwani
+    enabled: true  # Seedcamp; FR:1; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [France, Paris, Lyon, Toulouse]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  - feed_key: geniussports_greenhouse
+    display_name: Genius Sports
+    provider: greenhouse
+    slug_or_url: geniussports
+    company_canonical: genius sports
+    enabled: true  # Frontline; GB:1; 1 non-senior tech roles at probe
+    priority: 134
+    location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
+    keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
