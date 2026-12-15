@@ -183,6 +183,86 @@ skills:
     - machine learning
     - data engineering
 
+# Domains the owner wants to work in. An ad for a tech role that mentions one of these (whole
+# words, headline or description) gets domain_interest_weight added to its score.
+domain_interests:
+  # climate, environment, pollution, heat, energy
+  - climate
+  - klimat
+  - climate tech
+  - emissions
+  - utsläpp
+  - carbon
+  - decarbonisation
+  - decarbonization
+  - pollution
+  - air quality
+  - luftkvalitet
+  - renewable energy
+  - förnybar energi
+  - solar
+  - solenergi
+  - wind power
+  - vindkraft
+  - battery
+  - batterier
+  - energy storage
+  - power grid
+  - elnät
+  - smart grid
+  - heat pump
+  - heat pumps
+  - värmepump
+  - värmepumpar
+  - district heating
+  - fjärrvärme
+  - hydrogen
+  - vätgas
+  - ev charging
+  - electrification
+  - elektrifiering
+  - recycling
+  - circular economy
+  # farming and food
+  - agritech
+  - agtech
+  - foodtech
+  - food tech
+  - food waste
+  - matsvinn
+  - hydroponic
+  - hydroponics
+  - vertical farming
+  - precision agriculture
+  - jordbruk
+  - aquaculture
+  # healthcare and mental health
+  - healthtech
+  - health tech
+  - medtech
+  - digital health
+  - mental health
+  - psykisk hälsa
+  - digital therapy
+  - patients
+  - clinicians
+  # sport and motorsport
+  - sports tech
+  - sports analytics
+  - tennis
+  - padel
+  - motorsport
+  - formula 1
+  - racing
+  - sim racing
+  - athletes
+  # AI security
+  - ai security
+  - ai safety
+  - llm security
+  - red teaming
+  - adversarial
+
 company_maps:
   tiers_file: company_tiers.yaml
   aliases_file: company_aliases.yaml
@@ -226,6 +306,7 @@ scoring:
   remote_weight: 6
   fresh_weight: 8
   stretch_weight: 4
+  domain_interest_weight: 5
   senior_penalty: 34
   years_3plus_penalty: 28
   swedish_required_penalty: 22

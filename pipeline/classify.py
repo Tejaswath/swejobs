@@ -843,6 +843,11 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         _add_reason(reason_codes, "missing_skill_stretch")
         relevance_score += scoring.get("stretch_weight", 0)
 
+    domain_pattern = profile.domain_interest_pattern
+    if role_family != "noise" and domain_pattern is not None and domain_pattern.search(text):
+        _add_reason(reason_codes, "domain_interest")
+        relevance_score += scoring.get("domain_interest_weight", 0)
+
     if is_grad_program:
         _add_reason(reason_codes, "grad_program_detected")
         if trainee_hits > 0:
