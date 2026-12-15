@@ -49,6 +49,12 @@ class FeedFetchResult:
     provider_status: str | None = None
     provider_rows_before_filters: int | None = None
     matching_rows_before_limit: int | None = None
+    # True when the fetch read the provider's whole listing (last page reached), even if it used
+    # every request it was allowed: a complete listing can be reconciled.
+    listing_complete: bool = False
+    # Source URLs of every job that matched the feed's filters, including those past the row cap,
+    # so jobs beyond the cap are not mistaken for closed ones.
+    matching_urls: frozenset[str] | None = None
 
 
 def error_indicates_dns_failure(message: str | None) -> bool:
