@@ -40,8 +40,9 @@ def _request_lever_json(feed: CompanyFeed, *, timeout_seconds: int) -> tuple[Any
     )
     params: dict[str, Any] = {"mode": "json"}
     # Lever matches ?location= exactly, so a feed spanning several countries filters on our side only.
+    # Places outside the Nordics all map to "XX", so they never count as one country.
     countries = {country_of_location(place) for place in feed.location_filters}
-    if feed.location_filters and len(countries) <= 1:
+    if feed.location_filters and len(countries) <= 1 and "XX" not in countries:
         params["location"] = feed.location_filters[0]
 
     def _do_request() -> requests.Response:

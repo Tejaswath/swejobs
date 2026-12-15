@@ -26,7 +26,7 @@ jobs:
       JOBTECH_API_KEY: ${{ secrets.JOBTECH_API_KEY }}
       WORKER_MODE: ats_only
       ENABLE_COMPANY_FEEDS: "true"
-      ATS_SYNC_HTTP_BUDGET: "160"
+      ATS_SYNC_HTTP_BUDGET: "220"
       ATS_SYNC_ROW_BUDGET: "2000"
       JOBTECH_TOPUP_ENABLED: "true"
       JOBTECH_TOPUP_LIMIT: "100"
