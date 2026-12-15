@@ -1,5 +1,8 @@
 import { effectiveCareerStage, numberValue, type EligibilityJob } from "@/lib/jobEligibility";
 
+const SENIOR_TITLE = /\b(senior|sr\.?|lead|principal|staff|architect|head of|director|expert|experienced|erfaren|erfarna|flerårig)\b/i;
+const SENIOR_STAGES = new Set(["senior", "lead", "staff", "principal"]);
+
 export type RankingJob = EligibilityJob & {
   id?: unknown;
   company_tier?: unknown;
@@ -130,7 +133,40 @@ export function suitabilityScore(job: RankingJob, context: RankingContext = {}):
   else if (tier === "B") score += 2;
 
   score += Math.max(-15, Math.min(15, numberValue(context.feedbackDelta)));
+
+  // Hard requirements the ad states. A keyword-rich ad that asks for five years, a senior person or
+  // fluent Swedish is not a strong fit for an early-career candidate, however well the CV matches.
+  const blockers: string[] = [];
+  let ceiling: SuitabilityResult["label"] = "Strong";
+  const yearsValue = job.years_required_min;
+  const years = yearsValue === null || yearsValue === undefined || yearsValue === "" ? null : numberValue(yearsValue, -1);
+  if (years !== null && years >= 3) {
+    score -= years >= 5 ? 35 : 25;
+    blockers.push(`Asks for ${years}+ years of experience`);
+    ceiling = "Stretch";
+  } else if (years !== null && years >= 0 && years <= 2) {
+    score += 6;
+    reasons.push(years === 0 ? "No experience required" : `Asks for ${years} year${years === 1 ? "" : "s"} or less`);
+  }
+  if (SENIOR_STAGES.has(stage) || SENIOR_TITLE.test(String(job.headline ?? ""))) {
+    score -= 35;
+    blockers.push("Senior role");
+    ceiling = "Stretch";
+  }
+  if (job.citizenship_required === true || job.security_clearance_required === true) {
+    score -= 40;
+    blockers.push(job.citizenship_required === true ? "Citizenship required" : "Security clearance required");
+    ceiling = "Stretch";
+  }
+  if (job.swedish_required === true) {
+    score -= 20;
+    blockers.push("Swedish required");
+    if (ceiling === "Strong") ceiling = "Possible";
+  }
+
   score = Math.max(0, Math.min(100, Math.round(score)));
-  const label = score >= 78 ? "Strong" : score >= 55 ? "Possible" : "Stretch";
-  return { score, label, reasons: reasons.slice(0, 3) };
+  let label: SuitabilityResult["label"] = score >= 78 ? "Strong" : score >= 55 ? "Possible" : "Stretch";
+  const rank = { Stretch: 0, Possible: 1, Strong: 2 } as const;
+  if (rank[label] > rank[ceiling]) label = ceiling;
+  return { score, label, reasons: [...blockers, ...reasons].slice(0, 3) };
 }

@@ -212,6 +212,10 @@ def _parse_iso_date(value: Any) -> date | None:
         return None
 
 
+# Columns that decide whether a job fits an early-career candidate; compared on re-fetch.
+REQUIREMENT_FIELDS = ("years_required_min", "career_stage", "swedish_required", "citizenship_required", "security_clearance_required")
+
+
 class IngestionPipeline:
     def __init__(
         self,
@@ -482,6 +486,11 @@ class IngestionPipeline:
             if not prev_hash and previous.get("raw_json"):
                 prev_hash = payload_hash(previous["raw_json"])
             if prev_hash != current_hash or bool(previous.get("is_active", True)) != bool(job.get("is_active", True)):
+                changed.append(job)
+                continue
+            # Same payload, but the classifier now reads its requirements differently (e.g. "Five years"):
+            # rewrite the row so a classifier fix reaches jobs already stored.
+            if any(field in previous and field in job and previous[field] != job[field] for field in REQUIREMENT_FIELDS):
                 changed.append(job)
         return changed
 

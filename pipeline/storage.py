@@ -407,7 +407,10 @@ class SupabaseStorage:
         found: dict[int, dict[str, Any]] = {}
         for batch in self._in_batches(job_ids):
             response = self._execute(
-                lambda batch=batch: self.client.table("jobs").select("id,payload_hash,is_active").in_("id", batch).execute(),
+                lambda batch=batch: self.client.table("jobs").select(
+                    "id,payload_hash,is_active,years_required_min,career_stage,swedish_required,"
+                    "citizenship_required,security_clearance_required"
+                ).in_("id", batch).execute(),
                 context="select existing jobs",
             )
             for row in response.data or []:
