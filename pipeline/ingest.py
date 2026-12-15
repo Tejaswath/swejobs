@@ -2392,8 +2392,10 @@ class IngestionPipeline:
             start_after_key=state.get(cursor_key),
         )
         feed_results = report.get("feed_results") or []
-        if feed_results:
-            last_feed_key = str(feed_results[-1].get("feed_key") or "").strip()
+        # Resume after the last feed actually fetched: feeds the budget could not reach go first next run.
+        attempted = [row for row in feed_results if row.get("status") != "skipped_budget"]
+        if attempted:
+            last_feed_key = str(attempted[-1].get("feed_key") or "").strip()
             if last_feed_key:
                 self.storage.upsert_ingestion_state({cursor_key: last_feed_key})
                 report["last_company_feed_cursor"] = last_feed_key

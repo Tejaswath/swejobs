@@ -82,6 +82,32 @@ class FeedCapTests(unittest.TestCase):
         self.assertEqual(report["feed_results"][0]["reconciliation_status"], "skipped_row_cap_or_error")
 
 
+class FeedCursorTests(unittest.TestCase):
+    """Each cycle resumes after the last feed it actually fetched, so feeds the budget
+    could not reach this run go first next run (live run 2026-12-15 skipped the same 25)."""
+
+    def test_feeds_skipped_for_budget_run_first_next_cycle(self) -> None:
+        keys = ["a_lever", "b_lever", "c_lever", "d_lever"]
+        path = _config([(key, "lever") for key in keys])
+        self.addCleanup(lambda: os.unlink(path))
+        storage = FakeStorage()
+        pipeline = RecordingPipeline(
+            storage=storage,
+            config_path=path,
+            fetch_result=FeedFetchResult(rows=[], http_requests=1, http_status=200),
+            http_per_call=1,
+        )
+        pipeline.feed_row_budget = 2000
+        pipeline.feed_http_budget = 2
+        pipeline.run_company_feed_cycle()
+        first = [call[0] for call in pipeline.calls]
+        pipeline.calls.clear()
+        pipeline.run_company_feed_cycle()
+        second = [call[0] for call in pipeline.calls]
+        self.assertEqual(first, ["a_lever", "b_lever"])
+        self.assertEqual(second, ["c_lever", "d_lever"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
