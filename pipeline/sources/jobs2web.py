@@ -93,7 +93,35 @@ def _parse_listing_rows(html_text: str, *, base_url: str) -> tuple[list[dict[str
                 "department": department,
             }
         )
+    if not rows:
+        rows = _parse_tile_rows(html_text, base_url=base_url)
     return rows, total_rows
+
+
+TILE_RE = re.compile(r'<li[^>]+class="job-tile job-id-(?P<id>\d+)[^"]*"(?P<body>.*?)</li>', re.IGNORECASE | re.DOTALL)
+
+
+def _parse_tile_rows(html_text: str, *, base_url: str) -> list[dict[str, str]]:
+    """Newer SuccessFactors sites (e.g. Scania) list jobs as tiles instead of table rows."""
+    rows: list[dict[str, str]] = []
+    for tile in TILE_RE.finditer(html_text):
+        job_id, body = tile.group("id"), tile.group("body")
+        link = re.search(r'<a[^>]+class="jobTitle-link[^"]*"[^>]+href="(?P<href>[^"]+)"[^>]*>(?P<title>.*?)</a>', body, re.IGNORECASE | re.DOTALL)
+        if not link:
+            continue
+        def field(name: str) -> str:
+            found = re.search(rf'id="job-{job_id}-desktop-section-{name}-value"[^>]*>(.*?)</div>', body, re.IGNORECASE | re.DOTALL)
+            return _strip_html(found.group(1)) if found else ""
+        rows.append(
+            {
+                "headline": _strip_html(link.group("title")),
+                "detail_url": urljoin(base_url, html.unescape(link.group("href"))),
+                "location": field("location"),
+                "publication_date": field("date"),
+                "department": field("department"),
+            }
+        )
+    return rows
 
 
 def _request_html(url: str, *, timeout_seconds: int) -> tuple[str, int, str]:
@@ -148,6 +176,13 @@ def _enrich_detail(detail_url: str, *, timeout_seconds: int) -> tuple[dict[str, 
     return result, http_status
 
 
+def jobs2web_search_url(site: str) -> str:
+    """A full search URL is used as given (so a feed can pick its country); a bare site searches Sweden."""
+    if "locationsearch=" in site:
+        return site
+    return site.rstrip("/") + "/search/?q=&locationsearch=Sweden"
+
+
 def fetch_jobs2web_jobs(
     feed: CompanyFeed,
     *,
@@ -165,7 +200,7 @@ def fetch_jobs2web_jobs(
             error="jobs2web_requires_absolute_url",
         )
 
-    search_url = feed.slug_or_url.rstrip("/") + "/search/?q=&locationsearch=Sweden"
+    search_url = jobs2web_search_url(feed.slug_or_url)
 
     try:
         html_text, http_status, effective_url = _request_html(search_url, timeout_seconds=timeout_seconds)
