@@ -108,13 +108,14 @@ def fetch_smartrecruiters_jobs(
     offset = 0
     provider_status: str | None = None
     provider_rows_before_filters = 0
+    listing_complete = False
 
     while http_requests < max_http and len(rows) < max_rows:
         try:
             payload, http_status, endpoint_url = _request_smartrecruiters_json(
                 feed,
                 timeout_seconds=timeout_seconds,
-                limit=max_rows - len(rows),
+                limit=100,  # full pages: filtering is ours, and a short page then means the end
                 offset=offset,
             )
         except Exception as exc:  # noqa: BLE001
@@ -164,6 +165,7 @@ def fetch_smartrecruiters_jobs(
         provider_rows_before_filters += len(content)
         if not content:
             provider_status = "provider_present_but_zero_matching_rows" if total_found == 0 else provider_status
+            listing_complete = True
             break
 
         for job in content:
@@ -215,9 +217,10 @@ def fetch_smartrecruiters_jobs(
             if len(rows) >= max_rows:
                 break
 
-        if len(content) < min(max_rows, 100):
-            break
         offset += len(content)
+        if len(content) < 100 or (total_found and offset >= total_found):
+            listing_complete = len(rows) < max_rows
+            break
 
     if provider_status is None and provider_rows_before_filters > 0 and not rows:
         provider_status = "provider_present_but_zero_matching_rows"
@@ -230,4 +233,5 @@ def fetch_smartrecruiters_jobs(
         location_filtering_supported=False,
         provider_status=provider_status,
         provider_rows_before_filters=provider_rows_before_filters,
+        listing_complete=listing_complete,
     )

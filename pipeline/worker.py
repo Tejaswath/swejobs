@@ -6,6 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from .jobtech_liveness import check_jobtech_liveness
 from .v3_runtime import recalculate_user_ranking, send_alerts
 
 logger = logging.getLogger(__name__)
@@ -108,6 +109,7 @@ def run_ats_only_cycle(
     nav_enabled: bool = False,
     nav_http_budget: int = 25,
     arbeitnow_enabled: bool = False,
+    jobtech_liveness_batch: int = 60,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {}
     cycle_count = _next_worker_cycle(pipeline)
@@ -118,6 +120,14 @@ def run_ats_only_cycle(
     except Exception as exc:  # noqa: BLE001
         report["deadline_expiry_error"] = str(exc)
         logger.exception("ATS worker deadline_expiry unexpectedly failed: %s", exc)
+
+    storage_for_liveness = getattr(pipeline, "storage", None)
+    if storage_for_liveness is not None and hasattr(storage_for_liveness, "fetch_active_jobtech_after"):
+        try:
+            report["jobtech_liveness"] = check_jobtech_liveness(storage_for_liveness, batch_size=jobtech_liveness_batch)
+        except Exception as exc:  # noqa: BLE001
+            report["jobtech_liveness_error"] = str(exc)
+            logger.exception("JobTech liveness check failed: %s", exc)
 
     try:
         if bool(getattr(pipeline, "over_storage_budget", lambda: False)()):

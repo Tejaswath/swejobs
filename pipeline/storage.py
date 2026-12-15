@@ -317,6 +317,21 @@ class SupabaseStorage:
         )
         return response.data or []
 
+    def fetch_active_jobtech_after(self, *, after_id: int, limit: int) -> list[dict[str, Any]]:
+        """Active JobTech ads by id, for the liveness check's rotating batches."""
+        response = self._execute(
+            lambda: self.client.table("jobs")
+            .select("id,payload_hash")
+            .eq("is_active", True)
+            .eq("source_kind", "jobtech")
+            .gt("id", int(after_id))
+            .order("id")
+            .limit(int(limit))
+            .execute(),
+            context="fetch active JobTech ads for liveness check",
+        )
+        return response.data or []
+
     def fetch_active_jobtech_no_deadline_before(self, *, published_before: str, limit: int = 500) -> list[dict[str, Any]]:
         response = self._execute(
             lambda: self.client.table("jobs")
