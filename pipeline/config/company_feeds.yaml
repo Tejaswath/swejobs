@@ -5894,3 +5894,56 @@ feeds:
     priority: 134
     location_filters: [United Kingdom, London, Cambridge, Oxford, Manchester, Edinburgh]
     keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, ml, embedded, robotics, backend, frontend, full stack, fullstack, platform, cloud, research, scientist, intern, graduate, trainee, junior, associate, forward deployed, solutions]
+
+  # Nordic top-20 VC rounds of 2026 (2026-12-16): the 11 software companies on the list were already here
+  # (Neko Health, Legora, ICEYE, Lovable, Verda, Tandem Health, Lunar, Endra, ...). These are the rest with a
+  # public Teamtailor board. Biotechs (Breye, Adcendo, AnaCardio, Commit, Kasvu) and Subra hire no software roles.
+  - feed_key: nordicknots_teamtailor
+    display_name: Nordic Knots
+    provider: teamtailor
+    slug_or_url: nordicknotsab
+    company_canonical: nordic knots
+    enabled: true  # $100M growth 2026; Stockholm; "Member of Technical Staff (AI-First Engineering)" at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm]
+    keywords_any: [engineer, engineering, developer, software, utvecklare, data, machine learning, ai, technical staff, automation, backend, frontend, full stack, fullstack, intern, graduate, junior]
+
+  - feed_key: candela_teamtailor
+    display_name: Candela
+    provider: teamtailor
+    slug_or_url: https://careers.candela.com/
+    company_canonical: candela
+    enabled: true  # $35M growth 2026; electric hydrofoil boats, Stockholm; internships and thesis work at probe
+    priority: 124
+    location_filters: [Sweden, Stockholm, Lidingö]
+    keywords_any: [engineer, developer, software, utvecklare, embedded, firmware, controls, data, intern, internship, thesis, exjobb, graduate, junior]
+
+  - feed_key: yazen_teamtailor
+    display_name: Yazen
+    provider: teamtailor
+    slug_or_url: https://jobs.yazen.com/
+    company_canonical: yazen
+    enabled: true  # $56M growth 2026; Stockholm; no open roles at probe, kept to watch
+    priority: 124
+    location_filters: [Sweden, Stockholm]
+    keywords_any: [engineer, developer, software, utvecklare, backend, frontend, full stack, fullstack, mobile, ios, android, data, machine learning, ai, intern, graduate, junior]
+
+  - feed_key: podimo_teamtailor
+    display_name: Podimo
+    provider: teamtailor
+    slug_or_url: https://careers.podimo.com/
+    company_canonical: podimo
+    enabled: true  # $34M growth 2026; Copenhagen; no tech roles at probe, kept to watch
+    priority: 124
+    location_filters: [Denmark, Copenhagen, København, Sweden, Stockholm]
+    keywords_any: [engineer, developer, software, backend, frontend, full stack, fullstack, mobile, ios, android, data, machine learning, ai, platform, intern, graduate, junior]
+
+  - feed_key: lacelithography_teamtailor
+    display_name: Lace Lithography
+    provider: teamtailor
+    slug_or_url: https://careers.lacelithography.com/
+    company_canonical: lace lithography
+    enabled: true  # $40M Series A 2026; Bergen (Blomsterdalen), Eindhoven, Barcelona; Automation Engineer at probe
+    priority: 128
+    location_filters: [Norway, Bergen, Blomsterdalen, Netherlands, Eindhoven]
+    keywords_any: [software, developer, automation engineer, controls engineer, data engineer, data scientist, machine learning]
