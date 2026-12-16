@@ -1,5 +1,5 @@
 /** Roles the pipeline keeps but isn't sure you can apply to. Shown as a "Check" tag; never featured. */
-export const FLAGGED_CODES = ["lang:sv", "check:clearance"] as const;
+export const FLAGGED_CODES = ["lang:sv", "check:clearance", "check:remote_employer"] as const;
 
 export type JobFlag = { code: (typeof FLAGGED_CODES)[number]; label: string; title: string };
 
@@ -11,6 +11,11 @@ const FLAGS: Record<(typeof FLAGGED_CODES)[number], Omit<JobFlag, "code">> = {
   "check:clearance": {
     label: "Check: may need clearance",
     title: "Defence employer or defence work. Roles like this often need security clearance or citizenship.",
+  },
+  "check:remote_employer": {
+    label: "Check: remote employer",
+    title:
+      "Remote role at a company abroad. A Swedish work permit needs them to employ you in Sweden, directly or through an employer of record. Ask before you apply.",
   },
 };
 

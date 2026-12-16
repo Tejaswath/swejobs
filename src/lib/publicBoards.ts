@@ -3,6 +3,8 @@ import { safeExternalHref } from "@/lib/safeUrl";
 const PUBLIC_BOARDS: Record<string, string> = {
   arbeitnow: "Arbeitnow",
   nav: "NAV Arbeidsplassen",
+  himalayas: "Himalayas",
+  hn: "Hacker News: Who is hiring?",
 };
 
 export function publicBoardVia(row: {

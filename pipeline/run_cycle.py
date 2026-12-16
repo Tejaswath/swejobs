@@ -60,6 +60,8 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
             nav_enabled=getattr(settings, "nav_enabled", False),
             nav_http_budget=getattr(settings, "nav_http_budget", 25),
             arbeitnow_enabled=getattr(settings, "arbeitnow_enabled", False),
+            himalayas_enabled=getattr(settings, "himalayas_enabled", False),
+            hn_hiring_enabled=getattr(settings, "hn_hiring_enabled", False),
         )
         # Platsbanken ads whose employer posting is gone (Ericsson's site then shows an unrelated job).
         # Best effort: a failed check is logged and never fails the run.
@@ -102,6 +104,9 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
     report["arbeitnow"] = {
         key: arbeitnow_report.get(key) for key in ("status", "error", "ads", "written") if key in arbeitnow_report
     }
+    for lane in ("himalayas", "hn_hiring"):
+        lane_report = cycle.get(lane) or {}
+        report[lane] = {key: lane_report.get(key) for key in ("status", "error", "ads", "written") if key in lane_report}
     nav_report = cycle.get("nav") or {}
     report["nav"] = {key: nav_report.get(key) for key in ("status", "error", "http_requests", "written") if key in nav_report}
     expiry = cycle.get("deadline_expiry") or report.get("deadline_expiry") or {}

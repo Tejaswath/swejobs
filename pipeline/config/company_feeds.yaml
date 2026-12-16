@@ -5947,3 +5947,96 @@ feeds:
     priority: 128
     location_filters: [Norway, Bergen, Blomsterdalen, Netherlands, Eindhoven]
     keywords_any: [software, developer, automation engineer, controls engineer, data engineer, data scientist, machine learning]
+
+  # Swedish universities' own Varbi RSS feeds (2026-12-16): research engineer and software roles that
+  # Platsbanken files under research rather than Data/IT. PhD and postdoc ads still match keywords like
+  # "machine learning" but the classifier drops them.
+  - feed_key: kth_varbi
+    display_name: KTH Royal Institute of Technology
+    provider: varbi
+    slug_or_url: kth
+    company_canonical: kth royal institute of technology
+    enabled: true  # Stockholm
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: uu_varbi
+    display_name: Uppsala University
+    provider: varbi
+    slug_or_url: uu
+    company_canonical: uppsala university
+    enabled: true  # Uppsala
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: lu_varbi
+    display_name: Lund University
+    provider: varbi
+    slug_or_url: lu
+    company_canonical: lund university
+    enabled: true  # Lund
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: su_varbi
+    display_name: Stockholm University
+    provider: varbi
+    slug_or_url: su
+    company_canonical: stockholm university
+    enabled: true  # Stockholm
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: umu_varbi
+    display_name: Umeå University
+    provider: varbi
+    slug_or_url: umu
+    company_canonical: umeå university
+    enabled: true  # Umeå
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: ki_varbi
+    display_name: Karolinska Institutet
+    provider: varbi
+    slug_or_url: ki
+    company_canonical: karolinska institutet
+    enabled: true  # Solna
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: kau_varbi
+    display_name: Karlstad University
+    provider: varbi
+    slug_or_url: kau
+    company_canonical: karlstad university
+    enabled: true  # Karlstad
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: hh_varbi
+    display_name: Halmstad University
+    provider: varbi
+    slug_or_url: hh
+    company_canonical: halmstad university
+    enabled: true  # Halmstad
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  - feed_key: miun_varbi
+    display_name: Mid Sweden University
+    provider: varbi
+    slug_or_url: miun
+    company_canonical: mid sweden university
+    enabled: true  # Sundsvall
+    priority: 70
+    location_filters: []
+    keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]

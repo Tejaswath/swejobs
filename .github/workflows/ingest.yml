@@ -37,6 +37,8 @@ jobs:
       NAV_ENABLED: ${{ vars.NAV_ENABLED || 'false' }}
       NAV_HTTP_BUDGET: "25"
       ARBEITNOW_ENABLED: "true"
+      HIMALAYAS_ENABLED: "true"
+      HN_HIRING_ENABLED: "true"
       MAX_ACTIVE_JOBS: "2000"
       MAX_DB_SIZE_MB: "350"
       STORE_RAW_JSON: "false"

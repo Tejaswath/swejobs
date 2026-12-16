@@ -122,6 +122,17 @@ class WorkerModeTests(unittest.TestCase):
         report = run_ats_only_cycle(pipeline, max_rows=20, max_http=3, arbeitnow_enabled=True)
         self.assertEqual(report["arbeitnow"]["written"], 20)
 
+    def test_remote_and_hn_lanes_run_only_when_enabled(self) -> None:
+        pipeline = FakePipeline()
+        pipeline.run_himalayas_once = lambda *, max_keep: {"status": "ok", "written": max_keep}
+        pipeline.run_hn_hiring_once = lambda *, max_keep: {"status": "ok", "written": max_keep}
+        report = run_ats_only_cycle(pipeline, max_rows=20, max_http=3)
+        self.assertEqual(report["himalayas"], {"status": "disabled"})
+        self.assertEqual(report["hn_hiring"], {"status": "disabled"})
+        report = run_ats_only_cycle(pipeline, max_rows=20, max_http=3, himalayas_enabled=True, hn_hiring_enabled=True)
+        self.assertEqual(report["himalayas"]["written"], 40)
+        self.assertEqual(report["hn_hiring"]["written"], 40)
+
     def test_feed_health_separates_failures_from_auto_disabled(self) -> None:
         pipeline = FakePipeline()
         pipeline.storage = FakeStateStorage()

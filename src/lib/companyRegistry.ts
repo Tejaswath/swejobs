@@ -62,6 +62,9 @@ const PROVIDER_LABELS: Record<string, string> = {
   workable: "Workable",
   nav: "NAV",
   arbeitnow: "Arbeitnow",
+  himalayas: "Himalayas",
+  hn: "Hacker News",
+  varbi: "Varbi",
 };
 
 type CompanyRegistryDocument = {

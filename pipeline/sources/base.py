@@ -22,6 +22,7 @@ SUPPORTED_FEED_PROVIDERS = {
     "recruitee",
     "personio",
     "workable",
+    "varbi",
 }
 
 
