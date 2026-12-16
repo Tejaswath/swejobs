@@ -21,8 +21,10 @@ from .sources.jobs2web import fetch_jobs2web_jobs
 from .sources.html_fallback import fetch_html_fallback_jobs
 from .sources.lever import fetch_lever_jobs
 from .sources.arbeitnow import fetch_arbeitnow_jobs
+from .sources.himalayas import fetch_himalayas_jobs
+from .sources.hn_hiring import fetch_hn_hiring_jobs
 from .sources.nav import fetch_nav_jobs
-from .sources.simple_boards import fetch_personio_jobs, fetch_recruitee_jobs, fetch_workable_jobs
+from .sources.simple_boards import fetch_personio_jobs, fetch_recruitee_jobs, fetch_varbi_jobs, fetch_workable_jobs
 from .sources.smartrecruiters import fetch_smartrecruiters_jobs
 from .sources.teamtailor import fetch_teamtailor_jobs
 from .sources.workday import discover_workday_endpoint, fetch_workday_jobs
@@ -1474,6 +1476,64 @@ class IngestionPipeline:
             "written": written,
         }
 
+    def _persist_public_board_rows(self, rows: list[dict[str, Any]], *, max_keep: int) -> int:
+        """Keep English, non-senior software roles from a public board, newest first; flag remote-employer ones.
+
+        A remote role for a company abroad only helps a work permit if the company employs you in Sweden
+        (directly or through an employer of record), so it carries a "check:remote_employer" flag.
+        """
+        jobs, tags_by_job_id, _ = self._prepare_records(rows)
+        kept = [
+            job
+            for job in jobs
+            if self._is_english_text(job)
+            and not job.get("is_noise")
+            and str(job.get("role_family") or "noise") != "noise"
+            and not self._has_market_restriction(job)
+            and not self._has_senior_role_signal(job)
+        ]
+        kept.sort(key=lambda job: str(job.get("published_at") or ""), reverse=True)
+        kept = kept[: max(0, int(max_keep))]
+        for job in kept:
+            if str(job.get("municipality") or "").startswith("Remote"):
+                reasons = job.setdefault("reason_codes", [])
+                if "check:remote_employer" not in reasons:
+                    reasons.append("check:remote_employer")
+        if not kept:
+            return 0
+        kept_ids = {int(job["id"]) for job in kept}
+        return int(
+            self._persist_changed(
+                jobs=kept, tags_by_job_id={key: value for key, value in tags_by_job_id.items() if key in kept_ids}
+            )
+            or 0
+        )
+
+    def run_himalayas_once(self, *, max_keep: int = 40) -> dict[str, Any]:
+        """Himalayas: full-time remote roles whose employer can hire in Sweden; a few searches per run."""
+        result = fetch_himalayas_jobs(timeout_seconds=self.request_timeout_seconds)
+        written = self._persist_public_board_rows(result.rows, max_keep=max_keep)
+        return {
+            "status": "error" if result.error and not result.rows else "ok",
+            "error": result.error,
+            "http_requests": result.http_requests,
+            "ads": len(result.rows),
+            "written": written,
+        }
+
+    def run_hn_hiring_once(self, *, max_keep: int = 40) -> dict[str, Any]:
+        """HN "Who is hiring?": this month's posts in the Nordics or remote from Europe; two requests per run."""
+        result = fetch_hn_hiring_jobs(timeout_seconds=self.request_timeout_seconds)
+        written = self._persist_public_board_rows(result.rows, max_keep=max_keep)
+        return {
+            "status": "error" if result.error else "ok",
+            "error": result.error,
+            "http_requests": result.http_requests,
+            "thread_id": result.thread_id,
+            "ads": len(result.rows),
+            "written": written,
+        }
+
     def run_nav_once(self, *, max_http: int) -> dict[str, Any]:
         """One pass over NAV's Norway feed: English building roles only. Never auto-disables anything."""
         state = self.storage.get_ingestion_state(["nav:page_id", "nav:item_index"])
@@ -2150,7 +2210,12 @@ class IngestionPipeline:
                 max_rows=max_rows,
                 max_http=max_http,
             )
-        simple = {"recruitee": fetch_recruitee_jobs, "personio": fetch_personio_jobs, "workable": fetch_workable_jobs}
+        simple = {
+            "recruitee": fetch_recruitee_jobs,
+            "personio": fetch_personio_jobs,
+            "workable": fetch_workable_jobs,
+            "varbi": fetch_varbi_jobs,
+        }
         if feed.provider in simple:
             return simple[feed.provider](
                 feed,

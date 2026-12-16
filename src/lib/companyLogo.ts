@@ -182,6 +182,8 @@ const SHARED_HOSTS = [
   "successfactors.eu",
   "jobs2web.com",
   "varbi.com",
+  "himalayas.app",
+  "ycombinator.com",
   "reachmee.com",
 ];
 

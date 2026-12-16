@@ -82,6 +82,8 @@ class Settings:
     nav_enabled: bool
     nav_http_budget: int
     arbeitnow_enabled: bool
+    himalayas_enabled: bool
+    hn_hiring_enabled: bool
     enable_translation: bool
     translation_provider: str
     translation_api_key: str
@@ -172,6 +174,8 @@ def load_settings() -> Settings:
         nav_enabled=_bool("NAV_ENABLED", False),
         nav_http_budget=max(2, int(os.getenv("NAV_HTTP_BUDGET", "25"))),
         arbeitnow_enabled=_bool("ARBEITNOW_ENABLED", False),
+        himalayas_enabled=_bool("HIMALAYAS_ENABLED", False),
+        hn_hiring_enabled=_bool("HN_HIRING_ENABLED", False),
         enable_translation=_bool("ENABLE_TRANSLATION", False),
         translation_provider=translation_provider,
         translation_api_key=os.getenv("TRANSLATION_API_KEY", "").strip(),

@@ -9,6 +9,7 @@ describe("job flags from the pipeline's reason codes", () => {
     ]);
     expect(jobFlags(["check:clearance"]).map((flag) => flag.label)).toEqual(["Check: may need clearance"]);
     expect(jobFlags(["check:clearance", "lang:sv"]).map((flag) => flag.code)).toEqual(["lang:sv", "check:clearance"]);
+    expect(jobFlags(["check:remote_employer"]).map((flag) => flag.label)).toEqual(["Check: remote employer"]);
   });
 
   it("is quiet for clean roles and missing data", () => {
@@ -22,7 +23,8 @@ describe("job flags from the pipeline's reason codes", () => {
     expect(isFlagged(["lang:sv"])).toBe(true);
     expect(isFlagged(["check:clearance"])).toBe(true);
     expect(isFlagged(["lang:fi"])).toBe(false);
-    expect(FLAGGED_CODES).toEqual(["lang:sv", "check:clearance"]);
+    expect(isFlagged(["check:remote_employer"])).toBe(true);
+    expect(FLAGGED_CODES).toEqual(["lang:sv", "check:clearance", "check:remote_employer"]);
   });
 
   it("labels the new role kinds", () => {
