@@ -1,8 +1,9 @@
-"""Small public job boards that need no key: Recruitee, Personio and Workable.
+"""Small public job boards that need no key: Recruitee, Personio, Workable and Varbi.
 
 - Recruitee: GET https://<slug>.recruitee.com/api/offers/ (or <custom careers site>/api/offers/)
 - Personio:  GET https://<slug>.jobs.personio.de/xml
 - Workable:  GET https://apply.workable.com/api/v1/widget/accounts/<slug>?details=true
+- Varbi:     GET https://<slug>.varbi.com/what:rssfeed/ (Swedish universities; every open job, no location)
 
 Each is one request per run. Rows are filtered by location and by title keywords, like Ashby.
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 import logging
 import re
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from typing import Any, Callable
 
 import requests
@@ -48,6 +50,13 @@ def workable_endpoint(feed: CompanyFeed) -> str:
     if _is_url(feed.slug_or_url):
         return feed.slug_or_url
     return f"https://apply.workable.com/api/v1/widget/accounts/{feed.slug_or_url}?details=true"
+
+
+def varbi_endpoint(feed: CompanyFeed) -> str:
+    if _is_url(feed.slug_or_url):
+        base = feed.slug_or_url.rstrip("/")
+        return base if base.endswith("what:rssfeed") else f"{base}/what:rssfeed/"
+    return f"https://{feed.slug_or_url}.varbi.com/what:rssfeed/"
 
 
 def _request(feed: CompanyFeed, endpoint: str, provider: str, timeout_seconds: int) -> requests.Response:
@@ -171,8 +180,38 @@ def parse_workable(response: requests.Response) -> list[Parsed] | None:
     return out
 
 
+def parse_varbi(response: requests.Response) -> list[Parsed] | None:
+    try:
+        root = ET.fromstring(response.content)
+    except ET.ParseError:
+        return None
+    if root.find("channel") is None:
+        return None
+    out: list[Parsed] = []
+    for item in root.iter("item"):
+        link = (item.findtext("link") or "").strip()
+        match = re.search(r"jobID:(\d+)", link)
+        if not match:
+            continue
+        published = None
+        try:
+            published = parsedate_to_datetime((item.findtext("pubDate") or "").strip()).isoformat()
+        except (TypeError, ValueError):
+            published = None
+        out.append((
+            (item.findtext("title") or "").strip(),
+            _strip_html(item.findtext("description") or ""),
+            None,
+            "",
+            link,
+            published,
+            match.group(1),
+        ))
+    return out
+
+
 def _fetch(feed: CompanyFeed, *, provider: str, endpoint: str, parse: Callable[[requests.Response], list[Parsed] | None],
-           timeout_seconds: int, max_rows: int) -> FeedFetchResult:
+           timeout_seconds: int, max_rows: int, listing_complete: bool = False) -> FeedFetchResult:
     try:
         response = _request(feed, endpoint, provider, timeout_seconds)
     except Exception as exc:  # noqa: BLE001
@@ -215,6 +254,7 @@ def _fetch(feed: CompanyFeed, *, provider: str, endpoint: str, parse: Callable[[
         endpoint_url=endpoint,
         provider_rows_before_filters=len(parsed),
         matching_rows_before_limit=matching,
+        listing_complete=listing_complete,
     )
 
 
@@ -231,3 +271,9 @@ def fetch_personio_jobs(feed: CompanyFeed, *, timeout_seconds: int, max_rows: in
 def fetch_workable_jobs(feed: CompanyFeed, *, timeout_seconds: int, max_rows: int, max_http: int = 1) -> FeedFetchResult:
     return _fetch(feed, provider="workable", endpoint=workable_endpoint(feed), parse=parse_workable,
                   timeout_seconds=timeout_seconds, max_rows=max_rows)
+
+
+def fetch_varbi_jobs(feed: CompanyFeed, *, timeout_seconds: int, max_rows: int, max_http: int = 1) -> FeedFetchResult:
+    # The RSS feed carries every open job at once, so jobs that drop out of it have closed.
+    return _fetch(feed, provider="varbi", endpoint=varbi_endpoint(feed), parse=parse_varbi,
+                  timeout_seconds=timeout_seconds, max_rows=max_rows, listing_complete=True)

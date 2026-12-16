@@ -144,6 +144,9 @@ GENERIC_ENGINEERING_TITLE_PATTERNS: tuple[str, ...] = (
     r"\bengineer\b",
     r"\bdeveloper\b",
     r"\butvecklare\b",
+    # University titles on Varbi: they count only when the ad text shows software or AI work.
+    r"\bforskningsingenj[oö]r\w*",
+    r"\bprogrammerare\b",
 )
 
 CLINICAL_DBT_TITLE_PATTERNS: tuple[str, ...] = (
@@ -374,6 +377,13 @@ SECURITY_CLEARANCE_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bsäkerhetsklassinplacering\b",
     r"\bsäkerhetsklass\s*[123]\b",
     r"\bregisterkontroll\w*",
+)
+
+# Universities' standard line: "Det kan förekomma att en anställning ... är placerad i säkerhetsklass. Om så är
+# fallet för just denna anställning görs en säkerhetsprövning ...". It says *some* posts may be classified, so the
+# paragraph is removed before the clearance check. A post that really is classified says so elsewhere.
+CONDITIONAL_CLEARANCE_BOILERPLATE = re.compile(
+    r"det kan förekomma att en anställning[^.]{0,120}säkerhetsklass\.(?:[^.]{0,250}säkerhetspröv[^.]{0,200}\.){0,3}",
 )
 
 # Defence work without explicit clearance text: kept, but tagged "check:clearance" (may need clearance).
@@ -705,7 +715,7 @@ def _is_direct_company_source(job: dict[str, Any]) -> bool:
     if source_kind == "direct_company_ats":
         return True
     source_provider = str(job.get("source_provider") or job.get("source_name") or "").strip().lower()
-    return source_provider in {"ashby", "lever", "greenhouse", "teamtailor", "smartrecruiters", "workday", "recruitee", "personio", "workable"}
+    return source_provider in {"ashby", "lever", "greenhouse", "teamtailor", "smartrecruiters", "workday", "recruitee", "personio", "workable", "varbi"}
 
 
 def _add_reason(reason_codes: list[str], code: str) -> None:
@@ -769,7 +779,9 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
     else:
         consultancy_flag = consultancy_signal
     citizenship_required = _matches(CITIZENSHIP_REQUIRED_PATTERNS, text) > 0
-    security_clearance_required = _matches(SECURITY_CLEARANCE_REQUIRED_PATTERNS, text) > 0
+    security_clearance_required = (
+        _matches(SECURITY_CLEARANCE_REQUIRED_PATTERNS, CONDITIONAL_CLEARANCE_BOILERPLATE.sub(" ", text)) > 0
+    )
     suppression_penalty_total = 0
     stage_headline = re.sub(r"\bproduct\s+(?:manager|owner)", "product role", lowered_headline) if product_entry else lowered_headline
     career_stage, career_stage_confidence = _detect_career_stage(

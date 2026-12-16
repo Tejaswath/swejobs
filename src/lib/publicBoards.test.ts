@@ -9,6 +9,8 @@ describe("publicBoardVia", () => {
       href: "https://www.arbeitnow.com/jobs/x",
     });
     expect(publicBoardVia({ source_provider: "nav", source_url: null })?.label).toBe("NAV Arbeidsplassen");
+    expect(publicBoardVia({ source_provider: "himalayas", source_url: null })?.label).toBe("Himalayas");
+    expect(publicBoardVia({ source_provider: "hn", source_url: null })?.label).toBe("Hacker News: Who is hiring?");
   });
 
   it("is empty for company boards and JobTech", () => {

@@ -109,6 +109,8 @@ def run_ats_only_cycle(
     nav_enabled: bool = False,
     nav_http_budget: int = 25,
     arbeitnow_enabled: bool = False,
+    himalayas_enabled: bool = False,
+    hn_hiring_enabled: bool = False,
     jobtech_liveness_batch: int = 60,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {}
@@ -191,6 +193,23 @@ def run_ats_only_cycle(
         except Exception as exc:  # noqa: BLE001
             report["arbeitnow_error"] = str(exc)
             logger.exception("ATS worker arbeitnow unexpectedly failed: %s", exc)
+
+    # Remote roles hireable from Sweden (Himalayas) and HN's monthly "Who is hiring?" thread: a few requests
+    # each, at most 40 saved per run, never counted toward feed auto-disable.
+    for lane, enabled, run in (
+        ("himalayas", himalayas_enabled, "run_himalayas_once"),
+        ("hn_hiring", hn_hiring_enabled, "run_hn_hiring_once"),
+    ):
+        if not enabled:
+            report[lane] = {"status": "disabled"}
+        elif bool(getattr(pipeline, "over_storage_budget", lambda: False)()):
+            report[lane] = {"status": "skipped_active_job_budget"}
+        else:
+            try:
+                report[lane] = getattr(pipeline, run)(max_keep=40)
+            except Exception as exc:  # noqa: BLE001
+                report[f"{lane}_error"] = str(exc)
+                logger.exception("ATS worker %s unexpectedly failed: %s", lane, exc)
 
     if jobtech_topup_enabled:
         interval = max(1, int(jobtech_topup_interval_cycles))
