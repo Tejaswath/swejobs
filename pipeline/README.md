@@ -1,6 +1,6 @@
-# SweJobs Pipeline
+# SweJobs worker
 
-This worker ingests JobTech data into Supabase with a usefulness layer.
+Reads job ads from public feeds, works out what each one asks for, and stores them in Supabase.
 
 ## Security
 
@@ -75,7 +75,7 @@ Command exits non-zero when the gate fails. Use `--no-fail` to always exit zero.
 
 - Feed config file: `pipeline/config/company_feeds.yaml`
 - Coverage registry file: `pipeline/config/company_registry.json`
-- Providers implemented: `greenhouse`, `lever`, `teamtailor`, `smartrecruiters`, `workday`
+- Providers: `ashby`, `greenhouse`, `jobs2web`, `lever`, `personio`, `recruitee`, `smartrecruiters`, `teamtailor`, `varbi`, `workable`, `workday`
 - Required migration before first ATS sync:
   - `supabase/migrations/20260310170000_ats_v1_indexes_and_role_family.sql`
 - Required migration before source-aware trust signals:
@@ -114,17 +114,6 @@ the Azure App Service, its Dockerfile and the continuous `poll` command were rem
 
 A cycle refreshes enabled direct-company ATS feeds within `ATS_SYNC_HTTP_BUDGET` and
 `ATS_SYNC_ROW_BUDGET`, runs the bounded JobTech top-up, expires deadlines and compacts storage.
-
-## Launch Workflow Notes
-
-1. Do one final relevance tuning pass before deploy:
-   - `python -m pipeline.main reclassify`
-   - `python -m pipeline.main validate-usefulness --sample-size 200`
-   - `python -m pipeline.main launch-gate`
-2. If the gate is close but not perfect after that single pass, ship v1 and iterate post-launch.
-3. Run a canary worker window (2-4 hours) before public frontend sharing.
-4. If demo/seeded rows are still visible in prod-facing tables, run cleanup before public sharing:
-   - `python -m pipeline.main cleanup-demo --confirm`
 
 ## DB Size Recovery (Free Tier quota)
 

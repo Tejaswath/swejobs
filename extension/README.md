@@ -1,7 +1,9 @@
-# SweJobs Chrome Extension (Batch 3)
+# SweJobs Chrome extension
 
-## What this does
-- Captures job details from the active tab.
+Saves a role from any careers page into your SweJobs board, and fills in application forms from your profile.
+
+## What it does
+- Reads the job details from the open tab.
 - Authenticates with Supabase using `supabase.auth.signInWithPassword`.
 - Inserts applications directly into `public.applications` with RLS-protected user scope.
 - Stores captured description in `applications.ats_job_description` (`max 4000` chars).

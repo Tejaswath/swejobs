@@ -1,175 +1,64 @@
 # SweJobs
 
-**Software jobs in Sweden you can actually apply to.**
+A job board for software roles in Sweden. It reads every ad, leaves out the ones that need fluent
+Swedish, citizenship or a security clearance, and puts junior roles first.
 
-[![Frontend CI](https://github.com/Tejaswath/swejobs/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/frontend-ci.yml)
-[![Pipeline CI](https://github.com/Tejaswath/swejobs/actions/workflows/pipeline-worker.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/pipeline-worker.yml)
-[![Ingest jobs](https://github.com/Tejaswath/swejobs/actions/workflows/ingest.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/ingest.yml)
+**[Open SweJobs](https://swejobs.vercel.app)** · [What it does](#what-it-does) · [How it works](#how-it-works) · [Run it](#run-it)
 
-**Live:** [swejobs.vercel.app](https://swejobs.vercel.app)
-
-Looking for your first software job in Sweden as an international graduate wastes a lot of evenings.
-Half the listings quietly need fluent Swedish, some need citizenship or a security clearance, many want
-"3+ years", and the good ones have closed by the time you find them. SweJobs reads the official job
-feeds and company career pages every three hours, drops the roles you can't get, and then helps you
-apply, keep track and follow up until you have an offer.
-
-It is free, it has no ads, and it runs entirely on free tiers.
+[![Web tests](https://github.com/Tejaswath/swejobs/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/frontend-ci.yml)
+[![Worker tests](https://github.com/Tejaswath/swejobs/actions/workflows/pipeline-worker.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/pipeline-worker.yml)
+[![New ads](https://github.com/Tejaswath/swejobs/actions/workflows/ingest.yml/badge.svg)](https://github.com/Tejaswath/swejobs/actions/workflows/ingest.yml)
 
 <p align="center">
   <a href="docs/media/swejobs-tour.mp4">
-    <img src="docs/media/swejobs-tour.gif" width="820" alt="A 30-second tour of SweJobs: ads that rule you out, 150+ career boards feeding one list, safeguards filtering roles, an AI assistant preparing an application, and the application pipeline.">
+    <img src="docs/media/swejobs-tour.gif" width="820" alt="A 30-second tour of SweJobs: ads from many career pages feed one list, safeguards filter out roles, an AI assistant prepares an application, and applications move along a board.">
   </a>
   <br>
-  <sub><a href="docs/media/swejobs-tour.mp4">Watch the 30-second tour in full quality (MP4)</a></sub>
+  <sub>A 30-second tour with sample data. <a href="docs/media/swejobs-tour.mp4">Watch it in full quality</a>.</sub>
 </p>
 
----
+## What it does
 
-## Contents
+- **One list.** Every three hours it reads Sweden's public job API and more than 300 company career pages.
+- **Hides what you can't get.** It checks the text of each ad, in English and Swedish, for language, citizenship, clearance and years of experience. A role that only *might* need Swedish stays visible with a note.
+- **Puts junior roles first.** Graduate programmes and roles with no experience needed have their own view.
+- **Compares roles with your CV.** Each role shows which of its skills your CV covers and which are missing.
+- **Helps you apply.** It can write a short application and leave it in your Gmail drafts. It never sends anything.
+- **Keeps track.** A board for your applications, with a follow-up date for each one.
+- **Works on other sites.** A Chrome extension saves a role from any careers page and fills in the form.
 
-- [The tour in 30 seconds](#the-tour-in-30-seconds)
-- [What you can do with it](#what-you-can-do-with-it)
-- [How a role gets into SweJobs](#how-a-role-gets-into-swejobs)
-- [Architecture](#architecture)
-- [Run it locally](#run-it-locally)
-- [Project layout](#project-layout)
-- [Tests and checks](#tests-and-checks)
-- [Security and privacy](#security-and-privacy)
-- [Further reading](#further-reading)
+The full list is in [docs/features.md](docs/features.md).
 
----
-
-## The tour in 30 seconds
-
-The video above walks through a search from start to finish:
-
-1. **The problem.** Ads that quietly need fluent Swedish, 3+ years, citizenship or a clearance, or
-   that closed yesterday.
-2. **Where the roles come from.** JobTech, Arbeitnow and 150+ company career boards on Teamtailor,
-   Greenhouse, Lever, Ashby, Workday and SmartRecruiters, read every three hours into one list.
-3. **Explore.** The Graduate view with all four safeguards on: roles you can't get drop out, a role
-   that *might* need Swedish keeps a "Check" note, and a deadline is corrected to the date in the ad.
-4. **The AI connector.** One prompt to your own AI assistant runs the SweJobs tools in order
-   (`get_job`, `get_candidate`, `tailor_cv`, `write_cover_letter`, `create_gmail_draft`) and leaves a
-   finished application in your Gmail drafts. Nothing is sent.
-5. **Pipeline.** Applications move from Saved to Applied to Interviewing to Offer, each with a
-   follow-up date.
-
-Job titles and companies in the video are sample data.
-
----
-
-## What you can do with it
-
-### Find roles
-
-| Feature | What it does |
-| --- | --- |
-| **Explore** | Every open role in one list, with four views: **For you** (ranked by your CV, likes and history), **Graduate** (graduate programmes and roles with no experience needed), **Startups** and **Elsewhere** (roles abroad). Filter by country, city, remote, posting age and topic (AI, climate, robotics, health and more). |
-| **Safeguards** | Four switches, all on by default: hide roles that need Swedish, citizenship or a clearance, roles that ask for 3+ years, and consultancy roles. Roles that *might* need Swedish stay visible with a "Check" note, so nothing is hidden on a guess. |
-| **Facts read from the ad** | Deadlines, years of experience, visa sponsorship and Swedish requirements are read from the ad text itself, not only the board's fields. When the ad's deadline is earlier than the one the board lists, SweJobs uses the ad's date and tells you. |
-| **Today** | Your daily page: roles closing this week, saved roles you still need to decide on, people to follow up with, and new matches since your last visit. Counts down to your own search deadline, such as the end of a job-seeker permit. |
-| **Saved searches** | Save a search and get daily or weekly in-app alerts when new roles match it. |
-| **Consultancies** | The large Swedish consultancies (AFRY, Knowit, Sopra Steria and more) with their open junior roles, graduate programmes and open applications in one place. |
-| **Startups** | Fresh roles from Hacker News ("Who is hiring?" and YC "is hiring" posts) and a list of YC startups, with founder contacts and outreach you can draft in bulk. |
-| **Other job boards** | A hand-picked list of boards across Sweden, Denmark, Norway, Finland and English-friendly Europe, for the roles SweJobs can't read. |
-
-### Apply
-
-| Feature | What it does |
-| --- | --- |
-| **Apply on the employer's site** | Every role links to the original posting. When you come back, SweJobs asks whether you applied and adds it to your pipeline. |
-| **Apply by email** | For ads that take applications by email, SweJobs writes a short application with the ad's reference number in the subject and puts it in your Gmail drafts with your CV attached. It never sends anything for you. |
-| **Fit check** | Upload up to 10 CVs (PDF). Each role shows which of its skills your CV covers and which are missing. |
-| **Profile** | Your name, links and a short "about" paragraph, reused in applications, cover letters and intro emails. |
-| **Chrome extension** | Save a role from any careers site into your pipeline in one click (it reads Greenhouse, Lever, Ashby, Workday, Teamtailor and LinkedIn pages, and most others), then fill the application form from your profile and attach your CV. See [extension/README.md](extension/README.md). |
-| **AI connector (optional)** | A local [MCP](https://modelcontextprotocol.io) server for the AI assistant you already use. **Prepare with AI** copies a one-line prompt; the assistant then tailors your LaTeX CV, writes a cover letter and drafts the email. Runs on your own PC; your CV never leaves it. See [connector/README.md](connector/README.md). |
-
-### Follow up
-
-| Feature | What it does |
-| --- | --- |
-| **Pipeline** | Every application on a board or a list: saved, applied, interviewing, offer, closed. Each applied role gets a follow-up date two weeks later, and your response rate appears once you have enough history. |
-| **People** | Recruiters and hiring managers you have contacted, with the role they belong to, when you wrote and when to nudge them. Mark a reply in one click. |
-| **Startup outreach** | Founders move from Queued to Drafted, Sent and Replied. Drafts are written from your template and land in your own Gmail. |
-
-### Your data
-
-- **Export** your saved roles and applications as CSV at any time.
-- Your applications, CVs and contacts are private to you, enforced by row-level security in the database.
-- Read the full [privacy policy](https://swejobs.vercel.app/privacy).
-
----
-
-## How a role gets into SweJobs
-
-```
-JobTech (Arbetsförmedlingen)  ┐
-150+ company career boards    ├─►  fetch  ─►  read the ad  ─►  classify  ─►  store  ─►  Explore
-Arbeitnow (visa sponsorship)  ┘
-```
-
-1. **Fetch.** Every three hours the worker reads Sweden's public employment service API (JobTech) and
-   the public job boards of more than 150 companies on Teamtailor, Greenhouse, Ashby, SmartRecruiters,
-   Workday, Lever and others. Only official, public feeds are used: no scraping of LinkedIn or
-   sites that forbid it.
-2. **Read the ad.** HTML is cleaned up, then the text is checked for deadlines, years of experience,
-   language requirements, citizenship or clearance, and visa sponsorship, in English and Swedish.
-3. **Classify.** Each role is sorted into a family (backend, data, embedded, ML and so on), a career
-   stage and a country, and marked as a target role or noise. Duplicates across sources are merged.
-4. **Store and expire.** Changed rows are written; unchanged ones are skipped to stay inside the free
-   tier. Roles past their deadline are closed automatically.
-
-The rules are documented in [docs/relevance_contract.md](docs/relevance_contract.md).
-
----
-
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-  subgraph Sources
-    JT[JobTech API]
-    ATS[Company career boards]
-    HN[Hacker News]
-  end
-  subgraph GitHub Actions
-    W[Python worker<br/>every 3 hours]
-    YC[YC startup sync<br/>daily]
-  end
-  subgraph Supabase
-    DB[(Postgres + RLS)]
-    AUTH[Auth]
-    ST[Storage: CVs]
-    EF[Edge Functions]
-  end
-  CRON[pg_cron] -->|starts| W
-  JT --> W
-  ATS --> W
-  W --> DB
-  YC --> DB
-  APP[React app on Vercel] --> DB
-  APP --> AUTH
-  APP --> ST
-  APP --> EF
-  HN --> APP
-  EXT[Chrome extension] --> DB
-  MCP[Local MCP connector] --> DB
+  A[Sweden's public job API] --> W
+  B[300+ company career pages] --> W
+  W[Python worker<br/>every 3 hours] --> D[(PostgreSQL<br/>on Supabase)]
+  D --> R[React app<br/>on Vercel]
+  D --- X[Chrome extension]
+  D --- M[Local AI connector]
 ```
 
-| Part | Built with |
+1. **Fetch.** The worker reads official public feeds only. It doesn't scrape LinkedIn or sites that forbid it.
+2. **Read.** It looks for the deadline, years of experience, language, citizenship or clearance, and visa sponsorship.
+3. **Sort.** Each role gets a type (backend, data, embedded, ML and so on), a career stage and a country. Duplicates are merged.
+4. **Store.** Only changed rows are written, and roles close on their deadline.
+
+The rules are written down in [docs/relevance_contract.md](docs/relevance_contract.md).
+
+## Built with
+
+| Part | Tools |
 | --- | --- |
-| Web app | Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query |
-| Data | Supabase: Postgres with row-level security, Auth (email and Google), Storage, Edge Functions |
-| Worker | Python 3.11, run by GitHub Actions and started by Supabase `pg_cron` |
+| Web app | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query |
+| Data | Supabase: PostgreSQL with row-level security, sign-in, file storage, Edge Functions |
+| Worker | Python, run by GitHub Actions |
 | Extension | Chrome Manifest V3 |
-| Connector | Python MCP server (stdio), runs locally |
-| Hosting | Vercel (web), Supabase free tier (data), GitHub Actions (worker) |
+| AI connector | Python [MCP](https://modelcontextprotocol.io) server that runs on your own computer |
 
----
-
-## Run it locally
+## Run it
 
 You need Node 20 and Python 3.11 or newer.
 
@@ -181,85 +70,42 @@ cp .env.example .env      # add your Supabase URL and publishable key
 npm run dev               # http://localhost:8080
 ```
 
-**Demo mode.** In development you can see every signed-in screen with sample data and no account:
-open the browser console and run `localStorage.setItem("swejobs.demo", "1")`, then reload. Jobs still
-come from the real database; your pipeline, people and profile are fake. Demo mode does not exist in
-production builds.
+To see every signed-in screen without an account, run `localStorage.setItem("swejobs.demo", "1")` in
+the browser console and reload. This works in development only.
 
-**Chrome extension.**
-
-```bash
-npm run build:extension   # then load the extension/ folder in chrome://extensions
-```
-
-**Worker.**
+<details>
+<summary>The worker and the extension</summary>
 
 ```bash
+# Worker
 python -m venv .venv
-.venv/Scripts/activate     # Windows; use source .venv/bin/activate on macOS and Linux
+.venv/Scripts/activate    # Windows. On macOS and Linux: source .venv/bin/activate
 pip install -r pipeline/requirements.txt
+python -m pipeline.main state      # what the worker did last
 
-python -m pipeline.main state                  # what the worker last did
-python -m pipeline.main launch-gate --no-fail  # data quality checks
-python -m pipeline.main db-audit               # table sizes and health
+# Extension: build it, then load the extension/ folder in chrome://extensions
+npm run build:extension
 ```
 
-Production runs with `WORKER_MODE=ats_only`. Don't run a full JobTech `snapshot` or continuous
-polling against production. See [pipeline/README.md](pipeline/README.md) for every command.
+Every worker command is in [pipeline/README.md](pipeline/README.md).
 
----
+</details>
 
-## Project layout
-
-```
-src/            React app: pages, components, hooks, and lib/ for pure logic with unit tests
-pipeline/       Python worker: sources/, classification, ingestion, retention
-supabase/       SQL migrations and Edge Functions
-extension/      Chrome extension (capture and form fill)
-connector/      Local MCP server for preparing applications with an AI assistant
-tests/          Python tests for the worker and connector
-.github/        CI, the scheduled worker and the YC sync
-docs/           Relevance rules, source verification and operating notes
-```
-
----
-
-## Tests and checks
+## Tests
 
 ```bash
-npm run test          # about 690 Vitest tests
-npm run lint
-npm run build
-python -m pytest -q tests   # about 420 Python tests
+npm run test                # 720 tests for the web app and extension
+python -m pytest -q tests   # 490 tests for the worker and connector
 ```
 
-CI runs the web checks on pull requests that touch the app or extension, and the Python checks on
-pull requests that touch the worker or connector. Changes reach `main` through pull requests.
+## Privacy
 
----
+Your applications, CVs and contacts are private to your account, enforced by the database itself.
+You can export your data as CSV at any time. Read the [privacy policy](https://swejobs.vercel.app/privacy).
 
-## Security and privacy
+Found a security problem? [Open an issue](https://github.com/Tejaswath/swejobs/issues/new) without the
+details and ask for a private contact.
 
-- The service-role key is used only by the worker and the local connector. It is never in the web
-  app, the extension or Vercel's client variables.
-- Every table holding personal data has row-level security: you can only read and write your own rows.
-  Public job data is read-only.
-- Gmail drafts go through your own Google Apps Script; SweJobs never sees your Gmail password and
-  never sends email for you.
-- Secrets live in `.env` (not committed) and GitHub Actions secrets. Use `.env.example` as the template.
-- The site sends strict security headers: it can't be framed by other sites, and browsers are told to use HTTPS only.
+## More
 
-Found a security problem? Please [open an issue](https://github.com/Tejaswath/swejobs/issues/new)
-without the details and ask for a private contact.
-
----
-
-## Further reading
-
-- [Pipeline commands and guardrails](pipeline/README.md)
-- [Runbook: operating the live service](RUNBOOK.md)
-- [Relevance contract: what counts as a target role](docs/relevance_contract.md)
-- [Company source verification](docs/company_source_verification.md)
-- [Operating rules](docs/operating_rules.md)
-- [Chrome extension](extension/README.md)
-- [AI connector](connector/README.md)
+[Features](docs/features.md) · [Worker](pipeline/README.md) · [Chrome extension](extension/README.md) · [AI connector](connector/README.md) · [Relevance rules](docs/relevance_contract.md) · [Running the live service](RUNBOOK.md)
