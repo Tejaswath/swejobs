@@ -377,9 +377,12 @@ describe("Jobs page", () => {
   it("closes the role when a search leaves nothing, so no stray Apply stays on screen", async () => {
     setWideScreen(true);
     renderJobsWith(newClient(), "/jobs");
-    await screen.findByRole("heading", { name: "Backend Engineer", level: 2 });
+    const openRole = await screen.findByRole("heading", { name: "Backend Engineer", level: 2 });
     fireEvent.change(screen.getByLabelText("Search roles or companies"), { target: { value: "zzzz no such role" } });
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Backend Engineer", level: 2 })).not.toBeInTheDocument());
+    // Closing takes about half a second: typing delay, reload, fade-out. Watch this one heading, because searching
+    // the whole page by role on every frame slows the page past the limit when all the tests run at once.
+    await waitFor(() => expect(openRole).not.toBeInTheDocument(), { timeout: 3000 });
+    expect(screen.queryByRole("heading", { name: "Backend Engineer", level: 2 })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Apply/ })).not.toBeInTheDocument();
   });
 
