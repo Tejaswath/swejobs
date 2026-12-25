@@ -31,15 +31,10 @@ The full list is in [docs/features.md](docs/features.md).
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Sweden's public job API] --> W
-  B[300+ company career pages] --> W
-  W[Python worker<br/>every 3 hours] --> D[(PostgreSQL<br/>on Supabase)]
-  D --> R[React app<br/>on Vercel]
-  D --- X[Chrome extension]
-  D --- M[Local AI connector]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Tejaswath/swejobs/main/docs/how-it-works-dark.webp">
+  <img src="https://raw.githubusercontent.com/Tejaswath/swejobs/main/docs/how-it-works-light.webp" width="820" alt="How the data moves: a Python worker reads Sweden’s public job API and more than 300 company career pages every three hours and stores them in PostgreSQL on Supabase. The web app, the Chrome extension and the AI connector use that database.">
+</picture>
 
 1. **Fetch.** The worker reads official public feeds only. It doesn't scrape LinkedIn or sites that forbid it.
 2. **Read.** It looks for the deadline, years of experience, language, citizenship or clearance, and visa sponsorship.
