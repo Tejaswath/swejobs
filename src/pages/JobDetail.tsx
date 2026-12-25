@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 
 import { AppLayout } from "@/components/AppLayout";
 import { ApplyButton, PrepareWithAiButton, type ApplyKitJob } from "@/components/jobs/ApplyKit";

@@ -1,6 +1,6 @@
 import { CheckCircle2, ExternalLink, GripVertical, MoreHorizontal, Pencil, Users } from "lucide-react";
 import { useState, type DragEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { CompanyAvatar } from "@/components/shell/CompanyAvatar";
 import { Button } from "@/components/ui/button";

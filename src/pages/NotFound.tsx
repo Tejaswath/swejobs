@@ -1,6 +1,6 @@
 import { ArrowLeft, Compass } from "lucide-react";
 import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";

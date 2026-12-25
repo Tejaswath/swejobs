@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 
 /** Saved Jobs now lives in the Pipeline's "Saved" tab. */
 export default function TrackedJobs() {

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Linkedin, Mail, Search, Send, Users } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router";
 
 import { AppLayout } from "@/components/AppLayout";
 import { ContactSheet } from "@/components/people/ContactSheet";

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ArrowRight, Bookmark, CheckCircle2, Compass, Trash2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";

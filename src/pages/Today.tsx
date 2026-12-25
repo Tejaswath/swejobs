@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { ApplyPromptBar } from "@/components/jobs/ApplyPromptBar";
 import { flagTags, pickTags } from "@/components/jobs/PickBadges";

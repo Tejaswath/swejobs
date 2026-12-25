@@ -1,5 +1,5 @@
 import { ArrowRight, Compass } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { OverviewSignalStrip } from "@/components/overview/OverviewSignalStrip";
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Mail, Plus, RefreshCw, Rocket, Search, Settings2 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 
 import { AppLayout } from "@/components/AppLayout";
 import { ExploreLenses } from "@/components/explore/ExploreLenses";

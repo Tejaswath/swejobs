@@ -1,4 +1,4 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router";
 
 /** /explore is the name in the nav; the page lives at /jobs. Keeps the query (search, lens) intact. */
 export function ExploreRedirect() {
