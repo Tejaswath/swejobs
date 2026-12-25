@@ -32,8 +32,8 @@ jobs:
         run: |
           mkdir -p status
           date -u +"Last keep-alive: %Y-%m-%dT%H:%M:%SZ" > status/heartbeat.md
-          git config user.name "swejobs-keepalive[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Tejaswath Barla"
+          git config user.email "76659446+Tejaswath@users.noreply.github.com"
           git add status/heartbeat.md
           git commit -m "chore: keep-alive heartbeat [skip ci]" || exit 0
           git push
