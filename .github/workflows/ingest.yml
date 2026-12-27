@@ -39,7 +39,7 @@ jobs:
       ARBEITNOW_ENABLED: "true"
       HIMALAYAS_ENABLED: "true"
       HN_HIRING_ENABLED: "true"
-      MAX_ACTIVE_JOBS: "2000"
+      MAX_ACTIVE_JOBS: "3000"
       MAX_DB_SIZE_MB: "350"
       STORE_RAW_JSON: "false"
       ENABLE_TRANSLATION: "false"

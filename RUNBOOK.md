@@ -127,4 +127,4 @@ These are what stop the free tier from filling up again:
 - **No `raw_json`** is stored (`STORE_RAW_JSON=false`). Reclassification uses the normalized columns.
 - **Lean reads.** Reconcile filters by company on the server and never selects `raw_json`. Tags are diffed instead of deleted and re-added.
 - **One retention list,** the `retention_policies` table. It drives `run_retention()`, which runs every cycle and nightly via pg_cron when that's enabled. `db-audit` reads the same list.
-- **Caps:** `MAX_ACTIVE_JOBS=2000` and `MAX_DB_SIZE_MB=350`.
+- **Caps:** `MAX_ACTIVE_JOBS=3000` and `MAX_DB_SIZE_MB=350`. Measured on 27 December 2026: 2,001 open ads and a 45 MB database, about 10 KB per ad with its tags and events. At the ads limit a run still shows green but reads no job sources, so look for `skipped_active_job_budget` in its log.
