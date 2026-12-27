@@ -81,6 +81,7 @@ import { TopPicks } from "@/components/jobs/TopPicks";
 import { topPick } from "@/lib/topPick";
 import { leaveKeyToElement, resolveSelection } from "@/lib/exploreSelection";
 import { closingWeekEnd } from "@/lib/today";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 import { JOBS_DETAIL_COLUMNS, JOBS_LIST_COLUMNS, JOBS_LIST_STALE_MS } from "@/lib/jobQueries";
 import { FitLine } from "@/components/jobs/FitLine";
 import { buildSweJobsApplication } from "@/lib/applications";
@@ -115,8 +116,6 @@ import { cn } from "@/lib/utils";
 
 /** Rows shown at first, and added by each "Show more". */
 const LIST_STEP = 20;
-// Every role you can apply to fits in one fetch (about 500 rows, under 50 KB gzipped); counts stay honest.
-const LIST_FETCH_LIMIT = 1000;
 
 type Lens = "high_signal" | "broad" | "graduate_trainee";
 type JobSort = "relevance" | "deadline" | "newest" | "ats_desc";
@@ -702,65 +701,67 @@ export default function Jobs() {
       const feedSelect = useHighSignalFeedJoin
         ? "source_feed_registry!inner(quality_band,high_signal_eligible,enabled)"
         : "source_feed_registry(quality_band,high_signal_eligible,enabled)";
-      let query = supabase
-        .from("jobs")
-        .select(
-          `${JOBS_LIST_COLUMNS}, ${feedSelect}`,
-        )
-        .eq("is_active", true)
-        .limit(LIST_FETCH_LIMIT);
+      const fetchPage = (from: number, to: number) => {
+        let query = supabase
+          .from("jobs")
+          .select(
+            `${JOBS_LIST_COLUMNS}, ${feedSelect}`,
+          )
+          .eq("is_active", true);
 
-      if (useHighSignalFeedJoin) {
-        query = query
-          .eq("is_target_role", true)
-          .eq("is_noise", false)
-          .gte("relevance_score", 30)
-          .eq("source_feed_registry.enabled", true)
-          .eq("source_feed_registry.high_signal_eligible", true)
-          .in("source_feed_registry.quality_band", ["trusted", "verified"]);
-      } else if (lens === "graduate_trainee") {
-        query = query
-          .eq("is_noise", false)
-          .gte("relevance_score", 15)
-          .or("is_grad_program.eq.true,career_stage.in.(graduate,trainee,junior),years_required_min.lte.2");
-      } else if (lens === "broad") {
-        // Same definition as the landing page count: target roles that aren't noise.
-        query = query.eq("is_target_role", true).eq("is_noise", false);
-      }
-
-      if (lang !== "all") {
-        query = query.eq("lang", lang);
-      }
-      if (remoteOnly) {
-        query = query.eq("remote_flag", true);
-      }
-      if (normalizedSearchTerm) {
-        const term = normalizedSearchTerm.replace(/[(),]/g, " ");
-        query = query.or(`headline.ilike.%${term}%,employer_name.ilike.%${term}%,company_canonical.ilike.%${term}%`);
-      }
-
-      if (deadlineFocus !== "none") {
-        query = query
-          .not("application_deadline", "is", null)
-          .gte("application_deadline", todayIso)
-          .order("application_deadline", { ascending: true })
-          .order("relevance_score", { ascending: false })
-          .order("published_at", { ascending: false });
-
-        if (deadlineFocus === "today") {
-          query = query.eq("application_deadline", todayIso);
-        } else if (deadlineFocus === "week") {
-          query = query.lte("application_deadline", weekEndIso);
+        if (useHighSignalFeedJoin) {
+          query = query
+            .eq("is_target_role", true)
+            .eq("is_noise", false)
+            .gte("relevance_score", 30)
+            .eq("source_feed_registry.enabled", true)
+            .eq("source_feed_registry.high_signal_eligible", true)
+            .in("source_feed_registry.quality_band", ["trusted", "verified"]);
+        } else if (lens === "graduate_trainee") {
+          query = query
+            .eq("is_noise", false)
+            .gte("relevance_score", 15)
+            .or("is_grad_program.eq.true,career_stage.in.(graduate,trainee,junior),years_required_min.lte.2");
+        } else if (lens === "broad") {
+          // Same definition as the landing page count: target roles that aren't noise.
+          query = query.eq("is_target_role", true).eq("is_noise", false);
         }
-      } else {
-        query = query
-          .order("relevance_score", { ascending: false })
-          .order("published_at", { ascending: false });
-      }
 
-      const { data, error } = await query;
-      if (error) throw error;
-      return data ?? [];
+        if (lang !== "all") {
+          query = query.eq("lang", lang);
+        }
+        if (remoteOnly) {
+          query = query.eq("remote_flag", true);
+        }
+        if (normalizedSearchTerm) {
+          const term = normalizedSearchTerm.replace(/[(),]/g, " ");
+          query = query.or(`headline.ilike.%${term}%,employer_name.ilike.%${term}%,company_canonical.ilike.%${term}%`);
+        }
+
+        if (deadlineFocus !== "none") {
+          query = query
+            .not("application_deadline", "is", null)
+            .gte("application_deadline", todayIso)
+            .order("application_deadline", { ascending: true })
+            .order("relevance_score", { ascending: false })
+            .order("published_at", { ascending: false });
+
+          if (deadlineFocus === "today") {
+            query = query.eq("application_deadline", todayIso);
+          } else if (deadlineFocus === "week") {
+            query = query.lte("application_deadline", weekEndIso);
+          }
+        } else {
+          query = query
+            .order("relevance_score", { ascending: false })
+            .order("published_at", { ascending: false });
+        }
+
+        // The id settles ties, so no role falls between two pages.
+        return query.order("id", { ascending: true }).range(from, to);
+      };
+
+      return fetchAllRows(fetchPage);
     },
   });
 

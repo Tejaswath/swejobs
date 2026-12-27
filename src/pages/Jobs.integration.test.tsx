@@ -68,6 +68,7 @@ const supabase = vi.hoisted(() => {
     // A detail fetch (.eq("id", n).single()) gets that row, not just the first one.
     let idFilter: unknown = undefined;
     let searchFilter: string | undefined;
+    let firstRow = 0;
     const chain = () => proxy;
     const proxy = new Proxy(builder, {
       get(_target, prop: string) {
@@ -78,8 +79,16 @@ const supabase = vi.hoisted(() => {
             term && Array.isArray(result.data)
               ? { ...result, data: (result.data as Array<{ headline?: string }>).filter((row) => String(row.headline ?? "").toLowerCase().includes(term)) }
               : result;
+          // Like the real server: the asked range, and never more than 1,000 rows at once.
+          const sent = Array.isArray(filtered.data) ? { ...filtered, data: filtered.data.slice(firstRow, firstRow + 1000) } : filtered;
           return (resolve: (value: { data: unknown; error: null; count?: number }) => unknown, reject?: (reason?: unknown) => unknown) =>
-            Promise.resolve(filtered).then(resolve, reject);
+            Promise.resolve(sent).then(resolve, reject);
+        }
+        if (prop === "range") {
+          return (from: number) => {
+            firstRow = from;
+            return proxy;
+          };
         }
         if (prop === "or") {
           return (filter: string) => {
@@ -121,7 +130,6 @@ const supabase = vi.hoisted(() => {
           prop === "ilike" ||
           prop === "contains" ||
           prop === "order" ||
-          prop === "range" ||
           prop === "limit"
         ) {
           return chain;
@@ -734,6 +742,16 @@ describe("Jobs page", () => {
       .map((button) => button.getAttribute("aria-label"));
     expect(order).toEqual(["Open details for Backend Engineer", "Open details for Platform Developer"]);
     expect(screen.queryByText("No experience")).not.toBeInTheDocument();
+    supabase.setExtraJobs([]);
+  });
+
+  it("lists a role that comes after the first 1,000", async () => {
+    supabase.setExtraJobs([
+      ...Array.from({ length: 1000 }, (_, index) => ({ id: index + 2, headline: `Older Role ${index}`, published_at: new Date(Date.now() - 40 * 86_400_000).toISOString() })),
+      { id: 5000, headline: "Late Arrival Developer", company_canonical: "late", employer_name: "Late AB", source_url: "https://late.example/5000", published_at: new Date(Date.now() - 3_600_000).toISOString() },
+    ]);
+    renderJobs();
+    expect(await screen.findByText("Late Arrival Developer", {}, { timeout: 3000 })).toBeInTheDocument();
     supabase.setExtraJobs([]);
   });
 

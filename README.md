@@ -89,7 +89,7 @@ Every worker command is in [pipeline/README.md](pipeline/README.md).
 ## Tests
 
 ```bash
-npm run test                # 720 tests for the web app and extension
+npm run test                # 725 tests for the web app and extension
 python -m pytest -q tests   # 490 tests for the worker and connector
 ```
 
