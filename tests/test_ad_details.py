@@ -151,18 +151,22 @@ class FillTests(unittest.TestCase):
         self.assertEqual(seen, ["1", "2", "3", "1", "2"])
         self.assertEqual(storage.saved, [])
 
-    def test_workday_stops_when_it_is_rate_limited(self) -> None:
-        storage = FakeStorage([_row(1, "workday"), _row(2, "workday")])
+    def test_a_rate_limited_company_is_skipped_and_the_others_go_on(self) -> None:
+        rows = [_row(1, "workday"), _row(2, "workday"), {**_row(3, "workday"), "source_url": "https://saab.wd116.myworkdayjobs.com/Site/job/x/3"}]
+        storage = FakeStorage(rows)
         calls: list[str] = []
 
         def get(url: str, **_: Any) -> _Response:
             calls.append(url)
-            return _Response(status=429)
+            if "axis" in url:
+                return _Response(status=429)
+            return _Response(body={"jobPostingInfo": {"jobDescription": LONG}})
 
         with mock.patch.object(ad_details, "_pace_workday", lambda: None):
             report = fill_missing_ad_texts(FakePipeline(storage), get=get)
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(report["rate_limited"], ["workday"])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(report["rate_limited"], ["axis.wd3.myworkdayjobs.com"])
+        self.assertEqual([job["id"] for job in storage.saved], [3])
 
 
 if __name__ == "__main__":

@@ -24,8 +24,8 @@ from .sources.jobs2web import HTML_HEADERS
 
 logger = logging.getLogger(__name__)
 
-# Ads read per run. Workday allows a cloud runner only a few requests, and its feeds need most of them.
-PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 8}
+# Ads read per run. Workday calls are spaced 3 seconds apart, so 12 take about half a minute.
+PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 12}
 MIN_TEXT_CHARS = 200
 MAX_TEXT_CHARS = 15_000
 FEED_CONFIG = "pipeline/config/company_feeds.yaml"
@@ -140,12 +140,14 @@ def fill_missing_ad_texts(pipeline: Any, *, get: Callable[..., Any] | None = Non
         batch = storage.fetch_active_ads_without_text(provider=provider, after_id=after, limit=limit)
         if not batch and after:
             batch = storage.fetch_active_ads_without_text(provider=provider, after_id=0, limit=limit)
-        # A short batch means the end was reached: start over next run.
         last_id = after
+        # Sites limit requests per company, so one refusal only rules out that company's ads for this run.
+        blocked: set[str] = set()
         for row in batch:
             url = detail_request(provider, row.get("source_url"))
             last_id = int(row["id"])
-            if not url:
+            host = urlsplit(url or "").hostname or ""
+            if not url or host in blocked:
                 continue
             if provider == "workday":
                 _pace_workday()
@@ -155,9 +157,9 @@ def fill_missing_ad_texts(pipeline: Any, *, get: Callable[..., Any] | None = Non
                 logger.info("Ad text fetch failed for job %s: %s", row["id"], exc)
                 continue
             if response.status_code == 429:
-                report["rate_limited"].append(provider)
-                last_id = after
-                break
+                blocked.add(host)
+                report["rate_limited"].append(host)
+                continue
             report["checked"] += 1
             text, is_closed = parse_detail(provider, response)
             if is_closed:
