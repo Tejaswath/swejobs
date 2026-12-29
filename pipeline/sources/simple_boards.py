@@ -211,7 +211,8 @@ def parse_varbi(response: requests.Response) -> list[Parsed] | None:
 
 
 def _fetch(feed: CompanyFeed, *, provider: str, endpoint: str, parse: Callable[[requests.Response], list[Parsed] | None],
-           timeout_seconds: int, max_rows: int, listing_complete: bool = False) -> FeedFetchResult:
+           timeout_seconds: int, max_rows: int, listing_complete: bool = False,
+           board_has_locations: bool = True) -> FeedFetchResult:
     try:
         response = _request(feed, endpoint, provider, timeout_seconds)
     except Exception as exc:  # noqa: BLE001
@@ -238,7 +239,7 @@ def _fetch(feed: CompanyFeed, *, provider: str, endpoint: str, parse: Callable[[
     rows: list[dict[str, Any]] = []
     matching = 0
     for headline, description, city, location, url, published, job_id in parsed:
-        if not matches_location(location, feed.location_filters):
+        if board_has_locations and not matches_location(location, feed.location_filters):
             continue
         if not matches_any_keyword(headline, feed.keywords_any):
             continue
@@ -276,4 +277,4 @@ def fetch_workable_jobs(feed: CompanyFeed, *, timeout_seconds: int, max_rows: in
 def fetch_varbi_jobs(feed: CompanyFeed, *, timeout_seconds: int, max_rows: int, max_http: int = 1) -> FeedFetchResult:
     # The RSS feed carries every open job at once, so jobs that drop out of it have closed.
     return _fetch(feed, provider="varbi", endpoint=varbi_endpoint(feed), parse=parse_varbi,
-                  timeout_seconds=timeout_seconds, max_rows=max_rows, listing_complete=True)
+                  timeout_seconds=timeout_seconds, max_rows=max_rows, listing_complete=True, board_has_locations=False)

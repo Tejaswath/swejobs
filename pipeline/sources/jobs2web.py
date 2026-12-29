@@ -41,16 +41,6 @@ PAGINATION_RE = re.compile(
     r"Results\s*<b>(?P<start>\d+)\s*[–-]\s*(?P<end>\d+)</b>\s*of\s*<b>(?P<total>\d+)</b>",
     re.IGNORECASE,
 )
-ITEMPROP_RE = re.compile(
-    r'itemprop="(?P<prop>title|description)"[^>]*>\s*(?P<value>.*?)\s*</span>',
-    re.IGNORECASE | re.DOTALL,
-)
-JOB_LOCATION_RE = re.compile(
-    r'<p[^>]+class="jobLocation job-location-inline"[^>]*>\s*<span class="jobGeoLocation">(.*?)</span>',
-    re.IGNORECASE | re.DOTALL,
-)
-DATE_POSTED_RE = re.compile(r'itemprop="datePosted"\s+content="([^"]+)"', re.IGNORECASE)
-EMPLOYER_RE = re.compile(r'itemprop="hiringOrganization"\s+content="([^"]+)"', re.IGNORECASE)
 
 
 def _strip_html(value: str) -> str:
@@ -159,21 +149,8 @@ def _request_html(url: str, *, timeout_seconds: int) -> tuple[str, int, str]:
         return body, status, effective_url
 
 
-def _enrich_detail(detail_url: str, *, timeout_seconds: int) -> tuple[dict[str, str], int]:
-    html_text, http_status, _ = _request_html(detail_url, timeout_seconds=timeout_seconds)
-    result: dict[str, str] = {}
-    for itemprop in ITEMPROP_RE.finditer(html_text):
-        result[itemprop.group("prop")] = _strip_html(itemprop.group("value"))
-    location_match = JOB_LOCATION_RE.search(html_text)
-    if location_match:
-        result["location"] = _strip_html(location_match.group(1))
-    date_match = DATE_POSTED_RE.search(html_text)
-    if date_match:
-        result["publication_date"] = _strip_html(date_match.group(1))
-    employer_match = EMPLOYER_RE.search(html_text)
-    if employer_match:
-        result["employer_name"] = _strip_html(employer_match.group(1))
-    return result, http_status
+def _page_url(search_url: str, start: int) -> str:
+    return f"{search_url}{'&' if '?' in search_url else '?'}startrow={start}" if start else search_url
 
 
 def jobs2web_search_url(site: str) -> str:
@@ -241,54 +218,49 @@ def fetch_jobs2web_jobs(
             provider_status="provider_present_but_zero_matching_rows" if provider_rows_before_filters > 0 else None,
         )
 
-    prepared: list[dict[str, Any]] = []
+    # Read on until the last page or the request limit. The ad text comes later (pipeline/ad_details.py).
     http_requests = 1
+    page_rows = listing_rows
+    page_size = len(listing_rows)
+    # The table layout says how many jobs there are. The tile layout doesn't: its last page is the short one.
+    tiles = not total_rows
+    more_url = search_url.replace("/search/?", "/tile-search-results/?") if tiles else search_url
+    listing_complete = not tiles and page_size >= total_rows
+    while not listing_complete and page_rows and http_requests < max_http:
+        try:
+            html_text, page_status, _ = _request_html(_page_url(more_url, len(listing_rows)), timeout_seconds=timeout_seconds)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Jobs2Web page fetch failed for %s: %s", feed.feed_key, exc)
+            break
+        http_requests += 1
+        if page_status >= 400:
+            break
+        page_rows, _ = _parse_listing_rows(html_text, base_url=effective_url)
+        listing_rows = [*listing_rows, *page_rows]
+        listing_complete = len(page_rows) < page_size if tiles else len(listing_rows) >= total_rows
 
+    prepared: list[dict[str, Any]] = []
     for index, row in enumerate(listing_rows, start=1):
         headline = row["headline"]
         location = row["location"]
-        department = row["department"]
-        publication_date = row["publication_date"]
-        description = department
-
         if not matches_location(location, feed.location_filters):
             continue
-        if not matches_any_keyword(f"{headline} {department}", feed.keywords_any):
+        if not matches_any_keyword(f"{headline} {row['department']}", feed.keywords_any):
             continue
-
-        if http_requests < max_http:
-            try:
-                detail, detail_status = _enrich_detail(row["detail_url"], timeout_seconds=timeout_seconds)
-            except Exception:
-                detail = {}
-                detail_status = None
-            else:
-                http_requests += 1
-                if detail_status and detail_status >= 400:
-                    detail = {}
-
-            headline = detail.get("title") or headline
-            description = detail.get("description") or description
-            location = detail.get("location") or location
-            publication_date = detail.get("publication_date") or publication_date
-            employer_name = detail.get("employer_name") or feed.display_name or feed.company_canonical
-        else:
-            employer_name = feed.display_name or feed.company_canonical
-
         prepared.append(
             {
                 "id": f"jobs2web:{feed.feed_key}:{index}:{headline[:64]}",
                 "headline": headline,
-                "description": description,
-                "employer_name": employer_name,
+                "description": row["department"],
+                "employer_name": feed.display_name or feed.company_canonical,
                 "workplace_address": {
                     "city": location,
                     "region": location,
                     "municipality": location,
                 },
                 "source_url": row["detail_url"],
-                "publication_date": publication_date,
-                "updated_at": publication_date,
+                "publication_date": row["publication_date"],
+                "updated_at": row["publication_date"],
                 "source_name": "jobs2web",
                 "source_provider": "jobs2web",
                 "source_kind": "direct_company_ats",
@@ -310,6 +282,8 @@ def fetch_jobs2web_jobs(
         http_status=http_status,
         endpoint_url=effective_url,
         location_filtering_supported=True,
-        provider_rows_before_filters=provider_rows_before_filters,
+        provider_rows_before_filters=len(listing_rows),
         provider_status=provider_status,
+        listing_complete=listing_complete,
+        listing_truncated=not listing_complete,
     )

@@ -6,7 +6,9 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from .ad_details import fill_missing_ad_texts
 from .jobtech_liveness import check_jobtech_liveness
+from .skill_tags import refresh_skill_tags
 from .v3_runtime import recalculate_user_ranking, send_alerts
 
 logger = logging.getLogger(__name__)
@@ -169,6 +171,16 @@ def run_ats_only_cycle(
     except Exception as exc:  # noqa: BLE001
         report["company_feeds_error"] = str(exc)
         logger.exception("ATS sync unexpectedly failed: %s", exc)
+
+    # Jobs whose board lists no ad text get it from the employer's ad page, and older jobs get the newer skill tags.
+    text_storage = getattr(pipeline, "storage", None)
+    if hasattr(text_storage, "fetch_active_ads_without_text"):
+        for step, operation in (("ad_texts", fill_missing_ad_texts), ("skill_tags", refresh_skill_tags)):
+            try:
+                report[step] = operation(pipeline)
+            except Exception as exc:  # noqa: BLE001
+                report[f"{step}_error"] = str(exc)
+                logger.exception("ATS worker %s unexpectedly failed: %s", step, exc)
 
     # NAV (Norway) has its own small request budget and never counts toward feed auto-disable.
     if not nav_enabled:

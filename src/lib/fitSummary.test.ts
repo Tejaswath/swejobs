@@ -69,3 +69,14 @@ describe("fitSummary keeps to real skills", () => {
     expect(summary?.reasons.some((reason) => reason.includes("of your skills"))).toBe(false);
   });
 });
+
+describe("fitSummary blockers", () => {
+  it("says what stands in the way", () => {
+    const summary = fitSummary({
+      suitability: { score: 20, label: "Stretch", reasons: ["Asks for 5+ years of experience", "Needs C#, not on your CV", "Relevant software role"] },
+      ats: null,
+      visaTier: "unknown",
+    });
+    expect(summary?.reasons).toEqual(["asks for 5+ years of experience", "needs C#, not on your CV"]);
+  });
+});

@@ -53,6 +53,8 @@ class FeedFetchResult:
     # True when the fetch read the provider's whole listing (last page reached), even if it used
     # every request it was allowed: a complete listing can be reconciled.
     listing_complete: bool = False
+    # True when pages were left unread: the rows are fine to save, but a missing job proves nothing.
+    listing_truncated: bool = False
     # Source URLs of every job that matched the feed's filters, including those past the row cap,
     # so jobs beyond the cap are not mistaken for closed ones.
     matching_urls: frozenset[str] | None = None
@@ -346,6 +348,8 @@ def country_code_for_job(job: dict[str, Any], feed_filters: tuple[str, ...] | No
         # Arbeitnow is a European board: an ad with no location is abroad unless its title names a Nordic place.
         # Without a code the app would assume Sweden and the abroad checks would never run.
         code = country_of_location(str(job.get("headline") or "")) or "XX"
+    if code is None and feed_filters and all(country_of_location(place) == "SE" for place in feed_filters):
+        return "SE"  # a board without locations (Swedish universities) whose feed only holds Swedish jobs
     if code == "XX" and feed_filters:
         # Filters that are towns we don't know ("Boden") are fine; any other Nordic country is not.
         filter_codes = {country_of_location(place) for place in feed_filters}

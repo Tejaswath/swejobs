@@ -34,8 +34,8 @@ class SupabaseStorage:
     # one 1,000-row response. Long links (Arbeitnow) blew the URL at 200 per batch.
     _IN_FILTER_CHAR_BUDGET = 6000
     _IN_FILTER_MAX_ITEMS = 200
-    # A job has up to ~11 tags; 80 jobs keeps a tag lookup under the row cap.
-    _TAG_LOOKUP_MAX_JOBS = 80
+    # A job can have ~45 tags at most, usually under 10; 20 jobs always fit under the row cap.
+    _TAG_LOOKUP_MAX_JOBS = 20
 
     @classmethod
     def _in_batches(cls, values: list[Any], *, max_items: int | None = None) -> Iterable[list[Any]]:
@@ -614,7 +614,7 @@ class SupabaseStorage:
                 context="upsert jobs",
             )
 
-    def replace_job_tags(self, tags_by_job_id: dict[int, list[str]]) -> None:
+    def replace_job_tags(self, tags_by_job_id: dict[int, list[str]], *, keep_existing: bool = False) -> None:
         if not tags_by_job_id:
             return
 
@@ -637,7 +637,7 @@ class SupabaseStorage:
             job_id = int(job_id)
             wanted = set(tags)
             stale = sorted(current.get(job_id, set()) - wanted)
-            if stale:
+            if stale and not keep_existing:
                 self._execute(
                     lambda job_id=job_id, stale=stale: self.client.table("job_tags")
                     .delete()
@@ -862,6 +862,52 @@ class SupabaseStorage:
             max_rows=max(1, int(limit)),
         )
 
+    # Normalized columns that let a stored job be classified again without its raw payload.
+    _RECLASSIFY_FIELDS = (
+        "id,raw_json,payload_hash,is_active,"
+        "headline,description,employer_name,employer_id,"
+        "municipality,municipality_code,region,region_code,"
+        "occupation_id,occupation_label,ssyk_code,"
+        "employment_type,working_hours,source_url,application_deadline,reason_codes,"
+        "published_at,updated_at,lang,remote_flag,"
+        "source_name,source_provider,source_kind,source_company_key,is_direct_company_source,source_feed_key"
+    )
+    # LIKE pattern for a text of 200 characters or more.
+    _FULL_TEXT_LIKE = "_" * 200 + "%"
+
+    def fetch_active_ads_without_text(self, *, provider: str, after_id: int, limit: int) -> list[dict[str, Any]]:
+        """Relevant open jobs from one board that have no ad text (or only a department name)."""
+        response = self._execute(
+            lambda: self.client.table("jobs")
+            .select(self._RECLASSIFY_FIELDS)
+            .eq("is_active", True)
+            .eq("is_target_role", True)
+            .eq("source_provider", provider)
+            .or_(f"description.is.null,description.not.like.{self._FULL_TEXT_LIKE}")
+            .gt("id", int(after_id))
+            .order("id")
+            .limit(int(limit))
+            .execute(),
+            context="fetch ads without text",
+        )
+        return response.data or []
+
+    def fetch_stored_ad_texts(self, urls: list[str]) -> dict[str, str]:
+        """Full ad texts already saved, by the ad's link."""
+        found: dict[str, str] = {}
+        for batch in self._in_batches(list(dict.fromkeys(url for url in urls if url)), max_items=60):
+            response = self._execute(
+                lambda batch=batch: self.client.table("jobs")
+                .select("source_url,description")
+                .in_("source_url", batch)
+                .like("description", self._FULL_TEXT_LIKE)
+                .execute(),
+                context="fetch stored ad texts",
+            )
+            for row in response.data or []:
+                found[str(row["source_url"]).strip()] = str(row["description"])
+        return found
+
     def fetch_jobs_raw_batch(
         self,
         *,
@@ -871,15 +917,7 @@ class SupabaseStorage:
     ) -> list[dict[str, Any]]:
         # Include core normalized columns so reclassification can fall back even when raw_json
         # has been compacted to NULL.
-        select_fields = (
-            "id,raw_json,payload_hash,is_active,"
-            "headline,description,employer_name,employer_id,"
-            "municipality,municipality_code,region,region_code,"
-            "occupation_id,occupation_label,ssyk_code,"
-            "employment_type,working_hours,source_url,application_deadline,reason_codes,"
-            "published_at,updated_at,lang,remote_flag,"
-            "source_name,source_provider,source_kind,source_company_key,is_direct_company_source,source_feed_key"
-        )
+        select_fields = self._RECLASSIFY_FIELDS
         query = (
             self.client.table("jobs")
             .select(select_fields)

@@ -145,3 +145,24 @@ describe("suitabilityScore hard requirements", () => {
     expect(result.label).toBe("Strong");
   });
 });
+
+describe("missing core language", () => {
+  const now = new Date("2026-12-29T00:00:00Z");
+  const good = { is_target_role: true, role_family_confidence: 0.95, career_stage: "junior", career_stage_confidence: 0.9, published_at: "2026-12-28T00:00:00Z" };
+  const context = { atsMatch: 85, now };
+
+  it("caps a job at Possible when none of its languages are on the CV", () => {
+    const result = suitabilityScore(good, { ...context, missingLanguages: ["c#"] });
+    expect(result.label).toBe("Possible");
+    expect(result.reasons[0]).toBe("Needs C#, not on your CV");
+  });
+
+  it("is a stretch when the title itself names the language", () => {
+    const result = suitabilityScore({ ...good, headline: "Junior C++ Developer" }, { ...context, missingLanguages: ["c++"] });
+    expect(result.label).toBe("Stretch");
+  });
+
+  it("changes nothing when the CV covers a language", () => {
+    expect(suitabilityScore(good, { ...context, missingLanguages: [] }).label).toBe("Strong");
+  });
+});

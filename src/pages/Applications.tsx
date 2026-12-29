@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ChangeEvent, type ClipboardEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchTagsForJobs } from "@/lib/jobTagRows";
 import {
   ArrowRightLeft,
   ClipboardList,
@@ -480,12 +481,11 @@ export default function Applications() {
     queryKey: ["application-job-tags", jobIds.join(",")],
     enabled: jobIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("job_tags")
-        .select("job_id, tag")
-        .in("job_id", jobIds);
-      if (error) throw toDisplayError(error, "Could not load job tags for ATS scans.");
-      return (data ?? []) as JobTag[];
+      try {
+        return (await fetchTagsForJobs(jobIds, (ids) => supabase.from("job_tags").select("job_id, tag").in("job_id", ids))) as JobTag[];
+      } catch (error) {
+        throw toDisplayError(error, "Could not load job tags for ATS scans.");
+      }
     },
   });
 

@@ -1,0 +1,169 @@
+"""Workday, SmartRecruiters and SuccessFactors list jobs without the ad text, so 145 of 901 relevant jobs were
+matched on the title alone (2026-12-29). A few ads per run get their text from the employer's own ad page."""
+from __future__ import annotations
+
+import unittest
+from typing import Any
+from unittest import mock
+
+from pipeline import ad_details
+from pipeline.ad_details import detail_request, fill_missing_ad_texts, html_to_text, parse_detail
+
+LONG = "Five years of professional experience with C# and .NET. " * 8
+
+
+class _Response:
+    def __init__(self, status: int = 200, body: Any = None, text: str = "") -> None:
+        self.status_code, self._body, self.text = status, body, text
+
+    def json(self) -> Any:
+        if self._body is None:
+            raise ValueError("no json")
+        return self._body
+
+
+class DetailRequestTests(unittest.TestCase):
+    def test_urls_per_provider(self) -> None:
+        self.assertEqual(
+            detail_request("smartrecruiters", "https://jobs.smartrecruiters.com/afry/744000166675994"),
+            "https://api.smartrecruiters.com/v1/companies/afry/postings/744000166675994",
+        )
+        self.assertEqual(
+            detail_request("workday", "https://axis.wd3.myworkdayjobs.com/External_Career_Site/job/Lund/Dev_R-1"),
+            "https://axis.wd3.myworkdayjobs.com/wday/cxs/axis/External_Career_Site/job/Lund/Dev_R-1",
+        )
+        self.assertEqual(
+            detail_request("workday", "https://axis.wd3.myworkdayjobs.com/en-US/External_Career_Site/job/Lund/Dev_R-1"),
+            "https://axis.wd3.myworkdayjobs.com/wday/cxs/axis/External_Career_Site/job/Lund/Dev_R-1",
+        )
+        self.assertEqual(detail_request("jobs2web", "https://jobs.scania.com/job/x/1/"), "https://jobs.scania.com/job/x/1/")
+
+    def test_a_link_to_another_site_is_never_fetched(self) -> None:
+        self.assertIsNone(detail_request("smartrecruiters", "https://evil.example/afry/1"))
+        self.assertIsNone(detail_request("workday", "http://169.254.169.254/latest/job/x"))
+        self.assertIsNone(detail_request("workday", "https://axis.wd3.myworkdayjobs.com.evil.example/s/job/x"))
+        self.assertIsNone(detail_request("jobs2web", "http://localhost/job/1"))
+        self.assertIsNone(detail_request("greenhouse", "https://boards.greenhouse.io/x/jobs/1"))
+
+
+class ParseDetailTests(unittest.TestCase):
+    def test_smartrecruiters_keeps_the_sections_and_puts_the_company_last(self) -> None:
+        body = {"active": True, "jobAd": {"sections": {
+            "companyDescription": {"title": "Company", "text": "<p>We are AFRY</p>"},
+            "jobDescription": {"title": "Job", "text": "<p>Build tools</p>"},
+            "qualifications": {"title": "Qualifications", "text": "<ul><li>Python</li><li>Git</li></ul>"}}}}
+        text, closed = parse_detail("smartrecruiters", _Response(body=body))
+        self.assertFalse(closed)
+        self.assertEqual(text, "Job\nBuild tools\n\nQualifications\n- Python\n- Git\n\nCompany\nWe are AFRY")
+
+    def test_smartrecruiters_closed_posting(self) -> None:
+        self.assertEqual(parse_detail("smartrecruiters", _Response(body={"active": False})), ("", True))
+        self.assertEqual(parse_detail("smartrecruiters", _Response(status=404)), ("", True))
+
+    def test_workday(self) -> None:
+        body = {"jobPostingInfo": {"jobDescription": "<h2>Role</h2><p>Work with Java &amp; Kafka</p>"}}
+        self.assertEqual(parse_detail("workday", _Response(body=body)), ("Role\nWork with Java & Kafka", False))
+
+    def test_a_missing_workday_page_does_not_close_the_job(self) -> None:
+        self.assertEqual(parse_detail("workday", _Response(status=404)), ("", False))
+
+    def test_jobs2web_reads_past_nested_spans(self) -> None:
+        page = ('<span itemprop="description" class="jobdescription"><p><span>First</span> part</p>'
+                "<p>Second <span>part</span></p></span><span>Footer</span>")
+        self.assertEqual(parse_detail("jobs2web", _Response(text=page)), ("First part\nSecond part", False))
+
+    def test_jobs2web_filled_position_is_closed(self) -> None:
+        page = '<div class="jobDisplay"><div class="job"><b>Sorry, this position has been filled.</b></div></div>'
+        self.assertEqual(parse_detail("jobs2web", _Response(text=page)), ("", True))
+
+    def test_html_to_text_drops_scripts(self) -> None:
+        self.assertEqual(html_to_text("<p>A</p><script>alert(1)</script><p>B</p>"), "A\nB")
+
+
+class FakeStorage:
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self.rows, self.state = rows, {}
+        self.saved: list[dict[str, Any]] = []
+        self.closed: list[int] = []
+
+    def get_ingestion_state(self, keys: list[str]) -> dict[str, str]:
+        return {k: self.state[k] for k in keys if k in self.state}
+
+    def upsert_ingestion_state(self, values: dict[str, str]) -> None:
+        self.state.update(values)
+
+    def fetch_active_ads_without_text(self, *, provider: str, after_id: int, limit: int) -> list[dict[str, Any]]:
+        return [r for r in self.rows if r["source_provider"] == provider and r["id"] > after_id][:limit]
+
+    def persist_batch(self, *, jobs: list, tags_by_job_id: dict, events: list) -> None:
+        self.saved.extend(jobs)
+
+    def deactivate_jobs(self, ids: list[int], *, removed_at: str) -> int:
+        self.closed.extend(ids)
+        return len(ids)
+
+    def insert_job_events(self, events: list) -> None:
+        pass
+
+
+class FakePipeline:
+    def __init__(self, storage: FakeStorage) -> None:
+        self.storage = storage
+
+    def _build_reclassify_fallback_record(self, row: dict[str, Any]) -> dict[str, Any]:
+        return dict(row)
+
+    def _classify_and_prepare(self, raw: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+        return dict(raw), ["c#"]
+
+
+def _row(i: int, provider: str = "smartrecruiters") -> dict[str, Any]:
+    url = {"smartrecruiters": f"https://jobs.smartrecruiters.com/afry/{i}",
+           "workday": f"https://axis.wd3.myworkdayjobs.com/Site/job/x/{i}"}[provider]
+    return {"id": i, "source_provider": provider, "source_url": url, "description": "", "payload_hash": "h"}
+
+
+def _ad(text: str = LONG) -> _Response:
+    return _Response(body={"active": True, "jobAd": {"sections": {"jobDescription": {"text": text}}}})
+
+
+class FillTests(unittest.TestCase):
+    def test_saves_text_and_takes_closed_ads_down(self) -> None:
+        storage = FakeStorage([_row(1), _row(2)])
+        get = lambda url, **_: _ad() if url.endswith("/1") else _Response(body={"active": False})  # noqa: E731
+        report = fill_missing_ad_texts(FakePipeline(storage), get=get)
+        self.assertEqual([j["id"] for j in storage.saved], [1])
+        self.assertIn("C# and .NET", storage.saved[0]["description"])
+        self.assertEqual(storage.closed, [2])
+        self.assertEqual((report["filled"], report["closed"]), (1, 1))
+
+    def test_moves_on_so_one_bad_ad_cannot_block_the_rest(self) -> None:
+        storage = FakeStorage([_row(1), _row(2), _row(3)])
+        seen: list[str] = []
+
+        def get(url: str, **_: Any) -> _Response:
+            seen.append(url[-1])
+            return _Response(status=500)
+
+        with mock.patch.dict(ad_details.PER_RUN, {"smartrecruiters": 2, "jobs2web": 0, "workday": 0}):
+            for _ in range(3):
+                fill_missing_ad_texts(FakePipeline(storage), get=get)
+        self.assertEqual(seen, ["1", "2", "3", "1", "2"])
+        self.assertEqual(storage.saved, [])
+
+    def test_workday_stops_when_it_is_rate_limited(self) -> None:
+        storage = FakeStorage([_row(1, "workday"), _row(2, "workday")])
+        calls: list[str] = []
+
+        def get(url: str, **_: Any) -> _Response:
+            calls.append(url)
+            return _Response(status=429)
+
+        with mock.patch.object(ad_details, "_pace_workday", lambda: None):
+            report = fill_missing_ad_texts(FakePipeline(storage), get=get)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(report["rate_limited"], ["workday"])
+
+
+if __name__ == "__main__":
+    unittest.main()

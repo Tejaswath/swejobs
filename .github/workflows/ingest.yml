@@ -19,7 +19,7 @@ permissions:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -66,8 +66,8 @@ jobs:
           fi
 
       - name: Run one ingestion cycle
-        # Below the 15-minute job limit, so a hang fails this step and the failure ping still runs.
-        timeout-minutes: 12
+        # Below the 20-minute job limit, so a hang fails this step and the failure ping still runs.
+        timeout-minutes: 17
         run: python -m pipeline.main run-cycle
 
       - name: Ping healthcheck

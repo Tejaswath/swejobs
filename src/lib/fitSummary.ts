@@ -23,6 +23,10 @@ const REASON_TEXT: Record<string, string> = {
 };
 const CAVEATS: Record<string, string> = { "May require more experience": "may need more experience" };
 
+// What stands in the way, said first and in the ranking's own words.
+const BLOCKER = /^(?:Asks for \d+\+|Needs |Senior role|Swedish required|Citizenship required|Security clearance required)/;
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 export const MISSING_SHOWN = 3;
 
 /**
@@ -42,7 +46,9 @@ export function fitSummary(input: {
   const known = input.skills ? new Set(input.skills.map((skill) => skill.trim().toLowerCase())) : null;
   const keep = (keywords: string[] | undefined) => (keywords ?? []).filter((keyword) => !known || known.has(keyword.trim().toLowerCase()));
   const ats = input.ats ? { matchedKeywords: keep(input.ats.matchedKeywords), missingKeywords: keep(input.ats.missingKeywords) } : null;
-  const reasons = suitability.reasons.map((reason) => REASON_TEXT[reason]).filter((reason): reason is string => !!reason);
+  const reasons = suitability.reasons
+    .map((reason) => (BLOCKER.test(reason) ? lowerFirst(reason) : REASON_TEXT[reason]))
+    .filter((reason): reason is string => !!reason);
   const matched = ats?.matchedKeywords.length ?? 0;
   if (matched > 0) reasons.push(`${matched} of your skills`);
   if (visaTier === "sponsor") reasons.push("visa sponsor");

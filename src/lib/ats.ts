@@ -446,7 +446,8 @@ export function runAtsScan(params: {
   const trackedSkillSet = new Set(Array.from(params.trackedSkills ?? []).map((skill) => canonicalizeKeyword(skill)));
   const matchedKeywords: string[] = [];
   const missingKeywords: string[] = [];
-  const normalizedResumeText = normalizeKeyword(params.resumeText);
+  // "TypeScript." at the end of a sentence is still TypeScript; "node.js" keeps its dot.
+  const normalizedResumeText = normalizeKeyword(params.resumeText).replace(/\.(?=\s|$)/g, "");
 
   for (const keyword of keywords) {
     if (hasKeyword(normalizedResumeText, keyword)) {

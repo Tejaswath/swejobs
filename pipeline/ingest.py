@@ -12,6 +12,7 @@ from .classify import classify_job
 from .jobtech import JobTechClient
 from .normalize import looks_english, normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
+from .ad_details import MIN_TEXT_CHARS, PER_RUN
 from .sources.base import CompanyFeed, FeedFetchResult, country_code_for_job, load_company_feeds
 from .sources.ericsson_liveness import ericsson_invite_id, ericsson_posting_exists
 from .v3_runtime import register_missing_feeds
@@ -2359,7 +2360,7 @@ class IngestionPipeline:
             http_limit_for_feed = min(remaining_http, feed_http_cap)
             fetch_result = self._fetch_company_feed(feed, max_rows=row_limit_for_feed, max_http=http_limit_for_feed)
             # A feed that spent its whole HTTP allowance may have unread pages: never reconcile it.
-            possibly_truncated = (
+            possibly_truncated = fetch_result.listing_truncated or (
                 int(fetch_result.http_requests) >= http_limit_for_feed
                 and fetch_result.matching_rows_before_limit is None
                 and not fetch_result.listing_complete
@@ -2372,7 +2373,7 @@ class IngestionPipeline:
                 self._feed_state_key(feed.feed_key, "last_attempt_at"): datetime.now(UTC).isoformat(),
             }
 
-            enriched_rows = self._with_feed_metadata(feed, fetch_result.rows)
+            enriched_rows = self._with_stored_text(feed.provider, self._with_feed_metadata(feed, fetch_result.rows))
             prepared_jobs, prepared_tags, prepared_target_count = self._prepare_records(enriched_rows)
             abroad_kept = [job for job in prepared_jobs if self._passes_abroad_gate(job)]
             if len(abroad_kept) != len(prepared_jobs):
@@ -2501,6 +2502,21 @@ class IngestionPipeline:
             "feed_results": feed_results,
         }
 
+    def _with_stored_text(self, provider: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """These boards list jobs without the ad text. Keep the text ad_details.py saved earlier, or every
+        re-read of the listing would wipe it and the job would lose its years and language checks again."""
+        fetch = getattr(self.storage, "fetch_stored_ad_texts", None)
+        if provider not in PER_RUN or fetch is None or not rows:
+            return rows
+        stored = fetch([str(row.get("source_url") or "").strip() for row in rows if row.get("source_url")])
+        return [
+            {**row, "description": stored[url]}
+            if (url := str(row.get("source_url") or "").strip()) in stored
+            and len(str(row.get("description") or "")) < MIN_TEXT_CHARS
+            else row
+            for row in rows
+        ]
+
     def run_company_feed_cycle(self, *, max_rows: int | None = None, max_http: int | None = None) -> dict[str, Any]:
         """One budgeted pass over the company feeds that resumes where the previous pass stopped.
 
@@ -2515,7 +2531,11 @@ class IngestionPipeline:
         )
         feed_results = report.get("feed_results") or []
         # Resume after the last feed actually fetched: feeds the budget could not reach go first next run.
-        attempted = [row for row in feed_results if row.get("status") != "skipped_budget"]
+        # Workday feeds run first, out of order, and most only wait for their turn: resuming after one of them
+        # sent every second run back to feeds it had just read.
+        attempted = [
+            row for row in feed_results if row.get("status") != "skipped_budget" and row.get("provider") != "workday"
+        ]
         if attempted:
             last_feed_key = str(attempted[-1].get("feed_key") or "").strip()
             if last_feed_key:

@@ -117,10 +117,14 @@ def run_cycle(pipeline: Any, settings: Any) -> tuple[dict[str, Any], int]:
         report["problems"].append("Steps crashed: " + ", ".join(sorted(crashed)))
     if attempted and len(failed) == len(attempted):
         report["problems"].append("Every attempted company feed failed")
+    # In December 2026 this went unnoticed for days, because every run still showed green.
+    imports_stopped = cycle.get("company_feeds_skipped") == "active_job_budget"
+    if imports_stopped:
+        report["problems"].append("No new jobs were imported: the open-ads limit (MAX_ACTIVE_JOBS) is reached")
 
     if over_size:
         report["exit_code"] = EXIT_OVER_SIZE
-    elif crashed or (attempted and len(failed) == len(attempted)):
+    elif crashed or imports_stopped or (attempted and len(failed) == len(attempted)):
         report["exit_code"] = EXIT_FAILED
     return report, int(report["exit_code"])
 

@@ -1,3 +1,4 @@
+import { languageLabel } from "@/lib/coreLanguages";
 import { effectiveCareerStage, numberValue, type EligibilityJob } from "@/lib/jobEligibility";
 
 const SENIOR_TITLE = /\b(senior|sr\.?|lead|principal|staff|architect|head of|director|expert|experienced|erfaren|erfarna|flerårig)\b/i;
@@ -20,6 +21,8 @@ export type RankingContext = {
   feedbackDelta?: number;
   profileLocationBoost?: number;
   profileHeadlineBoost?: number;
+  /** The job's core languages, when the CV has none of them (see coreLanguages.ts). */
+  missingLanguages?: readonly string[];
   now?: Date;
 };
 
@@ -162,6 +165,18 @@ export function suitabilityScore(job: RankingJob, context: RankingContext = {}):
     score -= 20;
     blockers.push("Swedish required");
     if (ceiling === "Strong") ceiling = "Possible";
+  }
+
+  const missingLanguages = context.missingLanguages ?? [];
+  if (missingLanguages.length > 0) {
+    const names = missingLanguages.map(languageLabel);
+    const title = ` ${String(job.headline ?? "").toLowerCase().replace(/[,/()|:-]/g, " ")} `;
+    // "C++ Developer" is a C++ job; an ad that only mentions C# somewhere may still be worth a look.
+    const inTitle = missingLanguages.some((language) => title.includes(` ${language} `));
+    score -= inTitle ? 30 : 12;
+    blockers.push(`Needs ${names.slice(0, 2).join(" or ")}, not on your CV`);
+    if (inTitle) ceiling = "Stretch";
+    else if (ceiling === "Strong") ceiling = "Possible";
   }
 
   score = Math.max(0, Math.min(100, Math.round(score)));

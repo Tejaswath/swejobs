@@ -4548,7 +4548,7 @@ feeds:
     provider: personio
     slug_or_url: semiqon
     company_canonical: semiqon
-    enabled: true  # quantum chips, Espoo
+    enabled: false  # 2026-12-29: board answers 404
     priority: 122
     location_filters: [Sweden, Stockholm, Gothenburg, Göteborg, Malmö, Uppsala, Lund, Linköping, Denmark, Copenhagen, Norway, Oslo, Finland, Helsinki, Espoo, Remote]
     keywords_any: [engineer, developer, software, utvecklare, programmer, data, machine learning, ai, embedded, backend, frontend, full stack, fullstack, intern, graduate, trainee, junior, forward deployed, solutions]
@@ -5958,7 +5958,7 @@ feeds:
     company_canonical: kth royal institute of technology
     enabled: true  # Stockholm
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: uu_varbi
@@ -5968,7 +5968,7 @@ feeds:
     company_canonical: uppsala university
     enabled: true  # Uppsala
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: lu_varbi
@@ -5978,7 +5978,7 @@ feeds:
     company_canonical: lund university
     enabled: true  # Lund
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: su_varbi
@@ -5988,7 +5988,7 @@ feeds:
     company_canonical: stockholm university
     enabled: true  # Stockholm
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: umu_varbi
@@ -5998,7 +5998,7 @@ feeds:
     company_canonical: umeå university
     enabled: true  # Umeå
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: ki_varbi
@@ -6008,7 +6008,7 @@ feeds:
     company_canonical: karolinska institutet
     enabled: true  # Solna
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: kau_varbi
@@ -6018,7 +6018,7 @@ feeds:
     company_canonical: karlstad university
     enabled: true  # Karlstad
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: hh_varbi
@@ -6028,7 +6028,7 @@ feeds:
     company_canonical: halmstad university
     enabled: true  # Halmstad
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
 
   - feed_key: miun_varbi
@@ -6038,5 +6038,56 @@ feeds:
     company_canonical: mid sweden university
     enabled: true  # Sundsvall
     priority: 70
-    location_filters: []
+    location_filters: [Sweden]
     keywords_any: [research engineer, forskningsingenjör, research software, systemutvecklare, utvecklare, developer, software, mjukvara, programmerare, data engineer, dataingenjör, data scientist, machine learning, maskininlärning, artificial intelligence, AI engineer, devops, cloud engineer, backend, frontend, full stack, fullstack]
+
+  # Added 2026-12-29: employers the owner found elsewhere, and others on the same careers system.
+  - feed_key: nordea_jobs2web
+    display_name: Nordea
+    provider: jobs2web
+    slug_or_url: https://careers.nordea.com/search/?q=&locationsearch=Sweden
+    company_canonical: nordea
+    enabled: true  # bank; AI, data and graduate roles in Stockholm
+    priority: 60
+    location_filters: [Sweden, SE]
+    keywords_any: [engineer, developer, software, utvecklare, ingenjör, programmer, data scientist, data engineer, machine learning, AI, embedded, backend, frontend, full stack, fullstack, platform, cloud, devops, graduate, trainee, thesis, intern, forward deployed]
+
+  - feed_key: getinge_jobs2web
+    display_name: Getinge
+    provider: jobs2web
+    slug_or_url: https://careers.getinge.com/search/?q=&locationsearch=Sweden
+    company_canonical: getinge
+    enabled: true  # medical technology
+    priority: 60
+    location_filters: [Sweden, SE]
+    keywords_any: [engineer, developer, software, utvecklare, ingenjör, programmer, data scientist, data engineer, machine learning, AI, embedded, backend, frontend, full stack, fullstack, platform, cloud, devops, graduate, trainee, thesis, intern, forward deployed]
+
+  - feed_key: skf_jobs2web
+    display_name: SKF
+    provider: jobs2web
+    slug_or_url: https://career.skf.com/search/?q=&locationsearch=Sweden
+    company_canonical: skf
+    enabled: true  # Gothenburg; theses and internships
+    priority: 80
+    location_filters: [Sweden, SE]
+    keywords_any: [engineer, developer, software, utvecklare, ingenjör, programmer, data scientist, data engineer, machine learning, AI, embedded, backend, frontend, full stack, fullstack, platform, cloud, devops, graduate, trainee, thesis, intern, forward deployed]
+
+  - feed_key: ey_jobs2web
+    display_name: EY
+    provider: jobs2web
+    slug_or_url: https://careers.ey.com/search/?q=&locationsearch=Sweden
+    company_canonical: ey
+    enabled: true  # consultancy, Stockholm
+    priority: 80
+    location_filters: [Sweden, SE]
+    keywords_any: [engineer, developer, software, utvecklare, ingenjör, programmer, data scientist, data engineer, machine learning, AI, embedded, backend, frontend, full stack, fullstack, platform, cloud, devops, graduate, trainee, thesis, intern, forward deployed]
+
+  - feed_key: datadog_greenhouse
+    display_name: Datadog
+    provider: greenhouse
+    slug_or_url: datadog
+    company_canonical: datadog
+    enabled: true  # EU offices; early-career roles only pass the abroad check
+    priority: 128
+    location_filters: [Sweden, Denmark, Norway, Finland, Germany, Berlin, Ireland, Dublin, Netherlands, Amsterdam, France, Paris, Spain, Madrid, Portugal, Lisbon]
+    keywords_any: [engineer, developer, software, utvecklare, ingenjör, programmer, data scientist, data engineer, machine learning, AI, embedded, backend, frontend, full stack, fullstack, platform, cloud, devops, graduate, trainee, thesis, intern, forward deployed]

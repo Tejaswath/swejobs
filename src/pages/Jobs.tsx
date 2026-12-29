@@ -106,6 +106,8 @@ import {
   jobPassesLens,
   numberValue,
 } from "@/lib/jobEligibility";
+import { missingCoreLanguages } from "@/lib/coreLanguages";
+import { fetchTagsForJobs } from "@/lib/jobTagRows";
 import { suitabilityScore } from "@/lib/jobRanking";
 import {
   aggregatePersonalFeedbackDelta,
@@ -1014,14 +1016,7 @@ export default function Jobs() {
     enabled: rankedJobIds.length > 0,
     staleTime: 300_000,
     placeholderData: (previous) => previous,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("job_tags")
-        .select("job_id, tag")
-        .in("job_id", rankedJobIds);
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryFn: () => fetchTagsForJobs(rankedJobIds, (ids) => supabase.from("job_tags").select("job_id, tag").in("job_id", ids)),
   });
 
   const tagsByJobId = useMemo(() => {
@@ -1149,10 +1144,11 @@ export default function Jobs() {
         feedbackDelta,
         profileLocationBoost: locationBoost,
         profileHeadlineBoost: headlineBoost,
+        missingLanguages: missingCoreLanguages(tagsByJobId[job.id] ?? [], activeAtsResume?.parsed_text),
       });
       return acc;
     }, {});
-  }, [activeAtsResume?.parsed_text, atsByJobId, rankAndFilterJobs, userProfile, userRankingState, watchedSet]);
+  }, [activeAtsResume?.parsed_text, atsByJobId, rankAndFilterJobs, tagsByJobId, userProfile, userRankingState, watchedSet]);
 
   const sortedJobs = useMemo(() => {
     const rows = [...rankAndFilterJobs];
@@ -1674,8 +1670,9 @@ export default function Jobs() {
     return suitabilityScore(detail, {
       atsMatch: detailAtsResult?.score ?? null,
       watched: watchedSet.has(canonical),
+      missingLanguages: missingCoreLanguages(detailTags ?? [], activeAtsResume?.parsed_text),
     });
-  }, [detail, detailAtsResult?.score, suitabilityByJobId, watchedSet]);
+  }, [activeAtsResume?.parsed_text, detail, detailTags, detailAtsResult?.score, suitabilityByJobId, watchedSet]);
   const detailFit = useMemo(
     () =>
       detail

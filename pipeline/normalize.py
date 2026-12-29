@@ -181,6 +181,49 @@ def _detect_remote(raw: dict[str, Any], headline: str, description: str) -> bool
     return any(token in text for token in ("remote", "distans", "hybrid"))
 
 
+def _skill(tag: str, pattern: str, source: str = "lower") -> tuple[str, re.Pattern[str], str]:
+    return tag, re.compile(pattern), source
+
+
+# Skills that a plain word match would miss or get wrong. "exact" ones are also everyday words ("go", "rust",
+# "swift"), so they need the capital letter, and Go also needs a list around it ("Go, Python", "Java/Go").
+_SKILL_PATTERNS = (
+    _skill("c#", r"(?<!\w)c#|\bcsharp\b"),
+    _skill(".net", r"(?<![\w.])\.net\b|\basp\.net\b|\bdotnet\b"),
+    _skill("c++", r"(?<!\w)c\+\+"),
+    _skill("go", r"\b[Gg]olang\b|(?<=[,/(] )Go(?=\s*[,/).;])|(?<=[,/(])Go(?=\s*[,/).;])|\bGo(?=\s*[,/]\s*[A-Z])", "exact"),
+    _skill("rust", r"\bRust\b", "exact"),
+    _skill("ruby", r"\bRuby\b", "exact"),
+    _skill("swift", r"\bSwift(?:UI)?\b(?!\s+[a-z])", "exact"),
+    _skill("scala", r"\bscala\b"),
+    _skill("kotlin", r"\bkotlin\b"),
+    _skill("php", r"\bphp\b"),
+    _skill("node.js", r"\bnode\.?js\b"),
+    _skill("next.js", r"\bnext\.?js\b"),
+    _skill("angular", r"\bangular\b"),
+    _skill("vue", r"\bvue(?:\.?js)?\b"),
+    _skill("spring boot", r"\bspring ?boot\b"),
+    _skill("fastapi", r"\bfastapi\b"),
+    _skill("django", r"\bdjango\b"),
+    _skill("postgresql", r"\bpostgres(?:ql)?\b"),
+    _skill("mongodb", r"\bmongo ?db\b"),
+    _skill("kafka", r"\bkafka\b"),
+    _skill("airflow", r"\bairflow\b"),
+    _skill("snowflake", r"\bsnowflake\b"),
+    _skill("databricks", r"\bdatabricks\b"),
+    _skill("pandas", r"\bpandas\b"),
+    _skill("pytorch", r"\bpytorch\b"),
+    _skill("tensorflow", r"\btensorflow\b"),
+    _skill("scikit-learn", r"\bscikit-learn\b|\bsklearn\b"),
+    _skill("langgraph", r"\blanggraph\b"),
+    _skill("langchain", r"\blangchain\b"),
+    _skill("rag", r"\bRAG\b|\b[Rr]etrieval[- ][Aa]ugmented\b", "exact"),
+    _skill("llm", r"\bllms?\b|\blarge language models?\b"),
+    _skill("mcp", r"\bMCP\b|\b[Mm]odel [Cc]ontext [Pp]rotocol\b", "exact"),
+    _skill("linux", r"\blinux\b"),
+)
+
+
 def extract_tags(raw: dict[str, Any], headline: str, description: str) -> list[str]:
     tags: set[str] = set()
     candidates = _first(raw, "keywords", "skills", "competence", "must_have")
@@ -190,7 +233,11 @@ def extract_tags(raw: dict[str, Any], headline: str, description: str) -> list[s
             if text:
                 tags.add(text.lower().strip())
 
-    combined = f"{headline} {description}".lower()
+    original = f"{headline} {description}"
+    combined = original.lower()
+    for tag, pattern, source in _SKILL_PATTERNS:
+        if pattern.search(combined if source == "lower" else original):
+            tags.add(tag)
     for token in (
         "python",
         "java",
