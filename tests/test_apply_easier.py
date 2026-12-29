@@ -123,6 +123,26 @@ class Jobs2WebPagingTests(unittest.TestCase):
         self.assertTrue(result.listing_truncated)
 
 
+class OtherCountryClearanceTests(unittest.TestCase):
+    """Nordea's Stockholm graduate roles were hidden because of a line that is only for Finland."""
+
+    def required(self, text: str) -> bool:
+        from pipeline.classify import classify_job
+        from pipeline.main import load_target_profile
+
+        job = {"headline": "Associate AI Engineer", "description": text, "lang": "en", "municipality": "Stockholm, SE"}
+        return classify_job(job, load_target_profile("pipeline/config/target_profile.yaml")).security_clearance_required
+
+    def test_a_clearance_for_another_country_is_ignored(self) -> None:
+        self.assertFalse(self.required(
+            "Build AI tools.\nOnly for candidates in Finland: A security clearance will be performed for the person selected."
+            "\nOnly for candidates in Sweden: For union information, please contact us."))
+
+    def test_a_clearance_for_sweden_or_everyone_still_counts(self) -> None:
+        self.assertTrue(self.required("Only for candidates in Sweden: A security clearance will be performed."))
+        self.assertTrue(self.required("Only for candidates in Finland: Call us. A security clearance is required for this role."))
+
+
 class NewFeedTests(unittest.TestCase):
     def test_the_missing_companies_are_configured(self) -> None:
         feeds = {f.feed_key: f for f in load_company_feeds(FEEDS)}

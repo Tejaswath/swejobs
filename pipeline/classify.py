@@ -386,6 +386,14 @@ CONDITIONAL_CLEARANCE_BOILERPLATE = re.compile(
     r"det kan förekomma att en anställning[^.]{0,120}säkerhetsklass\.(?:[^.]{0,250}säkerhetspröv[^.]{0,200}\.){0,3}",
 )
 
+# "Only for candidates in Finland: A security clearance will be performed ...": one sentence in an ad that lists
+# several countries. It says nothing about the job in Sweden, so it is dropped before the clearance check.
+OTHER_COUNTRY_CLEARANCE = re.compile(
+    r"\bonly for (?:candidates|applicants|positions|roles) in (?!(?:sweden|stockholm|gothenburg|malm))[\w ,/]{3,60}:"
+    r"\s*[^.:]{0,60}security (?:clearance|vetting)[^.]{0,200}\.",
+    re.IGNORECASE,
+)
+
 # Defence work without explicit clearance text: kept, but tagged "check:clearance" (may need clearance).
 DEFENCE_EMPLOYER_PATTERNS: tuple[str, ...] = (
     r"\bsaab\b",
@@ -780,7 +788,7 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
         consultancy_flag = consultancy_signal
     citizenship_required = _matches(CITIZENSHIP_REQUIRED_PATTERNS, text) > 0
     security_clearance_required = (
-        _matches(SECURITY_CLEARANCE_REQUIRED_PATTERNS, CONDITIONAL_CLEARANCE_BOILERPLATE.sub(" ", text)) > 0
+        _matches(SECURITY_CLEARANCE_REQUIRED_PATTERNS, OTHER_COUNTRY_CLEARANCE.sub(" ", CONDITIONAL_CLEARANCE_BOILERPLATE.sub(" ", text))) > 0
     )
     suppression_penalty_total = 0
     stage_headline = re.sub(r"\bproduct\s+(?:manager|owner)", "product role", lowered_headline) if product_entry else lowered_headline
