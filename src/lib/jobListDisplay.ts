@@ -1,3 +1,4 @@
+import { placesIn } from "@/lib/samePlace";
 import { glossTitle } from "./titleGlossary";
 
 const EARLY_CAREER_LABELS = {
@@ -28,8 +29,9 @@ export function listCareerLabel(lens: string, careerBucket: CareerBucket, stage:
 }
 
 export function listLocationHint(job: { municipality?: string | null; remote_flag?: boolean | null }): string | null {
-  if (job.remote_flag) return "Remote";
-  return job.municipality?.trim() || null;
+  const city = job.municipality?.trim() || null;
+  if (job.remote_flag) return city && placesIn(city).length ? `Remote · ${city}` : "Remote";
+  return city;
 }
 
 export function deadlineShowsInList(deadline: string | null | undefined): boolean {

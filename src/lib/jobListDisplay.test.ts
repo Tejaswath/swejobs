@@ -43,7 +43,9 @@ describe("jobListDisplay", () => {
   });
 
   it("prefers remote over municipality in the list hint", () => {
-    expect(listLocationHint({ municipality: "Stockholm", remote_flag: true })).toBe("Remote");
+    expect(listLocationHint({ municipality: "Stockholm", remote_flag: true })).toBe("Remote · Stockholm");
+    expect(listLocationHint({ municipality: "Remote (Sweden)", remote_flag: true })).toBe("Remote");
+    expect(listLocationHint({ municipality: null, remote_flag: true })).toBe("Remote");
     expect(listLocationHint({ municipality: "Stockholm", remote_flag: false })).toBe("Stockholm");
   });
 });
