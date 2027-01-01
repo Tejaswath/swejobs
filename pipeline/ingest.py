@@ -832,6 +832,10 @@ class IngestionPipeline:
             return True
         return self._jobtech_rejection_reason(job) is None
 
+    def _is_past_deadline(self, job: dict[str, Any]) -> bool:
+        deadline = _parse_iso_date(job.get("application_deadline_date") or job.get("application_deadline"))
+        return deadline is not None and deadline < datetime.now(self.local_timezone).date()
+
     def _jobtech_topup_age_rejection_reason(
         self,
         job: dict[str, Any],
@@ -2394,12 +2398,12 @@ class IngestionPipeline:
 
             enriched_rows = self._with_stored_text(feed.provider, self._with_feed_metadata(feed, fetch_result.rows))
             prepared_jobs, prepared_tags, prepared_target_count = self._prepare_records(enriched_rows)
-            abroad_kept = [job for job in prepared_jobs if self._passes_abroad_gate(job)]
-            if len(abroad_kept) != len(prepared_jobs):
-                kept_ids = {int(job["id"]) for job in abroad_kept}
+            kept = [job for job in prepared_jobs if self._passes_abroad_gate(job) and not self._is_past_deadline(job)]
+            if len(kept) != len(prepared_jobs):
+                kept_ids = {int(job["id"]) for job in kept}
                 prepared_tags = {key: value for key, value in prepared_tags.items() if key in kept_ids}
-                prepared_target_count = sum(1 for job in abroad_kept if job.get("is_target_role"))
-                prepared_jobs = abroad_kept
+                prepared_target_count = sum(1 for job in kept if job.get("is_target_role"))
+                prepared_jobs = kept
             persisted_rows = 0
             persisted_target_count = 0
             persist_error: str | None = None

@@ -172,6 +172,35 @@ class CompanyFeedReconciliationTests(unittest.TestCase):
         self.assertEqual(storage.state["feed:spotify_lever:auto_disabled"], "false")
         self.assertIn("feed:spotify_lever:last_success_at", storage.state)
 
+    def test_an_ad_past_its_deadline_stays_closed_though_the_company_still_lists_it(self) -> None:
+        # Live 2027-01-01: Castra's ad closed on 17 December came back open with every import.
+        storage = FakeStorage()
+        storage.active_rows = [
+            {"id": 501, "source_url": "https://jobs.example/old", "raw_json": {"headline": "Old"}},
+            {"id": 502, "source_url": "https://jobs.example/open", "raw_json": {"headline": "Open"}},
+        ]
+        jobs = [
+            {"id": 501, "source_url": "https://jobs.example/old", "application_deadline_date": "2020-12-17"},
+            {"id": 502, "source_url": "https://jobs.example/open", "application_deadline_date": "2099-12-17"},
+        ]
+        pipeline = StaticFeedPipeline(
+            storage=storage,
+            config_path=self._write_config(),
+            fetch_result=FeedFetchResult(
+                rows=[{"id": "lever:spotify_lever:1"}, {"id": "lever:spotify_lever:2"}],
+                http_requests=1,
+                http_status=200,
+                matching_rows_before_limit=2,
+            ),
+            prepared_jobs=jobs,
+            prepared_tags={501: [], 502: []},
+        )
+
+        result = pipeline.run_company_feeds_once(max_rows=40, max_http=3)
+
+        self.assertEqual(result["processed_rows"], 1)
+        self.assertEqual([call[0] for call in storage.deactivated_calls], [[501]])
+
     def test_registers_a_new_feed_before_saving_its_jobs(self) -> None:
         storage = FakeStorage()
         pipeline = StaticFeedPipeline(
