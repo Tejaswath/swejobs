@@ -25,7 +25,7 @@ from .sources.jobs2web import HTML_HEADERS
 logger = logging.getLogger(__name__)
 
 # Ads read per run. Workday calls are spaced 3 seconds apart, so 12 take about half a minute.
-PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 12}
+PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 4}
 MIN_TEXT_CHARS = 200
 MAX_TEXT_CHARS = 15_000
 FEED_CONFIG = "pipeline/config/company_feeds.yaml"
@@ -124,16 +124,19 @@ def _get(provider: str, url: str) -> Any:
     return requests.get(url, headers=headers, timeout=20, allow_redirects=False)
 
 
-def fill_missing_ad_texts(pipeline: Any, *, get: Callable[..., Any] | None = None) -> dict[str, Any]:
+def fill_missing_ad_texts(
+    pipeline: Any, *, limits: dict[str, int] | None = None, get: Callable[..., Any] | None = None
+) -> dict[str, Any]:
+    limits = PER_RUN if limits is None else limits
     storage = pipeline.storage
     report: dict[str, Any] = {"checked": 0, "filled": 0, "closed": 0, "rate_limited": []}
-    cursors = {provider: f"ad_details:{provider}:last_id" for provider in PER_RUN}
+    cursors = {provider: f"ad_details:{provider}:last_id" for provider in limits}
     state = storage.get_ingestion_state(list(cursors.values()))
     jobs: list[dict[str, Any]] = []
     tags: dict[int, list[str]] = {}
     closed: list[dict[str, Any]] = []
 
-    for provider, limit in PER_RUN.items():
+    for provider, limit in limits.items():
         if limit <= 0:
             continue
         after = int(state.get(cursors[provider]) or 0)

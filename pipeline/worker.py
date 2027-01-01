@@ -6,7 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .ad_details import fill_missing_ad_texts
+from .ad_details import PER_RUN, fill_missing_ad_texts
 from .jobtech_liveness import check_jobtech_liveness
 from .skill_tags import refresh_skill_tags
 from .v3_runtime import recalculate_user_ranking, send_alerts
@@ -133,6 +133,15 @@ def run_ats_only_cycle(
             report["jobtech_liveness_error"] = str(exc)
             logger.exception("JobTech liveness check failed: %s", exc)
 
+    # Workday allows a runner only a few calls. The company lists would use them all, so the few ad texts go first.
+    text_storage = getattr(pipeline, "storage", None)
+    if hasattr(text_storage, "fetch_active_ads_without_text"):
+        try:
+            report["workday_ad_texts"] = fill_missing_ad_texts(pipeline, limits={"workday": PER_RUN["workday"]})
+        except Exception as exc:  # noqa: BLE001
+            report["workday_ad_texts_error"] = str(exc)
+            logger.exception("ATS worker workday ad texts unexpectedly failed: %s", exc)
+
     try:
         if bool(getattr(pipeline, "over_storage_budget", lambda: False)()):
             report["company_feeds_skipped"] = "active_job_budget"
@@ -173,9 +182,12 @@ def run_ats_only_cycle(
         logger.exception("ATS sync unexpectedly failed: %s", exc)
 
     # Jobs whose board lists no ad text get it from the employer's ad page, and older jobs get the newer skill tags.
-    text_storage = getattr(pipeline, "storage", None)
     if hasattr(text_storage, "fetch_active_ads_without_text"):
-        for step, operation in (("ad_texts", fill_missing_ad_texts), ("skill_tags", refresh_skill_tags)):
+        other_boards = {provider: limit for provider, limit in PER_RUN.items() if provider != "workday"}
+        for step, operation in (
+            ("ad_texts", lambda target: fill_missing_ad_texts(target, limits=other_boards)),
+            ("skill_tags", refresh_skill_tags),
+        ):
             try:
                 report[step] = operation(pipeline)
             except Exception as exc:  # noqa: BLE001

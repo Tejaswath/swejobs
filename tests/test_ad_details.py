@@ -169,5 +169,41 @@ class FillTests(unittest.TestCase):
         self.assertEqual([job["id"] for job in storage.saved], [3])
 
 
+
+class RunOrderTests(unittest.TestCase):
+    def test_workday_texts_are_read_before_the_company_lists(self) -> None:
+        # 29 Dec 2026 to 1 Jan 2027: the lists used up Workday's few allowed calls first, so 22 open roles
+        # (Accenture, Axis, Telia) never got their text.
+        from pipeline.worker import run_ats_only_cycle
+
+        order: list[Any] = []
+
+        class Pipeline(FakePipeline):
+            def maybe_expire_jobs_past_deadline(self) -> dict[str, Any]:
+                return {}
+
+            def maybe_translate_jobs(self, **_: Any) -> dict[str, Any]:
+                return {}
+
+            def maybe_run_compaction(self, **_: Any) -> dict[str, Any]:
+                return {}
+
+            def run_company_feed_cycle(self, **_: Any) -> dict[str, Any]:
+                order.append("lists")
+                return {}
+
+        def fill(_pipeline: Any, *, limits: dict[str, int]) -> dict[str, Any]:
+            order.append(sorted(limits))
+            return {}
+
+        with mock.patch("pipeline.worker.fill_missing_ad_texts", fill), mock.patch("pipeline.worker.refresh_skill_tags", lambda _: {}):
+            run_ats_only_cycle(Pipeline(FakeStorage([])), max_rows=10, max_http=10)
+        self.assertEqual(order, [["workday"], "lists", ["jobs2web", "smartrecruiters"]])
+
+    def test_only_the_named_boards_are_read(self) -> None:
+        storage = FakeStorage([_row(1), _row(2)])
+        report = fill_missing_ad_texts(FakePipeline(storage), limits={"workday": 4}, get=lambda _: _ad())
+        self.assertEqual(report["checked"], 0)
+
 if __name__ == "__main__":
     unittest.main()

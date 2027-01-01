@@ -248,6 +248,8 @@ class DemoQuery implements PromiseLike<{ data: unknown; error: null; count: numb
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
             user_id: DEMO_USER_ID,
+            // The real table fills these in itself.
+            ...(this.table === "applications" ? { applied_at: new Date().toISOString(), status_history: [], ats_keywords_json: [] } : {}),
             ...input,
           };
           rows.push(created);

@@ -4,6 +4,8 @@ import os
 import tempfile
 import textwrap
 import unittest
+from datetime import datetime, timedelta
+from itertools import count
 from unittest.mock import patch
 
 from pipeline.ingest import FEED_TIME_BUDGET_SECONDS, PER_FEED_HTTP_CAP, PER_FEED_ROW_CAP, WORKDAY_FEED_HTTP_CAP
@@ -213,10 +215,18 @@ class WorkdayRotationTests(unittest.TestCase):
         keys = [f"w{n}_workday" for n in range(WORKDAY_FEEDS_PER_RUN * 2)]
         pipeline, _ = self._pipeline([(key, "workday") for key in keys])
         went_first = set()
-        for _ in range(WORKDAY_FEEDS_PER_RUN * 2):
-            pipeline.calls.clear()
-            pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
-            went_first.add(pipeline.calls[0][0])
+        ticks = count()
+
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):  # every reading is a second later: two fast runs must not share a timestamp
+                return datetime(2027, 1, 1, tzinfo=tz) + timedelta(seconds=next(ticks))
+
+        with patch("pipeline.ingest.datetime", Clock):
+            for _ in range(WORKDAY_FEEDS_PER_RUN * 2):
+                pipeline.calls.clear()
+                pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
+                went_first.add(pipeline.calls[0][0])
         self.assertEqual(went_first, set(keys))
 
     def test_rate_limited_feeds_do_not_hog_the_rotation(self) -> None:
