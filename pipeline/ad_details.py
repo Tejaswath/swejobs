@@ -155,6 +155,7 @@ def fill_missing_ad_texts(pipeline: Any, *, get: Callable[..., Any] | None = Non
                 response = get(url) if get else _get(provider, url)
             except Exception as exc:  # noqa: BLE001
                 logger.info("Ad text fetch failed for job %s: %s", row["id"], exc)
+                blocked.add(host)  # a site that does not answer would cost 20 s per ad
                 continue
             if response.status_code == 429:
                 blocked.add(host)

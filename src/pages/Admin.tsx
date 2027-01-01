@@ -132,11 +132,7 @@ export default function Admin() {
       }
 
       const companyLastSeenAt: Record<string, string> = {};
-      let failedCompanyCount = 0;
       for (const row of companyState ?? []) {
-        if (/^company:[^:]+:last_status$/i.test(String(row.key ?? "")) && row.value === "error") {
-          failedCompanyCount += 1;
-        }
         const match = /^company:([^:]+):last_seen_at$/i.exec(String(row.key ?? ""));
         if (!match) continue;
         const normalizedCanonical = normalizeCompanyKey(match[1].replace(/_/g, " "));
@@ -152,7 +148,6 @@ export default function Admin() {
         workerLastSuccessAt,
         workerFeedFailures,
         workerFailedFeedKeys,
-        failedCompanyCount,
         activeJobsByCompany,
         companyLastSeenAt,
       };
@@ -260,9 +255,9 @@ export default function Admin() {
             <p className="mt-1 text-sm font-medium">{formatMaybeDate(freshnessState?.lastRankingAt ?? null)}</p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Failing company feeds</p>
-            <p className={`mt-1 text-sm font-medium ${Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-warning" : ""}`}>
-              {Math.max(freshnessState?.failedCompanyCount ?? 0, freshnessState?.workerFeedFailures ?? 0)}
+            <p className="text-xs text-muted-foreground">Feeds that failed in the last run</p>
+            <p className={`mt-1 text-sm font-medium ${(freshnessState?.workerFeedFailures ?? 0) > 0 ? "text-warning" : ""}`}>
+              {freshnessState?.workerFeedFailures ?? 0}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card px-4 py-3">

@@ -4,8 +4,9 @@ import os
 import tempfile
 import textwrap
 import unittest
+from unittest.mock import patch
 
-from pipeline.ingest import PER_FEED_HTTP_CAP, PER_FEED_ROW_CAP, WORKDAY_FEED_HTTP_CAP
+from pipeline.ingest import FEED_TIME_BUDGET_SECONDS, PER_FEED_HTTP_CAP, PER_FEED_ROW_CAP, WORKDAY_FEED_HTTP_CAP
 from pipeline.sources.base import CompanyFeed, FeedFetchResult
 from tests.test_company_feed_reconciliation import FakeStorage, StaticFeedPipeline
 
@@ -107,6 +108,31 @@ class FeedCursorTests(unittest.TestCase):
         self.assertEqual(first, ["a_lever", "b_lever"])
         self.assertEqual(second, ["c_lever", "d_lever"])
 
+    def test_slow_boards_cannot_use_up_the_whole_run(self) -> None:
+        # Live run 2027-01-01 09:05: four boards that never answered took ten minutes and the run was killed.
+        clock = [0.0]
+        path = _config([(key, "lever") for key in ("a_lever", "b_lever", "c_lever")])
+        self.addCleanup(lambda: os.unlink(path))
+        pipeline = RecordingPipeline(
+            storage=FakeStorage(), config_path=path, fetch_result=FeedFetchResult(rows=[], http_requests=1, http_status=200), http_per_call=1
+        )
+        fetch = pipeline._fetch_company_feed
+
+        def slow_fetch(feed, **kwargs):
+            clock[0] += FEED_TIME_BUDGET_SECONDS * 0.6
+            return fetch(feed, **kwargs)
+
+        pipeline._fetch_company_feed = slow_fetch
+        pipeline.feed_row_budget = 2000
+        pipeline.feed_http_budget = 99
+        with patch("pipeline.ingest.time.monotonic", lambda: clock[0]):
+            report = pipeline.run_company_feed_cycle()
+            self.assertEqual([call[0] for call in pipeline.calls], ["a_lever", "b_lever"])
+            self.assertEqual(report["feed_results"][-1]["status"], "skipped_budget")
+            pipeline.calls.clear()
+            pipeline.run_company_feed_cycle()
+            self.assertEqual(pipeline.calls[0][0], "c_lever")
+
     def test_production_worker_resumes_with_its_own_budget(self) -> None:
         # The GitHub Actions worker passes ATS_SYNC_HTTP_BUDGET itself; it must still use the cursor
         # (live runs on 2026-12-15 restarted from the top and never reached the last 95 feeds).
@@ -178,6 +204,20 @@ class WorkdayRotationTests(unittest.TestCase):
         pipeline, _ = self._pipeline(feeds, state=state)
         pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
         self.assertEqual(pipeline.calls[0][0], "z_new_workday")
+
+    def test_each_feed_in_a_group_gets_to_go_first(self) -> None:
+        # 29 Dec 2026 to 1 Jan 2027: the order never changed and the first feed used up the allowance,
+        # so Axis, Accenture and Sandvik failed every time.
+        from pipeline.ingest import WORKDAY_FEEDS_PER_RUN
+
+        keys = [f"w{n}_workday" for n in range(WORKDAY_FEEDS_PER_RUN * 2)]
+        pipeline, _ = self._pipeline([(key, "workday") for key in keys])
+        went_first = set()
+        for _ in range(WORKDAY_FEEDS_PER_RUN * 2):
+            pipeline.calls.clear()
+            pipeline.run_company_feeds_once(max_rows=2000, max_http=100)
+            went_first.add(pipeline.calls[0][0])
+        self.assertEqual(went_first, set(keys))
 
     def test_rate_limited_feeds_do_not_hog_the_rotation(self) -> None:
         # Live run 2026-12-09: ordering by last success kept retrying the same three

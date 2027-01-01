@@ -20,6 +20,7 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
+CONNECT_TIMEOUT_SECONDS = 10
 HTML_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -118,7 +119,7 @@ def _request_html(url: str, *, timeout_seconds: int) -> tuple[str, int, str]:
     def _do_request() -> requests.Response:
         response = requests.get(
             url,
-            timeout=timeout_seconds,
+            timeout=(CONNECT_TIMEOUT_SECONDS, timeout_seconds),
             headers=HTML_HEADERS,
             allow_redirects=True,
         )
@@ -135,7 +136,8 @@ def _request_html(url: str, *, timeout_seconds: int) -> tuple[str, int, str]:
             retries=4,
             context=f"jobs2web:{url}",
             retriable_exceptions=(requests.RequestException, requests.HTTPError),
-            should_retry=lambda exc: not error_indicates_dns_failure(str(exc)),
+            # A board that does not answer at all is left for the next run.
+            should_retry=lambda exc: not isinstance(exc, requests.ConnectTimeout) and not error_indicates_dns_failure(str(exc)),
         )
         return response.text or "", int(response.status_code), str(response.url or url)
     except Exception as exc:  # noqa: BLE001

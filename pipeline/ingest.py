@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from datetime import UTC, date, datetime, timedelta
 from typing import Callable, Any
 from zoneinfo import ZoneInfo
@@ -102,6 +103,8 @@ _JOBTECH_SEARCH_PAGE_MAX = 100  # JobTech returns at most 100 hits per request
 PER_FEED_HTTP_CAP = 3
 WORKDAY_FEED_HTTP_CAP = 6  # Workday pages hold 20 rows
 PER_FEED_ROW_CAP = 150
+# The GitHub Actions step is killed after 17 minutes; feeds not reached by then go first next run.
+FEED_TIME_BUDGET_SECONDS = 10 * 60
 # Cloudflare in front of Workday lets a cloud runner make only a few quick calls per IP,
 # so each run fetches just the Workday feeds tried longest ago (a round robin).
 WORKDAY_FEEDS_PER_RUN = 3
@@ -567,7 +570,9 @@ class IngestionPipeline:
         def last_attempt(feed: CompanyFeed) -> str:
             return str(state.get(self._feed_state_key(feed.feed_key, "last_attempt_at")) or "")
         ordered = sorted(workday, key=last_attempt)  # never tried ("") sorts first
-        return [feed.feed_key for feed in ordered[:WORKDAY_FEEDS_PER_RUN]]
+        turn = [feed.feed_key for feed in ordered[:WORKDAY_FEEDS_PER_RUN]]
+        # The first feed often uses up the allowance, so the one that waited longest to go first does so now.
+        return sorted(turn, key=lambda key: str(state.get(self._feed_state_key(key, "last_first_at")) or ""))
 
     @staticmethod
     def _company_feed_fetch_succeeded(fetch_result: FeedFetchResult, *, persist_error: str | None) -> bool:
@@ -2300,6 +2305,7 @@ class IngestionPipeline:
                     self._feed_state_key(feed.feed_key, "last_success_at"),
                     self._feed_state_key(feed.feed_key, "last_http_status"),
                     self._feed_state_key(feed.feed_key, "last_attempt_at"),
+                    self._feed_state_key(feed.feed_key, "last_first_at"),
                     self._feed_state_key(feed.feed_key, "disabled_cleared"),
                 ]
             )
@@ -2330,6 +2336,7 @@ class IngestionPipeline:
         feed_results: list[dict[str, Any]] = []
         probe_rows: list[dict[str, Any]] = []
 
+        started_at = time.monotonic()
         for feed in feeds:
             if not feed.enabled:
                 continue
@@ -2338,7 +2345,8 @@ class IngestionPipeline:
                     {"feed_key": feed.feed_key, "provider": feed.provider, "status": "skipped_workday_rotation"}
                 )
                 continue
-            if remaining_rows <= 0 or remaining_http <= 0:
+            out_of_time = time.monotonic() - started_at >= FEED_TIME_BUDGET_SECONDS
+            if remaining_rows <= 0 or remaining_http <= 0 or out_of_time:
                 feed_results.append(
                     {"feed_key": feed.feed_key, "provider": feed.provider, "status": "skipped_budget"}
                 )
@@ -2381,6 +2389,8 @@ class IngestionPipeline:
                 self._feed_state_key(feed.feed_key, "last_http_status"): str(fetch_result.http_status or "none"),
                 self._feed_state_key(feed.feed_key, "last_attempt_at"): datetime.now(UTC).isoformat(),
             }
+            if workday_turn and feed.feed_key == workday_turn[0]:
+                updates[self._feed_state_key(feed.feed_key, "last_first_at")] = datetime.now(UTC).isoformat()
 
             enriched_rows = self._with_stored_text(feed.provider, self._with_feed_metadata(feed, fetch_result.rows))
             prepared_jobs, prepared_tags, prepared_target_count = self._prepare_records(enriched_rows)

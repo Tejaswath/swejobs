@@ -1,6 +1,9 @@
 import unittest
+from unittest.mock import patch
 
-from pipeline.sources.jobs2web import jobs2web_search_url
+import requests
+
+from pipeline.sources.jobs2web import _request_html, jobs2web_search_url
 
 
 class Jobs2WebSearchUrlTests(unittest.TestCase):
@@ -13,6 +16,15 @@ class Jobs2WebSearchUrlTests(unittest.TestCase):
     def test_explicit_search_url_is_kept(self) -> None:
         url = "https://jobs.teradyne.com/Universal-Robots/search/?q=&locationsearch=Denmark"
         self.assertEqual(jobs2web_search_url(url), url)
+
+
+class UnreachableBoardTests(unittest.TestCase):
+    def test_a_board_that_does_not_answer_is_left_for_the_next_run(self) -> None:
+        with patch("pipeline.sources.jobs2web.requests.get", side_effect=requests.ConnectTimeout("no answer")) as get:
+            with patch("pipeline.retry_utils.time.sleep"), self.assertRaises(requests.ConnectTimeout):
+                _request_html("https://careers.example.test/search/", timeout_seconds=30)
+        self.assertEqual(get.call_count, 1)
+        self.assertLessEqual(get.call_args.kwargs["timeout"][0], 10)
 
 
 if __name__ == "__main__":

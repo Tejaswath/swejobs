@@ -185,7 +185,7 @@ export default function JobDetail() {
   }
 
   const company = companyDisplayName(job.company_canonical, job.employer_name) || "Unknown company";
-  const location = [job.municipality, job.region].filter(Boolean).join(", ") || null;
+  const location = [...new Set([job.municipality, job.region].filter(Boolean))].join(", ") || null;
   const facts = [job.remote_flag ? "Remote" : null, job.employment_type, job.working_hours, job.occupation_label].filter(
     (value): value is string => !!value,
   );

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router";
 
 import { AppLayout } from "@/components/AppLayout";
@@ -51,6 +51,10 @@ export default function Consultancies() {
     queryFn: () => getUserProfile(supabase, userId!),
   });
   const [draftingKey, setDraftingKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.title = "Consultancies | SweJobs";
+  }, []);
 
   const outreachRows = useMemo(() => outreachQuery.data?.rows ?? [], [outreachQuery.data]);
   const settings = settingsQuery.data ?? null;
