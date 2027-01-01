@@ -14,6 +14,7 @@ import { QUERY_CLIENT_DEFAULTS } from "@/lib/jobQueries";
 const queryClient = new QueryClient({ defaultOptions: QUERY_CLIENT_DEFAULTS });
 const Index = lazy(() => import("./pages/Index"));
 const Auth = lazy(() => import("./pages/Auth"));
+const OpenDoors = lazy(() => import("./pages/OpenDoors"));
 const Jobs = lazy(() => import("./pages/Jobs"));
 const JobDetail = lazy(() => import("./pages/JobDetail"));
 const TrackedJobs = lazy(() => import("./pages/TrackedJobs"));
@@ -69,6 +70,7 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/resumes" element={<Profile />} />
                 <Route path="/outreach" element={<Outreach />} />
+                <Route path="/outreach/employers" element={<OpenDoors />} />
                 <Route path="/outreach/consultancies" element={<Consultancies />} />
                 <Route path="/people" element={<People />} />
                 <Route path="/portals" element={<Portals />} />

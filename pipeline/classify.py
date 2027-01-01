@@ -307,6 +307,10 @@ SWEDISH_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bswedish (is )?required\b",
     r"\bswedish language skills (are )?required\b",
     r"\bwritten and spoken swedish\b",
+    # "fluent communication skills in Swedish", "fluent in both English and Swedish", unless the sentence calls it a plus.
+    r"\b(?:fluent|fluency|excellent|strong|good)\b[^.;\n]{0,45}\bin (?:both )?(?:english (?:and|&) )?swedish\b"
+    r"(?![^.;\n]{0,60}\b(?:plus|merit\w*|advantage\w*|bonus|beneficial|preferred|desirable|nice|not required)\b)",
+    r"\b(?:english and swedish|swedish and english)\b[^.;\n]{0,20}\brequired\b",
     r"\bnative swedish\b",
     r"\brequired language[: ]+swedish\b",
     r"\bsvenska (i tal och skrift|krävs|är ett krav)\b",

@@ -119,6 +119,16 @@ The "Sponsors" badge uses official lists: Denmark's SIRI fast-track companies, F
 
 Look over the diff before committing. A match is a different company with the same name more often than you'd think. Add any wrong ones to `HAND_REJECTED` in the script and run it again.
 
+## Refresh the employers who hired juniors (monthly)
+
+"Hired juniors" under Startups comes from `src/data/openDoors.json`: 12 months of Data/IT ads from JobTech's open historical API, read by our own rules. It takes about 10 minutes and saves employers only, no contact details.
+
+```powershell
+.venv\Scripts\python scripts\refresh_open_doors.py
+```
+
+Look over the diff. Staffing agencies that aren't recognised go into `AGENCY` in the script.
+
 ## Storage rules
 
 These are what stop the free tier from filling up again:

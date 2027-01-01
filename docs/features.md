@@ -11,6 +11,7 @@ The full list. The short version is in the [README](../README.md).
 | **Facts read from the ad** | Deadlines, years of experience, visa sponsorship and Swedish requirements are read from the ad text itself, not only the board's fields. When the ad's deadline is earlier than the one the board lists, SweJobs uses the ad's date and tells you. |
 | **Today** | Your daily page: roles closing this week, saved roles you still need to decide on, people to follow up with, and new matches since your last visit. Counts down to a date you set yourself. |
 | **Saved searches** | Save a search and get daily or weekly in-app alerts when new roles match it. |
+| **Employers who hired juniors** | Every employer that advertised junior software roles in English on Platsbanken in the last year, whether or not they have an ad out now, ranked by your CV. Each has people to look for on LinkedIn and a short message that names the role they advertised. Today suggests three until you have written five a week. |
 | **Consultancies** | The large Swedish consultancies (AFRY, Knowit, Sopra Steria and more) with their open junior roles, graduate programmes and open applications in one place. |
 | **Startups** | Fresh roles from Hacker News ("Who is hiring?" and YC "is hiring" posts) and a list of YC startups, with founder contacts and outreach you can draft in bulk. |
 | **Other job boards** | A hand-picked list of boards across Sweden, Denmark, Norway, Finland and English-friendly Europe, for the roles SweJobs can't read. |

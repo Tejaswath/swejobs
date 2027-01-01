@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 
 const SEGMENTS = [
   { to: "/outreach", label: "Startups", end: true },
+  { to: "/outreach/employers", label: "Hired juniors", end: false },
   { to: "/outreach/consultancies", label: "Consultancies", end: false },
 ];
 
-/** Startups | Consultancies, as real links so each view has its own URL. */
+/** Startups | Hired juniors | Consultancies, as real links so each view has its own URL. */
 export function OutreachSegments() {
   return (
     <nav aria-label="Outreach views" className="inline-flex rounded-md border border-border p-0.5">

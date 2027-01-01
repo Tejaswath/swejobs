@@ -11,6 +11,7 @@ import { StatusDot } from "@/components/ui/status-dot";
 import { useAuth } from "@/hooks/useAuth";
 import { useHiddenJobs } from "@/hooks/useHiddenJobs";
 import { useTrackJob } from "@/hooks/useSavedJobActions";
+import { useOpenDoors } from "@/hooks/useOpenDoors";
 import { useOutreachTouches, useRecruiters } from "@/hooks/useOutreach";
 import { useGmailAccount, useOutreachSettings } from "@/hooks/useOutreachGmail";
 import { useSearchDeadline } from "@/hooks/useSearchDeadline";
@@ -24,6 +25,7 @@ import { gmailDraftUrl } from "@/lib/appsScript";
 import { companyDisplayName } from "@/lib/companyRegistry";
 import { eligibilityNote, experienceLabel, experienceTier } from "@/lib/experienceTier";
 import { jobDisplayTitle } from "@/lib/jobListDisplay";
+import { doorMonth, doorName, mainTitle, WEEKLY_MESSAGES } from "@/lib/openDoors";
 import { compareForOwner } from "@/lib/ownerRanking";
 import { toLocalIsoDate } from "@/lib/outreach";
 import { quickStats } from "@/lib/pipeline";
@@ -272,6 +274,8 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
         ) : null}
       </header>
 
+      <WriteToSomeone userId={user?.id} />
+
       {loading ? (
         <div className="divide-y divide-border border-y border-border" aria-label="Loading" aria-busy="true">
           {[0, 1, 2, 3].map((row) => (
@@ -323,6 +327,45 @@ export default function Today({ previousVisitIso }: { previousVisitIso: string |
         />
       ) : null}
     </div>
+  );
+}
+
+/** Three employers who hired juniors in English and haven't heard from you, until this week's messages are done. */
+function WriteToSomeone({ userId }: { userId: string | undefined }) {
+  const { rows, thisWeek } = useOpenDoors(userId);
+  const next = rows.filter((row) => row.state === "new" && !row.door.agency).slice(0, 3);
+  if (!userId || next.length === 0 || thisWeek >= WEEKLY_MESSAGES) return null;
+  return (
+    <section aria-labelledby="today-write">
+      <h2 id="today-write" className="flex items-baseline gap-2 pb-2 text-row font-medium">
+        Write to someone
+        <span className="font-mono text-micro text-muted-foreground">
+          {thisWeek}/{WEEKLY_MESSAGES} this week
+        </span>
+      </h2>
+      <ul className="divide-y divide-border border-y border-border" aria-label="Write to someone">
+        {next.map((row) => (
+          <li key={row.key} className="flex items-start justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-row text-foreground">{doorName(row.door)}</p>
+              <p className="truncate text-meta text-muted-foreground">
+                Advertised for {mainTitle(row.door)} in {doorMonth(row.door.last, new Date())}
+              </p>
+            </div>
+            <Link
+              to={`/outreach/employers?open=${row.key}`}
+              aria-label={`Write to ${doorName(row.door)}`}
+              className="inline-flex h-7 shrink-0 items-center rounded-md px-2 text-meta font-medium text-foreground transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Write
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to="/outreach/employers" className="mt-2 inline-flex items-center gap-1 text-meta font-medium text-primary hover:underline">
+        All employers who hired juniors <ArrowRight className="h-3.5 w-3.5" />
+      </Link>
+    </section>
   );
 }
 

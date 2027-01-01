@@ -100,8 +100,17 @@ describe("Today", () => {
   it("puts everything in one queue, most urgent first", async () => {
     renderToday();
     await screen.findByRole("list", { name: "New matches" });
-    const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent?.replace(/\d+$/, ""));
-    expect(titles).toEqual(["Closes this week", "Ready to send", "Decide", "Follow up", "New matches"]);
+    await screen.findByRole("list", { name: "Write to someone" });
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent?.replace(/\d+(?:\/\d+ this week)?$/, ""));
+    expect(titles).toEqual(["Write to someone", "Closes this week", "Ready to send", "Decide", "Follow up", "New matches"]);
+  });
+
+  it("suggests three employers who hired juniors, each one click from the message", async () => {
+    renderToday();
+    const list = await screen.findByRole("list", { name: "Write to someone" });
+    const links = within(list).getAllByRole("link");
+    expect(links).toHaveLength(3);
+    expect(links[0]).toHaveAttribute("href", expect.stringMatching(/^\/outreach\/employers\?open=[a-z0-9-]+$/));
   });
 
   it("shows the deadline, in amber, with one Apply per row, and skips roles you applied to", async () => {

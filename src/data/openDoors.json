@@ -1,0 +1,1896 @@
+{
+ "from": "2026-01-02",
+ "to": "2027-01-01",
+ "adsRead": 30047,
+ "earlyAds": 252,
+ "employers": [
+  {
+   "name": "Ericsson AB",
+   "roles": 35,
+   "last": "2026-11-30",
+   "titles": [
+    "Entry level: Developer",
+    "Junior Cloud RAN Layer 1 SW Developer",
+    "Developer"
+   ],
+   "cities": [
+    "Stockholm",
+    "Linköping",
+    "Göteborg"
+   ],
+   "skills": [
+    "angular",
+    "aws",
+    "azure",
+    "c++",
+    "docker",
+    "fastapi",
+    "go",
+    "java",
+    "javascript",
+    "kubernetes",
+    "langchain",
+    "langgraph",
+    "llm",
+    "mcp",
+    "node.js",
+    "postgresql",
+    "python",
+    "rag",
+    "react",
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Avaron AB",
+   "roles": 17,
+   "last": "2026-09-08",
+   "titles": [
+    "Junior DevOps Software Engineer",
+    "Junior Engine Test Engineer",
+    "SW Verification Engineer, Suspension Control"
+   ],
+   "cities": [
+    "Göteborg",
+    "Lund",
+    "Stockholm"
+   ],
+   "skills": [
+    ".net",
+    "aws",
+    "azure",
+    "c#",
+    "c++",
+    "databricks",
+    "java",
+    "javascript",
+    "kafka",
+    "kubernetes",
+    "node.js",
+    "postgresql",
+    "python",
+    "react",
+    "spark",
+    "spring boot",
+    "sql",
+    "terraform",
+    "typescript"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Axis Communications AB",
+   "roles": 13,
+   "last": "2026-07-20",
+   "titles": [
+    "Software Test Engineer, Lund",
+    "Junior software engineer in Linköping",
+    "Junior Embedded Developer in Stockholm"
+   ],
+   "cities": [
+    "Lund",
+    "Linköping",
+    "Stockholm"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "c++",
+    "docker",
+    "go",
+    "kubernetes",
+    "linux",
+    "llm",
+    "mcp",
+    "node.js",
+    "postgresql",
+    "python",
+    "react",
+    "sql",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "ARM Sweden AB",
+   "roles": 12,
+   "last": "2026-12-06",
+   "titles": [
+    "Graduate GPU Hardware Verification Engineer",
+    "Graduate ML Software Engineer",
+    "Graduate Machine Learning Engineer - Central Technology"
+   ],
+   "cities": [
+    "Lund"
+   ],
+   "skills": [
+    "c++",
+    "linux",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Incluso AB",
+   "roles": 12,
+   "last": "2026-09-08",
+   "titles": [
+    "Junior SW Engineer, DevOps – Central Execution Environment",
+    "Junior Test Engineer - Dynamic Engine Test Cell",
+    "Junior Test Engineer"
+   ],
+   "cities": [
+    "Göteborg",
+    "Eskilstuna",
+    "Malmö"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "c++",
+    "docker",
+    "gcp",
+    "java",
+    "javascript",
+    "kafka",
+    "kubernetes",
+    "mongodb",
+    "postgresql",
+    "python",
+    "pytorch",
+    "scikit-learn",
+    "spark",
+    "spring boot",
+    "sql",
+    "tensorflow",
+    "terraform",
+    "typescript"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Academic Work Sweden AB",
+   "roles": 11,
+   "last": "2026-10-02",
+   "titles": [
+    "We're looking for a Junior Backend Developer to Lund!",
+    "Junior Remedy/Helix-Developer",
+    "Junior Integration & CI Specialist – Embedded Systems"
+   ],
+   "cities": [
+    "Lund",
+    "Stockholm",
+    "Göteborg"
+   ],
+   "skills": [
+    ".net",
+    "aws",
+    "c#",
+    "go",
+    "java",
+    "kafka",
+    "python",
+    "spring boot",
+    "sql",
+    "typescript"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Veritaz AB",
+   "roles": 8,
+   "last": "2026-11-09",
+   "titles": [
+    "Software Engineer Frontend Development - 20739",
+    "RPG Developer IBM i & Application Integration - 20515",
+    "Embedded C++/C Developer Functional Safety & Robotics - 20437"
+   ],
+   "cities": [
+    "Göteborg",
+    "Västerås"
+   ],
+   "skills": [
+    ".net",
+    "azure",
+    "c#",
+    "c++",
+    "databricks",
+    "java",
+    "llm",
+    "python",
+    "react",
+    "sql",
+    "typescript"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Hacksaw Studios AB",
+   "roles": 5,
+   "last": "2026-05-08",
+   "titles": [
+    "Game Developer (Frontend)",
+    "Game Developer (backend)",
+    "Game Maintenance & Live Ops Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "c#",
+    "c++",
+    "java",
+    "javascript",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Luxoft Sweden AB",
+   "roles": 5,
+   "last": "2026-09-22",
+   "titles": [
+    "AI Engineer - ADAS AI Agents",
+    "Graduate AI Engineer - ADAS AI Agents",
+    "Regular DevOps Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++",
+    "docker",
+    "kubernetes",
+    "llm",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Sandvik Aktiebolag",
+   "roles": 4,
+   "last": "2026-10-15",
+   "titles": [
+    "Junior Platform Engineer",
+    "Junior Software Developer",
+    "Junior Data Scientist"
+   ],
+   "cities": [
+    "Stockholm",
+    "Svedala"
+   ],
+   "skills": [
+    "azure",
+    "c#",
+    "python",
+    "terraform",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Cyberway AB",
+   "roles": 3,
+   "last": "2026-07-13",
+   "titles": [
+    "Junior Data Engineer GCP",
+    "Junior Embedded engineeer – C/C++/rust"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [
+    "c++",
+    "gcp"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Dentail AB",
+   "roles": 3,
+   "last": "2026-06-04",
+   "titles": [
+    "MLOps Engineer",
+    "Machine Learning Engineer",
+    "Backend / Platform Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "pytorch"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Effektify AB",
+   "roles": 3,
+   "last": "2026-04-29",
+   "titles": [
+    "Junior AI Engineer / Data Scientist",
+    "Junior Backend Developer",
+    "Junior Frontend Developer"
+   ],
+   "cities": [
+    "Lund",
+    "Halmstad"
+   ],
+   "skills": [
+    "next.js",
+    "postgresql",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Hitachi Energy Sweden AB",
+   "roles": 3,
+   "last": "2026-07-06",
+   "titles": [
+    "Cyber Security Engineer",
+    "Junior Application Developer"
+   ],
+   "cities": [
+    "Västerås",
+    "Ludvika"
+   ],
+   "skills": [
+    "c#",
+    "javascript",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Inter IKEA Systems Service AB",
+   "roles": 3,
+   "last": "2026-01-19",
+   "titles": [
+    "Trainee Platform Engineer",
+    "Trainee Software Developer"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [
+    "azure",
+    "java",
+    "kafka",
+    "kubernetes",
+    "linux",
+    "spring boot"
+   ],
+   "agency": false
+  },
+  {
+   "name": "MultiMind Holding AB",
+   "roles": 3,
+   "last": "2026-03-10",
+   "titles": [
+    "iOS Developer to leading search engine company"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "NaturalCycles Nordic AB",
+   "roles": 3,
+   "last": "2026-09-11",
+   "titles": [
+    "QA/Tester",
+    "Software Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "angular",
+    "llm",
+    "node.js",
+    "react",
+    "tensorflow",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Alten Sverige Aktiebolag",
+   "roles": 2,
+   "last": "2026-08-11",
+   "titles": [
+    "C++ Embedded Software Engineer",
+    "Software Developer - Matlab/Simulink"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Bertrandt Sverige AB",
+   "roles": 2,
+   "last": "2026-06-22",
+   "titles": [
+    "Automotive Test Engineer – Infotainment / Connected Experience"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Capgemini Engineering Sverige AB",
+   "roles": 2,
+   "last": "2026-10-16",
+   "titles": [
+    "Associate Software Engineer",
+    "Junior Verification & Validation Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Epiroc Rock Drills Aktiebolag",
+   "roles": 2,
+   "last": "2026-10-20",
+   "titles": [
+    "Software Developer, C++",
+    "SharePoint Developer"
+   ],
+   "cities": [
+    "Örebro"
+   ],
+   "skills": [
+    "azure",
+    "c++",
+    "python",
+    "react"
+   ],
+   "agency": false
+  },
+  {
+   "name": "GlobalLogic Sweden AB",
+   "roles": 2,
+   "last": "2026-12-04",
+   "titles": [
+    "Embedded Software Engineer (Diagnostic)",
+    "Data & AI Engineer Automotive"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++",
+    "llm",
+    "pandas",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Hotmat.se Sverige AB",
+   "roles": 2,
+   "last": "2026-08-23",
+   "titles": [
+    "Junior Frontend utvecklare",
+    "Junior front-end developer"
+   ],
+   "cities": [
+    "Upplands Väsby",
+    "Göteborg"
+   ],
+   "skills": [
+    "javascript",
+    "react"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Husqvarna AB",
+   "roles": 2,
+   "last": "2026-11-06",
+   "titles": [
+    "System Tester Pro Robotic R&D Husqvarna Group",
+    "Software Developer Cloud & Backend Husqvarna Group"
+   ],
+   "cities": [
+    "Jönköping"
+   ],
+   "skills": [
+    "aws",
+    "java",
+    "javascript",
+    "node.js",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Integro Consulting AB",
+   "roles": 2,
+   "last": "2026-08-26",
+   "titles": [
+    "DevSecOps Developer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "java"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Paradox Interactive AB (publ)",
+   "roles": 2,
+   "last": "2026-08-31",
+   "titles": [
+    "Junior Data Engineer",
+    "Junior Data Scientist"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "airflow",
+    "dbt",
+    "python",
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Quattro Bemanning & Rekrytering AB",
+   "roles": 2,
+   "last": "2026-07-07",
+   "titles": [
+    "Junior Test Engineer – Shape the Future of Battery Technology",
+    "Junior Embedded Software Test Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "python"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Securitas Intelligent Services AB",
+   "roles": 2,
+   "last": "2026-06-24",
+   "titles": [
+    "CLUSTER NORTH DIGITAL / CYBER SECURITY OFFICER - M/F",
+    "Junior Data Scientist"
+   ],
+   "cities": [
+    "Stockholm",
+    "Malmö"
+   ],
+   "skills": [
+    "databricks",
+    "docker",
+    "llm",
+    "python",
+    "rag"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Sellhelp AB",
+   "roles": 2,
+   "last": "2026-11-06",
+   "titles": [
+    "Machine Learning Engineer",
+    "Junior Software Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "aws",
+    "javascript",
+    "llm",
+    "node.js",
+    "python",
+    "pytorch",
+    "react",
+    "sql",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Semicon Service Nordic AB",
+   "roles": 2,
+   "last": "2026-06-22",
+   "titles": [
+    "Junior Java Software Engineer",
+    "Data Engineer"
+   ],
+   "cities": [],
+   "skills": [
+    "aws",
+    "azure",
+    "databricks",
+    "java",
+    "python",
+    "sql"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Sinch Sweden AB",
+   "roles": 2,
+   "last": "2026-01-27",
+   "titles": [
+    "Cloud Security Engineer"
+   ],
+   "cities": [
+    "Stockholm",
+    "Kalmar"
+   ],
+   "skills": [
+    "aws"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Velora Health AB",
+   "roles": 2,
+   "last": "2026-08-03",
+   "titles": [
+    "Medior Full-Stack Developer (TypeScript) - HealthTech",
+    "Medior Full-Stack Developer"
+   ],
+   "cities": [],
+   "skills": [
+    "angular",
+    "gcp",
+    "node.js",
+    "postgresql",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Zpark Energy Systems AB",
+   "roles": 2,
+   "last": "2026-04-02",
+   "titles": [
+    "Backend Developer - Gothenburg",
+    "Backend Developer"
+   ],
+   "cities": [
+    "Göteborg",
+    "Luleå"
+   ],
+   "skills": [
+    "kafka",
+    "postgresql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "AB Tetra Pak",
+   "roles": 1,
+   "last": "2026-02-09",
+   "titles": [
+    "Future Talent - DevOps Engineer"
+   ],
+   "cities": [
+    "Lund"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "ABB AB",
+   "roles": 1,
+   "last": "2026-04-20",
+   "titles": [
+    "Junior Software Developer"
+   ],
+   "cities": [
+    "Västerås"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "AFSS Consultancy Services Sweden filial till      I-Contracts Ltd, UK",
+   "roles": 1,
+   "last": "2026-11-05",
+   "titles": [
+    "Junior Web Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Aira Group AB",
+   "roles": 1,
+   "last": "2026-03-05",
+   "titles": [
+    "Software Engineer - Rust"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "aws",
+    "docker",
+    "kubernetes",
+    "linux",
+    "postgresql",
+    "rust",
+    "sql",
+    "terraform"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Alfa Laval Technologies AB",
+   "roles": 1,
+   "last": "2026-02-17",
+   "titles": [
+    "Release Train Engineer"
+   ],
+   "cities": [
+    "Lund"
+   ],
+   "skills": [
+    "azure"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Antaros Medical AB",
+   "roles": 1,
+   "last": "2026-03-03",
+   "titles": [
+    "Software Developer to Antaros Medical"
+   ],
+   "cities": [
+    "Mölndal"
+   ],
+   "skills": [
+    "c++",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "AUTOLIV SVERIGE AKTIEBOLAG",
+   "roles": 1,
+   "last": "2026-07-08",
+   "titles": [
+    "Software Engineering Intern – Future Mobility & Safety Systems"
+   ],
+   "cities": [
+    "Vårgårda"
+   ],
+   "skills": [
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Berdiz Consulting AB",
+   "roles": 1,
+   "last": "2026-04-05",
+   "titles": [
+    "SW-utvecklare, Embedded Linux - junior"
+   ],
+   "cities": [],
+   "skills": [
+    "linux"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Bookboost AB",
+   "roles": 1,
+   "last": "2026-01-21",
+   "titles": [
+    "Junior Front-End Developer"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [
+    "angular",
+    "javascript",
+    "node.js",
+    "postgresql",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "CetaSol AB",
+   "roles": 1,
+   "last": "2026-04-20",
+   "titles": [
+    "Data scientist"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "aws",
+    "python",
+    "scikit-learn",
+    "sql",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Cisco Systems (Sweden) AB",
+   "roles": 1,
+   "last": "2026-04-13",
+   "titles": [
+    "Software Engineer - Graduate"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "c++"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Come On Stockholm AB",
+   "roles": 1,
+   "last": "2026-06-15",
+   "titles": [
+    "Data Platform Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "aws",
+    "gcp",
+    "mongodb",
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Consat Digital Solutions AB",
+   "roles": 1,
+   "last": "2026-03-26",
+   "titles": [
+    "Junior Embedded Developer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++",
+    "linux",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Cyber Instincts AB",
+   "roles": 1,
+   "last": "2026-02-12",
+   "titles": [
+    "AI Engineer Internship"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Deer Data AB",
+   "roles": 1,
+   "last": "2026-05-19",
+   "titles": [
+    "Junior Data Engineer Build modern data platforms at Deerdata"
+   ],
+   "cities": [
+    "Solna"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Dirac Research AB",
+   "roles": 1,
+   "last": "2026-10-21",
+   "titles": [
+    "Software Application Developer - Home & Pro"
+   ],
+   "cities": [],
+   "skills": [
+    "c++"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Einride AB (publ)",
+   "roles": 1,
+   "last": "2026-07-28",
+   "titles": [
+    "Security Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "gcp"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Etteplan Sweden AB",
+   "roles": 1,
+   "last": "2026-02-09",
+   "titles": [
+    "Embedded System Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "European Spallation Source Eric",
+   "roles": 1,
+   "last": "2026-04-21",
+   "titles": [
+    "Summer worker – Junior Software Developer to ECDC group"
+   ],
+   "cities": [
+    "Lund"
+   ],
+   "skills": [
+    "kafka"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Experis AB",
+   "roles": 1,
+   "last": "2026-07-09",
+   "titles": [
+    "Data Engineer - Data & AI Foundation - Cibes Lift Group"
+   ],
+   "cities": [
+    "Gävle"
+   ],
+   "skills": [],
+   "agency": true
+  },
+  {
+   "name": "Farang AB",
+   "roles": 1,
+   "last": "2026-07-02",
+   "titles": [
+    "Research engineer"
+   ],
+   "cities": [],
+   "skills": [
+    "llm"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Gears of Leo AB",
+   "roles": 1,
+   "last": "2026-03-09",
+   "titles": [
+    "BI Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "airflow",
+    "python",
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Global Taxation Services Nordic Sweden AB",
+   "roles": 1,
+   "last": "2026-06-08",
+   "titles": [
+    "Solutions Engineer"
+   ],
+   "cities": [
+    "Skövde"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "GRIXX FOOD AB",
+   "roles": 1,
+   "last": "2026-02-11",
+   "titles": [
+    "Junior Frontend Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "H & M Hennes & Mauritz Gbc AB",
+   "roles": 1,
+   "last": "2026-02-03",
+   "titles": [
+    "Junior Machine Learning Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "dbt",
+    "pandas",
+    "python",
+    "pytorch",
+    "scikit-learn",
+    "sql",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Hirely AB",
+   "roles": 1,
+   "last": "2026-05-04",
+   "titles": [
+    "Software Engineer - Early Careers (Multiple Hires)"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "docker",
+    "kubernetes"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Hubbau AB",
+   "roles": 1,
+   "last": "2026-01-12",
+   "titles": [
+    "Entry Level Software Engineer"
+   ],
+   "cities": [],
+   "skills": [
+    "c++"
+   ],
+   "agency": false
+  },
+  {
+   "name": "I-Ray IT Solutions AB",
+   "roles": 1,
+   "last": "2026-09-14",
+   "titles": [
+    "Java Developer - Full stack"
+   ],
+   "cities": [],
+   "skills": [
+    "angular",
+    "java"
+   ],
+   "agency": true
+  },
+  {
+   "name": "ICOMERA AB",
+   "roles": 1,
+   "last": "2026-06-17",
+   "titles": [
+    "Software Developer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Ikano Bank AB (publ)",
+   "roles": 1,
+   "last": "2026-04-28",
+   "titles": [
+    "Python Engineer"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [
+    "aws",
+    "python",
+    "spring boot"
+   ],
+   "agency": false
+  },
+  {
+   "name": "IKEA of Sweden AB",
+   "roles": 1,
+   "last": "2026-01-19",
+   "titles": [
+    "Software Developer"
+   ],
+   "cities": [
+    "Älmhult"
+   ],
+   "skills": [
+    "c#",
+    "java"
+   ],
+   "agency": false
+  },
+  {
+   "name": "IPercept Technology AB",
+   "roles": 1,
+   "last": "2026-08-12",
+   "titles": [
+    "Junior Cloud Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "azure",
+    "docker",
+    "kubernetes",
+    "terraform"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Kaching Cashback AB",
+   "roles": 1,
+   "last": "2026-01-09",
+   "titles": [
+    "Backend Developer Opportunity at Fintech (Part-Time, Student-Friendly)"
+   ],
+   "cities": [],
+   "skills": [
+    "aws",
+    "docker",
+    "go",
+    "postgresql",
+    "python",
+    "react"
+   ],
+   "agency": false
+  },
+  {
+   "name": "KUBO International AB",
+   "roles": 1,
+   "last": "2026-06-03",
+   "titles": [
+    "Software Engineer (Python)"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "aws",
+    "docker",
+    "java",
+    "kubernetes",
+    "python",
+    "spring boot"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Lorex Labs AB",
+   "roles": 1,
+   "last": "2026-08-14",
+   "titles": [
+    "Machine Learning Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "c++",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Maxitech AB",
+   "roles": 1,
+   "last": "2026-02-03",
+   "titles": [
+    "Integration Developer in Stockholm"
+   ],
+   "cities": [
+    "Solna"
+   ],
+   "skills": [
+    "azure",
+    "java",
+    "kafka",
+    "kubernetes",
+    "postgresql",
+    "spring boot"
+   ],
+   "agency": false
+  },
+  {
+   "name": "My Ad International AB",
+   "roles": 1,
+   "last": "2026-07-24",
+   "titles": [
+    "Full stack Developer INTERN"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "javascript",
+    "next.js",
+    "node.js",
+    "postgresql",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Netlight Consulting AB",
+   "roles": 1,
+   "last": "2026-08-31",
+   "titles": [
+    "Analytics Engineer in-house"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "dbt",
+    "python",
+    "snowflake"
+   ],
+   "agency": false
+  },
+  {
+   "name": "NOBA Bank Group AB (publ)",
+   "roles": 1,
+   "last": "2026-06-11",
+   "titles": [
+    "Cloud Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "azure",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Nordea Bank Abp, Filial i Sverige",
+   "roles": 1,
+   "last": "2026-04-27",
+   "titles": [
+    "Associate Forward Deployed AI Scientist"
+   ],
+   "cities": [
+    "Uppsala"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "gcp",
+    "langgraph",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Nordic Investin Group Aktiebolag",
+   "roles": 1,
+   "last": "2026-09-12",
+   "titles": [
+    "Junior IT Operations Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "azure",
+    "python"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Observit AB (publ)",
+   "roles": 1,
+   "last": "2026-08-19",
+   "titles": [
+    "Junior Visual AI Developer"
+   ],
+   "cities": [
+    "Sundsvall"
+   ],
+   "skills": [
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Oddwork Sweden AB",
+   "roles": 1,
+   "last": "2026-04-14",
+   "titles": [
+    "Junior Quant Developer at Kidbrooke // Stockholm"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    ".net",
+    "c#",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "OrbDB Labs AB",
+   "roles": 1,
+   "last": "2026-07-05",
+   "titles": [
+    "Machine Learning Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "pytorch"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Pinmeto AB",
+   "roles": 1,
+   "last": "2026-09-29",
+   "titles": [
+    "Software engineer with AI experience"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "PRIMEKEY SOLUTIONS AB",
+   "roles": 1,
+   "last": "2026-07-27",
+   "titles": [
+    "Cloud Engineer"
+   ],
+   "cities": [
+    "Solna"
+   ],
+   "skills": [
+    "azure"
+   ],
+   "agency": false
+  },
+  {
+   "name": "qopla AB",
+   "roles": 1,
+   "last": "2026-09-14",
+   "titles": [
+    "Junior Software Developer"
+   ],
+   "cities": [
+    "Solna"
+   ],
+   "skills": [
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Randstad AB",
+   "roles": 1,
+   "last": "2026-01-16",
+   "titles": [
+    "Azure Cloud Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "azure",
+    "docker",
+    "terraform"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Raysearch Laboratories AB (Publ)",
+   "roles": 1,
+   "last": "2026-02-26",
+   "titles": [
+    "Application Specialist - Machine Learning focus"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "RebTel Networks AB",
+   "roles": 1,
+   "last": "2026-06-30",
+   "titles": [
+    "Junior AI Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "docker",
+    "kubernetes",
+    "langchain",
+    "llm",
+    "rag"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Resurs Bank AB",
+   "roles": 1,
+   "last": "2026-03-06",
+   "titles": [
+    "Credit Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "java",
+    "javascript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "SCANDINAVIAN AIRLINES SYSTEM DENMARK -NORWAY-SWEDEN",
+   "roles": 1,
+   "last": "2026-06-25",
+   "titles": [
+    "FULLSTACK DEVELOPER"
+   ],
+   "cities": [
+    "Solna"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Scania CV Aktiebolag",
+   "roles": 1,
+   "last": "2026-08-24",
+   "titles": [
+    "Development Engineer - Future Driver Displays"
+   ],
+   "cities": [
+    "Södertälje"
+   ],
+   "skills": [
+    "c++"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Senna AB",
+   "roles": 1,
+   "last": "2026-11-26",
+   "titles": [
+    "Embedded Software Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "c++",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Siemens Energy AB",
+   "roles": 1,
+   "last": "2026-08-22",
+   "titles": [
+    "Software Developer"
+   ],
+   "cities": [
+    "Finspång"
+   ],
+   "skills": [
+    ".net",
+    "c#",
+    "llm",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Sigma Connectivity AB",
+   "roles": 1,
+   "last": "2026-06-26",
+   "titles": [
+    "Edge AI Engineer"
+   ],
+   "cities": [
+    "Lund"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "docker",
+    "fastapi",
+    "llm",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Silverspin AB",
+   "roles": 1,
+   "last": "2026-04-10",
+   "titles": [
+    "Junior Data Scientist"
+   ],
+   "cities": [
+    "Skövde"
+   ],
+   "skills": [
+    "aws",
+    "azure",
+    "gcp",
+    "python",
+    "scala",
+    "spark",
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "SkillHuset Sweden AB",
+   "roles": 1,
+   "last": "2026-05-20",
+   "titles": [
+    "Software Engineer Java & Windchill PLM"
+   ],
+   "cities": [
+    "Eskilstuna"
+   ],
+   "skills": [
+    "java",
+    "sql"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Smart Eye AB (publ)",
+   "roles": 1,
+   "last": "2026-03-10",
+   "titles": [
+    "Technical Developer - Machine Learning"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++",
+    "python",
+    "pytorch",
+    "tensorflow"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Software by QUOKKA AB",
+   "roles": 1,
+   "last": "2026-01-30",
+   "titles": [
+    "Software Engineer Summer Internship"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "aws",
+    "node.js",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Softwerk AB",
+   "roles": 1,
+   "last": "2026-02-10",
+   "titles": [
+    "AI Engineer"
+   ],
+   "cities": [
+    "Växjö"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Svea Renewable Solar AB",
+   "roles": 1,
+   "last": "2026-02-04",
+   "titles": [
+    "Fullstack Django or Python"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    "django",
+    "node.js",
+    "python",
+    "react",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Swedbank AB",
+   "roles": 1,
+   "last": "2026-05-08",
+   "titles": [
+    "Software Engineer Card Processing"
+   ],
+   "cities": [
+    "Sundbyberg"
+   ],
+   "skills": [
+    "sql"
+   ],
+   "agency": false
+  },
+  {
+   "name": "SwipeJobb AB",
+   "roles": 1,
+   "last": "2026-06-02",
+   "titles": [
+    "Software Developer Intern"
+   ],
+   "cities": [
+    "Malmö"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Tata Technologies Nordics AB",
+   "roles": 1,
+   "last": "2026-05-21",
+   "titles": [
+    "Android Developer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "c++",
+    "java",
+    "kotlin",
+    "linux"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Tatvanord AB",
+   "roles": 1,
+   "last": "2026-06-28",
+   "titles": [
+    "Junior Test Automation Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Techrytera AB",
+   "roles": 1,
+   "last": "2026-05-11",
+   "titles": [
+    "Software Engineer Associate"
+   ],
+   "cities": [
+    "Eskilstuna"
+   ],
+   "skills": [],
+   "agency": true
+  },
+  {
+   "name": "Telavox AB",
+   "roles": 1,
+   "last": "2026-05-21",
+   "titles": [
+    "Software Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "java",
+    "react",
+    "sql",
+    "typescript"
+   ],
+   "agency": false
+  },
+  {
+   "name": "True Software Scandinavia AB",
+   "roles": 1,
+   "last": "2026-09-01",
+   "titles": [
+    "Data Scientist"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "UU Brand & Recruit AB",
+   "roles": 1,
+   "last": "2026-02-18",
+   "titles": [
+    "Software Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [
+    ".net",
+    "azure",
+    "c#"
+   ],
+   "agency": true
+  },
+  {
+   "name": "Velory AB",
+   "roles": 1,
+   "last": "2026-05-18",
+   "titles": [
+    "Security Engineer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Vionlabs AB",
+   "roles": 1,
+   "last": "2026-03-05",
+   "titles": [
+    "Junior Fullstack Developer"
+   ],
+   "cities": [
+    "Stockholm"
+   ],
+   "skills": [],
+   "agency": false
+  },
+  {
+   "name": "Volvo Business Services AB",
+   "roles": 1,
+   "last": "2026-01-14",
+   "titles": [
+    "Data Scientist"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "azure",
+    "python"
+   ],
+   "agency": false
+  },
+  {
+   "name": "Volvo Personvagnar Aktiebolag",
+   "roles": 1,
+   "last": "2026-06-29",
+   "titles": [
+    "DevOps Engineer"
+   ],
+   "cities": [
+    "Göteborg"
+   ],
+   "skills": [
+    "aws",
+    "kubernetes"
+   ],
+   "agency": false
+  }
+ ]
+}
