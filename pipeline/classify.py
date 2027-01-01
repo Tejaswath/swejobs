@@ -322,6 +322,51 @@ SWEDISH_REQUIRED_PATTERNS: tuple[str, ...] = (
     r"\bmåste tala svenska\b",
 )
 
+_AND_ENGLISH = r"(?:both )?(?:english (?:and|&) )?"
+_IS_THE_LANGUAGE = r"\bswedish\b(?=\s*(?:$|[.,;:()\n]|and\b|&|both\b|language\b|in\b|is\b|required\b|skills\b))"
+# Checked one by one: the same words often stand in a "nice to have" list or end in "is a plus".
+_SWEDISH_SKILL = re.compile(
+    rf"\b(?:good|advanced|excellent|strong|full|fluent|professional) (?:command|knowledge) of {_AND_ENGLISH}{_IS_THE_LANGUAGE}"
+    rf"|\bproficien(?:cy|t) in {_AND_ENGLISH}{_IS_THE_LANGUAGE}"
+    r"|\b(?:english (?:and|&) swedish|swedish (?:and|&) english)\b[^.;\n]{0,20}\b(?:proficien|fluen)"
+    rf"|\bat least (?:moderate|intermediate|conversational|basic|good)\b[^.;\n]{{0,20}}\b(?:in|of) {_AND_ENGLISH}{_IS_THE_LANGUAGE}"
+    r"|\bswedish is (?:the|our) (?:primary |main )?(?:working|corporate|company) language\b"
+    r"|\bswedish,? (?:both )?(?:written and spoken|spoken and written)\b",
+    re.IGNORECASE,
+)
+_ONLY_A_PLUS = re.compile(
+    r"\b(?:plus|merit\w*|advantage\w*|bonus|beneficial|preferred|desir\w+|nice to have|not required|swedish or)\b", re.IGNORECASE
+)
+_PLUS_HEADING = re.compile(
+    r"(?:^|\n)[^\w\n]*(?:bonus|merit\w*|nice[ -]to[ -]have|preferred|desirable|plus)\b"
+    r"|\b(?:it is|it['\u2019]s|its)(?: also)?(?: considered)?(?: an?)?(?: big| strong)? (?:plus|merit\w*|bonus|advantage)\b(?= if)",
+    re.IGNORECASE,
+)
+_NEXT_HEADING = re.compile(r"\b(?:requirements?|qualifications|must[ -]haves?|you must|language skills)\b", re.IGNORECASE)
+
+
+def _ad_lines(text: str) -> str:
+    """The ad as plain text with its lines kept, so a list still has its heading above it."""
+    broken = re.sub(r"(?i)<br\s*/?>|</?(?:p|div|li|ul|ol|h[1-6]|tr|section)\b[^>]*>", "\n", html.unescape(text or ""))
+    return "\n".join(normalize_ad_text(line) for line in broken.splitlines())
+
+
+def requires_swedish(text: str) -> bool:
+    if _matches(SWEDISH_REQUIRED_PATTERNS, text) > 0:
+        return True
+    for found in _SWEDISH_SKILL.finditer(text):
+        start = max(text.rfind(mark, 0, found.start()) for mark in ".;\n") + 1
+        end = min((at for mark in ".;\n" if (at := text.find(mark, found.end())) >= 0), default=len(text))
+        if _ONLY_A_PLUS.search(text[start:end]):
+            continue
+        above = text[max(0, start - 600) : start]
+        headings = list(_PLUS_HEADING.finditer(above))
+        if headings and not _NEXT_HEADING.search(above[headings[-1].end() :]):
+            continue
+        return True
+    return False
+
+
 # Visa signals from the ad itself (src/lib/visaTier.ts turns them into the Sponsors / Likely / No badge).
 VISA_SPONSOR_PATTERNS: tuple[str, ...] = (
     r"\bvisa sponsorship (?:is )?(?:available|provided|offered|possible)\b",
@@ -779,7 +824,7 @@ def classify_job(job: dict[str, Any], profile: TargetProfile) -> ClassificationR
 
     company_canonical, company_tier = profile.resolve_company(employer_name)
     years_required_min = _extract_years_required(text)
-    swedish_required = _matches(SWEDISH_REQUIRED_PATTERNS, text) > 0
+    swedish_required = _matches(SWEDISH_REQUIRED_PATTERNS, text) > 0 or requires_swedish(_ad_lines(description))
     consultancy_signal = _matches(CONSULTANCY_PATTERNS, f"{employer_name} {text}") > 0
     staffing_identity_signal = _matches(STAFFING_IDENTITY_PATTERNS, employer_name.lower()) > 0
     source_company_key = _normalize_for_term_match(str(job.get("source_company_key") or ""))

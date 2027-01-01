@@ -87,7 +87,14 @@ def _balanced_span(page: str) -> str:
 
 
 def parse_detail(provider: str, response: Any) -> tuple[str, bool]:
-    """(ad text, closed). A job is closed only when the site says so; Workday never does."""
+    """(ad text, closed). A job is closed only when the site says so, never because a request was blocked."""
+    if provider == "workday" and response.status_code == 403:
+        try:
+            body = response.json()
+        except ValueError:
+            return "", False
+        # Workday's own answer for an ad that was taken down; an address that never existed gives 404 and S21.
+        return "", isinstance(body, dict) and body.get("errorCode") == "S22"
     if response.status_code == 404 and provider == "smartrecruiters":
         return "", True
     if response.status_code != 200:

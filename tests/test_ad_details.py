@@ -64,6 +64,16 @@ class ParseDetailTests(unittest.TestCase):
         body = {"jobPostingInfo": {"jobDescription": "<h2>Role</h2><p>Work with Java &amp; Kafka</p>"}}
         self.assertEqual(parse_detail("workday", _Response(body=body)), ("Role\nWork with Java & Kafka", False))
 
+    def test_workday_says_an_ad_is_gone_with_its_own_permission_error(self) -> None:
+        # Live 2027-01-02: five ads no longer listed by Telia, Accenture and Saab all answered this.
+        gone = _Response(status=403, body={"errorCode": "S22", "httpStatus": 403, "message": "permission denied"})
+        self.assertEqual(parse_detail("workday", gone), ("", True))
+
+    def test_a_blocked_workday_request_does_not_close_the_job(self) -> None:
+        self.assertEqual(parse_detail("workday", _Response(status=403, body={"message": "blocked"})), ("", False))
+        self.assertEqual(parse_detail("workday", _Response(status=403, text="<html>Just a moment</html>")), ("", False))
+        self.assertEqual(parse_detail("workday", _Response(status=429, body={"errorCode": "S22"})), ("", False))
+
     def test_a_missing_workday_page_does_not_close_the_job(self) -> None:
         self.assertEqual(parse_detail("workday", _Response(status=404)), ("", False))
 
