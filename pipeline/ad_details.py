@@ -25,7 +25,7 @@ from .sources.jobs2web import HTML_HEADERS
 logger = logging.getLogger(__name__)
 
 # Ads read per run. Workday calls are spaced 3 seconds apart, so 12 take about half a minute.
-PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 4}
+PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 12}
 MIN_TEXT_CHARS = 200
 MAX_TEXT_CHARS = 15_000
 FEED_CONFIG = "pipeline/config/company_feeds.yaml"
