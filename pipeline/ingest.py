@@ -12,6 +12,7 @@ from .classify import classify_job
 from .jobtech import JobTechClient
 from .normalize import looks_english, normalize_job
 from .company_registry import CompanyRegistryEntry, company_registry_map, load_company_registry
+from .places import same_place
 from .ad_details import MIN_TEXT_CHARS, PER_RUN
 from .sources.base import CompanyFeed, FeedFetchResult, country_code_for_job, load_company_feeds
 from .sources.ericsson_liveness import ericsson_invite_id, ericsson_posting_exists
@@ -75,6 +76,14 @@ def _jaccard_similarity(left: set[str], right: set[str]) -> float:
     if union == 0:
         return 0.0
     return overlap / union
+
+
+_LEVEL_WORDS = {"junior", "senior", "sr", "jr", "lead", "principal", "staff"}
+
+
+def _headline_level(headline: str) -> set[str]:
+    """Level words in a title. "Senior X" is another job than "X", however alike the rest is."""
+    return set(_normalize_match_text(headline).split()) & _LEVEL_WORDS
 
 
 _SENIOR_STAGES = {"senior", "lead", "staff", "principal"}
@@ -841,8 +850,9 @@ class IngestionPipeline:
         company = _normalize_match_text(str(job.get("company_canonical") or job.get("employer_name") or ""))
         if not company:
             return False
-        location = _normalize_match_text(" ".join([str(job.get("municipality") or ""), str(job.get("region") or "")]))
+        place = job.get("municipality") or job.get("region")
         headline_tokens = _headline_tokens(str(job.get("headline") or ""))
+        level = _headline_level(str(job.get("headline") or ""))
         if len(headline_tokens) < 2:
             return False
 
@@ -853,10 +863,9 @@ class IngestionPipeline:
             if company != existing_company:
                 continue
 
-            existing_location = _normalize_match_text(
-                " ".join([str(existing.get("municipality") or ""), str(existing.get("region") or "")])
-            )
-            if location and existing_location and location != existing_location:
+            if not same_place(place, existing.get("municipality") or existing.get("region")):
+                continue
+            if level != _headline_level(str(existing.get("headline") or "")):
                 continue
 
             existing_tokens = _headline_tokens(str(existing.get("headline") or ""))

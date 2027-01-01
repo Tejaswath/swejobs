@@ -263,7 +263,7 @@ describe("Jobs page", () => {
     expect(normalizeLensParam("unknown")).toBe("broad");
   });
 
-  it("deduplicates the same company and title across locations", () => {
+  it("gives the same company and title one key however the company is written", () => {
     const stockholm = semanticJobDedupeKey({
       headline: "Systemingenjör till Gripens styrsystem",
       employer_name: "Saab AB",

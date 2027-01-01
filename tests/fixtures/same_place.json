@@ -1,0 +1,36 @@
+{
+  "places": [
+    ["Stockholm", ["stockholm"]],
+    ["Stockholm, SE", ["stockholm"]],
+    ["Stockholm, Sweden, SE", ["stockholm"]],
+    ["Stockholm, SE, 111 46 +3 more…", ["stockholm"]],
+    ["Stockholm HQ", ["stockholm"]],
+    ["Copenhagen Office", ["copenhagen"]],
+    ["København, DK", ["copenhagen"]],
+    ["Gothenburg, SE", ["goteborg"]],
+    ["Göteborg, WEST, SE", ["goteborg", "west"]],
+    ["Sweden - Lund", ["lund"]],
+    ["Norway (Oslo)", ["oslo"]],
+    ["Hørsholm", ["horsholm"]],
+    ["Linköping - Universitetsvägen 14", ["linkoping", "universitetsvagen 14"]],
+    ["London; Malmö; Remote: Germany", ["london", "malmo"]],
+    ["Remote (Sweden)", []],
+    ["Hela Sverige, SE", []],
+    ["Location Negotiable", []],
+    ["", []],
+    [null, []]
+  ],
+  "same": [
+    ["Nyköping", "Nykoping, SE"],
+    ["Solna", "Stockholm - Solna"],
+    ["Jönköping", "Huskvarna - Jönköping"],
+    ["Malmö", "London; Malmö"],
+    ["Stockholm", "Remote - Sweden"],
+    ["Stockholm", null]
+  ],
+  "different": [
+    ["Stockholm", "Göteborg, SE"],
+    ["Malmö, SOUTH, SE", "Helsingborg, SOUTH, SE"],
+    ["Linköping - Gelbgjutaregatan 2", "Karlstad - Zakrisdalsvägen 26"]
+  ]
+}

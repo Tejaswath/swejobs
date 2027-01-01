@@ -109,6 +109,7 @@ import {
 import { missingCoreLanguages } from "@/lib/coreLanguages";
 import { fetchTagsForJobs } from "@/lib/jobTagRows";
 import { suitabilityScore } from "@/lib/jobRanking";
+import { onePerPlace } from "@/lib/samePlace";
 import {
   aggregatePersonalFeedbackDelta,
   profileHeadlineBoost,
@@ -188,6 +189,7 @@ function normalizeDedupeValue(value: unknown): string {
     .replace(/\s+/g, " ");
 }
 
+/** Company and title. The same key in another city is another job: see onePerPlace. */
 export function semanticJobDedupeKey(job: {
   headline?: unknown;
   headline_en?: unknown;
@@ -968,20 +970,11 @@ export default function Jobs() {
       }
     }
 
-    const bestByKey = new Map<string, (typeof rows)[number]>();
-    const orderByKey = new Map<string, number>();
-    rows.forEach((job, index) => {
-      const semanticKey = semanticJobDedupeKey(job);
-      const dedupeKey = semanticKey || normalizeDedupeValue(job.source_url) || String(job.id);
-      if (!orderByKey.has(dedupeKey)) orderByKey.set(dedupeKey, index);
-      const existing = bestByKey.get(dedupeKey);
-      if (!existing || duplicateCandidateScore(job) > duplicateCandidateScore(existing)) {
-        bestByKey.set(dedupeKey, job);
-      }
-    });
-    rows = Array.from(bestByKey.entries())
-      .sort((a, b) => (orderByKey.get(a[0]) ?? 0) - (orderByKey.get(b[0]) ?? 0))
-      .map(([, job]) => job);
+    rows = onePerPlace<(typeof rows)[number]>(
+      rows,
+      (job) => `${jobCountry(job)}::${semanticJobDedupeKey(job) || normalizeDedupeValue(job.source_url) || job.id}`,
+      duplicateCandidateScore,
+    );
 
     return { rows, fallbackMode };
   }, [
