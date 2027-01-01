@@ -892,6 +892,22 @@ class SupabaseStorage:
         )
         return response.data or []
 
+    def fetch_active_ads_with_text(self, *, provider: str, limit: int = 500) -> list[dict[str, Any]]:
+        """Relevant open jobs from one board whose ad text is saved."""
+        response = self._execute(
+            lambda: self.client.table("jobs")
+            .select("id,source_url,payload_hash")
+            .eq("is_active", True)
+            .eq("is_target_role", True)
+            .eq("source_provider", provider)
+            .like("description", self._FULL_TEXT_LIKE)
+            .order("id")
+            .limit(int(limit))
+            .execute(),
+            context="fetch ads with text",
+        )
+        return response.data or []
+
     def fetch_stored_ad_texts(self, urls: list[str]) -> dict[str, str]:
         """Full ad texts already saved, by the ad's link."""
         found: dict[str, str] = {}

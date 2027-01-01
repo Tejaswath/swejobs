@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import logging
 import re
+import time
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any, Callable
@@ -26,6 +27,9 @@ logger = logging.getLogger(__name__)
 
 # Ads read per run. Workday calls are spaced 3 seconds apart, so 12 take about half a minute.
 PER_RUN: dict[str, int] = {"smartrecruiters": 30, "jobs2web": 15, "workday": 12}
+WORKDAY_CHECKS_PER_RUN = 10
+# A refused Workday call often gets through a little later (37 of 94 did, 29 December to 1 January).
+WORKDAY_RETRY_SECONDS = (3, 6, 12)
 MIN_TEXT_CHARS = 200
 MAX_TEXT_CHARS = 15_000
 FEED_CONFIG = "pipeline/config/company_feeds.yaml"
@@ -126,9 +130,68 @@ def _pace_workday() -> None:
 
 def _get(provider: str, url: str) -> Any:
     if provider == "workday":
-        return workday.SESSION.get(url, headers=workday.REQUEST_HEADERS, timeout=20, allow_redirects=False)
+        for wait in (*WORKDAY_RETRY_SECONDS, None):
+            response = workday.SESSION.get(url, headers=workday.REQUEST_HEADERS, timeout=20, allow_redirects=False)
+            if response.status_code != 429 or wait is None:
+                return response
+            time.sleep(wait)
     headers = HTML_HEADERS if provider == "jobs2web" else {"Accept": "application/json"}
     return requests.get(url, headers=headers, timeout=20, allow_redirects=False)
+
+
+def _close(storage: Any, rows: list[dict[str, Any]]) -> None:
+    removed_at = datetime.now(UTC).isoformat()
+    storage.deactivate_jobs([int(row["id"]) for row in rows], removed_at=removed_at)
+    storage.insert_job_events([
+        {"job_id": int(row["id"]), "event_type": "removed", "event_time": removed_at, "payload_hash": row.get("payload_hash")}
+        for row in rows
+    ])
+
+
+def close_taken_down_workday_ads(
+    pipeline: Any, *, limit: int = WORKDAY_CHECKS_PER_RUN, get: Callable[..., Any] | None = None
+) -> dict[str, Any]:
+    """Ask Workday about a few open ads and close the ones it took down.
+
+    A feed closes missing ads only after reading a company's whole list, which Workday rarely lets a runner do
+    for Axis, Telia and Accenture.
+    """
+    storage = pipeline.storage
+    key = "ad_details:workday:last_checked_id"
+    after = int(storage.get_ingestion_state([key]).get(key) or 0)
+    rows = sorted(storage.fetch_active_ads_with_text(provider="workday"), key=lambda row: (int(row["id"]) <= after, int(row["id"])))
+    report: dict[str, Any] = {"open": len(rows), "checked": 0, "closed": 0, "rate_limited": []}
+    blocked: set[str] = set()
+    closed: list[dict[str, Any]] = []
+    # Go on after the last ad that got an answer. Without any, start one further: the first call has the best chance.
+    last_id = int(rows[0]["id"]) if rows else after
+    for row in rows:
+        if report["checked"] >= limit:
+            break
+        url = detail_request("workday", row.get("source_url"))
+        host = urlsplit(url or "").hostname or ""
+        if not url or host in blocked:
+            continue
+        _pace_workday()
+        try:
+            response = get(url) if get else _get("workday", url)
+        except Exception as exc:  # noqa: BLE001
+            logger.info("Workday check failed for job %s: %s", row["id"], exc)
+            blocked.add(host)
+            continue
+        if response.status_code == 429:
+            blocked.add(host)
+            report["rate_limited"].append(host)
+            continue
+        report["checked"] += 1
+        last_id = int(row["id"])
+        if parse_detail("workday", response)[1]:
+            closed.append(row)
+    if closed:
+        _close(storage, closed)
+    report["closed"] = len(closed)
+    storage.upsert_ingestion_state({key: str(last_id)})
+    return report
 
 
 def fill_missing_ad_texts(
@@ -186,11 +249,6 @@ def fill_missing_ad_texts(
     if jobs:
         storage.persist_batch(jobs=jobs, tags_by_job_id=tags, events=[])
     if closed:
-        removed_at = datetime.now(UTC).isoformat()
-        storage.deactivate_jobs([int(row["id"]) for row in closed], removed_at=removed_at)
-        storage.insert_job_events([
-            {"job_id": int(row["id"]), "event_type": "removed", "event_time": removed_at, "payload_hash": row.get("payload_hash")}
-            for row in closed
-        ])
+        _close(storage, closed)
     report["filled"], report["closed"] = len(jobs), len(closed)
     return report

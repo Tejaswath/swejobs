@@ -6,7 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .ad_details import PER_RUN, fill_missing_ad_texts
+from .ad_details import PER_RUN, close_taken_down_workday_ads, fill_missing_ad_texts
 from .jobtech_liveness import check_jobtech_liveness
 from .skill_tags import refresh_skill_tags
 from .v3_runtime import recalculate_user_ranking, send_alerts
@@ -187,6 +187,7 @@ def run_ats_only_cycle(
         for step, operation in (
             ("ad_texts", lambda target: fill_missing_ad_texts(target, limits=other_boards)),
             ("skill_tags", refresh_skill_tags),
+            ("workday_checks", close_taken_down_workday_ads),
         ):
             try:
                 report[step] = operation(pipeline)

@@ -105,6 +105,9 @@ class FakeStorage:
     def fetch_active_ads_without_text(self, *, provider: str, after_id: int, limit: int) -> list[dict[str, Any]]:
         return [r for r in self.rows if r["source_provider"] == provider and r["id"] > after_id][:limit]
 
+    def fetch_active_ads_with_text(self, *, provider: str, limit: int = 500) -> list[dict[str, Any]]:
+        return [r for r in self.rows if r["source_provider"] == provider and r["id"] not in self.closed][:limit]
+
     def persist_batch(self, *, jobs: list, tags_by_job_id: dict, events: list) -> None:
         self.saved.extend(jobs)
 
@@ -180,6 +183,50 @@ class FillTests(unittest.TestCase):
 
 
 
+class TakenDownWorkdayAdTests(unittest.TestCase):
+    """Axis, Telia and Accenture rarely let an import read their whole list, so their closed ads stayed open."""
+
+    GONE = _Response(status=403, body={"errorCode": "S22"})
+    OPEN = _Response(body={"jobPostingInfo": {"jobDescription": LONG}})
+
+    def _run(self, storage: FakeStorage, answer: Any, limit: int = 10) -> tuple[dict[str, Any], list[int]]:
+        asked: list[int] = []
+
+        def get(url: str) -> _Response:
+            asked.append(int(url.rsplit("/", 1)[1]))
+            return answer(asked[-1])
+
+        with mock.patch.object(ad_details, "_pace_workday", lambda: None):
+            report = ad_details.close_taken_down_workday_ads(FakePipeline(storage), limit=limit, get=get)
+        return report, asked
+
+    def test_closes_only_the_ads_workday_took_down(self) -> None:
+        storage = FakeStorage([_row(i, "workday") for i in (1, 2, 3)])
+        report, _ = self._run(storage, lambda i: self.GONE if i == 2 else self.OPEN)
+        self.assertEqual(storage.closed, [2])
+        self.assertEqual((report["checked"], report["closed"]), (3, 1))
+        self.assertEqual(storage.saved, [])
+
+    def test_goes_round_so_every_ad_gets_its_turn(self) -> None:
+        storage = FakeStorage([_row(i, "workday") for i in (1, 2, 3)])
+        self.assertEqual(self._run(storage, lambda _: self.OPEN, limit=2)[1], [1, 2])
+        self.assertEqual(self._run(storage, lambda _: self.OPEN, limit=2)[1], [3, 1])
+
+    def test_a_refusal_closes_nothing_and_the_next_run_starts_with_another_ad(self) -> None:
+        other = {**_row(2, "workday"), "source_url": "https://saab.wd116.myworkdayjobs.com/Site/job/x/2"}
+        storage = FakeStorage([_row(1, "workday"), other, _row(3, "workday")])
+        report, asked = self._run(storage, lambda _: _Response(status=429))
+        self.assertEqual((asked, storage.closed, report["checked"]), ([1, 2], [], 0))
+        self.assertEqual(self._run(storage, lambda _: _Response(status=429))[1][0], 2)
+
+    def test_a_refused_call_waits_and_tries_again(self) -> None:
+        answers = [_Response(status=429), _Response(status=429), self.OPEN]
+        waits: list[float] = []
+        with mock.patch.object(ad_details.workday.SESSION, "get", side_effect=answers), mock.patch.object(ad_details.time, "sleep", waits.append):
+            self.assertEqual(ad_details._get("workday", "https://axis.wd3.myworkdayjobs.com/x").status_code, 200)
+        self.assertEqual(waits, [3, 6])
+
+
 class RunOrderTests(unittest.TestCase):
     def test_workday_texts_are_read_before_the_company_lists(self) -> None:
         # 29 Dec 2026 to 1 Jan 2027: the lists used up Workday's few allowed calls first, so 22 open roles
@@ -206,9 +253,11 @@ class RunOrderTests(unittest.TestCase):
             order.append(sorted(limits))
             return {}
 
-        with mock.patch("pipeline.worker.fill_missing_ad_texts", fill), mock.patch("pipeline.worker.refresh_skill_tags", lambda _: {}):
+        with mock.patch("pipeline.worker.fill_missing_ad_texts", fill), mock.patch(
+            "pipeline.worker.refresh_skill_tags", lambda _: {}
+        ), mock.patch("pipeline.worker.close_taken_down_workday_ads", lambda _: order.append("check") or {}):
             run_ats_only_cycle(Pipeline(FakeStorage([])), max_rows=10, max_http=10)
-        self.assertEqual(order, [["workday"], "lists", ["jobs2web", "smartrecruiters"]])
+        self.assertEqual(order, [["workday"], "lists", ["jobs2web", "smartrecruiters"], "check"])
 
     def test_only_the_named_boards_are_read(self) -> None:
         storage = FakeStorage([_row(1), _row(2)])
